@@ -51,16 +51,17 @@ free account can become a sales lead (expansion path 1, section 3.4). Teams: Mar
 
 ### 3.1 Stages
 
-Contacts move through stages 1–3; accounts and opportunities through 4–8. One stage at a time,
-forward only, with these exceptions (owner, 2026-12-16):
+Contacts move through stages 1–3, opportunities through 4–5, accounts through 6–8. One stage at a
+time, forward only, except where the edge table below says otherwise (owner, 2026-12-16).
 
-- A renewed or expanded account starts its next term at Renewal due.
-- A closed-lost account may return as a new Lead.
-- A closed-won account that misses activation within 30 days (design parameter) skips Onboarded
-  and moves to Renewal due at 90 days before term end: it is flagged "won but not activated", a
-  risk the dashboard shows at the top (section 3.3).
-- An expansion opportunity (section 3.4) runs through Opportunity → Closed-won / lost for an
-  account that stays in its own stage (6–8) meanwhile.
+**Activation of a won account** (design parameters): at least 3 key actions by the account's users
+within 30 days of its term start, for every segment. An account that misses it is flagged "won but
+not activated" for that term, a risk the dashboard shows at the top (section 3.3); it skips
+Onboarded and moves to Renewal due like any other account. A later activation is recorded and
+takes the account off the open risk list, but the flag stays counted for that term.
+
+**Free plan.** A free account is a `subscriptions` row with plan `free` and ARR 0. It is no
+Closed-won, and the ARR bridge leaves it out.
 
 Leads that are disqualified or time out, MQLs that sales rejects and trials that end without a
 purchase leave the funnel without a further stage; they count as not converted.
@@ -68,20 +69,43 @@ purchase leave the funnel without a further stage; they count as not converted.
 | # | Stage | Entry criterion | Exit criterion | Owner |
 |---|---|---|---|---|
 | 1 | Lead | A known contact: form fill, demo request or trial sign-up | Qualifies as MQL, or disqualified, or 90 days without qualifying (design parameter) | Marketing |
-| 2 | MQL | Marketing path: fit and behaviour rules met (v1: fixed rules in config; scored in milestone 3). Product path (PQL): trial reached the activation event (design parameter: 3 key actions in 7 days) | Sales path: SDR accepts (SQL) or rejects. Self-serve path: buys (stage 5) or trial ends | Marketing |
+| 2 | MQL | Marketing path: fit and behaviour rules met (v1: fixed rules in config; scored in milestone 3). Product path (PQL): trial reached the activation event (design parameter: 3 key actions in 7 days), or a free account's usage-growth signal (section 3.4) | Sales path: SDR accepts (SQL) or rejects. Self-serve path: buys (stage 5) or trial ends | Marketing |
 | 3 | SQL | SDR accepted and a discovery meeting is booked | AE opens an opportunity, or SDR disqualifies | SDR |
 | 4 | Opportunity | AE created it after discovery, with an ARR amount | Closed-won or closed-lost | AE |
-| 5 | Closed-won | Contract signed (sales) or first paid invoice (self-serve) | Onboarding starts | AE (sales); none (self-serve) |
-| 5 | Closed-lost | AE marks it lost, with a reason from a fixed list | Terminal; may return as a new Lead | AE |
-| 6 | Onboarded | Closed-won and activation met within 30 days (design parameter) | Term end | CSM (sales); automated (self-serve) |
-| 7 | Renewal due | 90 days before term end (design parameter) | Renewed, expanded or churned | CSM |
-| 8 | Renewed / Expanded / Churned | Term end: same ARR or contraction (Renewed), higher ARR (Expanded), no renewal (Churned) | Next term (renewed, expanded) or terminal (churned) | CSM |
+| 5 | Closed-won | Contract signed (sales) or first paid invoice (self-serve) | The account starts its term: Onboarded once activated, or Renewal due without activation | AE (sales); none (self-serve) |
+| 5 | Closed-lost | AE marks it lost, with a reason from a fixed list | Terminal; a contact of the account may enter again as a new Lead | AE |
+| 6 | Onboarded | Activation met within 30 days of term start (design parameter); or the next term of a renewed or expanded account starts | 90 days before term end (Renewal due) | CSM (sales); automated (self-serve) |
+| 7 | Renewal due | 90 days before term end (design parameter), every segment | Renewed, expanded or churned | CSM (sales); automated (self-serve) |
+| 8 | Renewed / Expanded / Churned | Term end: same ARR or contraction (Renewed), higher ARR (Expanded), no renewal (Churned) | Next term starts: Onboarded (renewed, expanded); terminal (churned) | CSM (sales); automated (self-serve) |
+
+Allowed transitions, the only ones (each stage change is one row in `stage_transitions`):
+
+| From | To | Entity | When |
+|---|---|---|---|
+| (entry) | Lead | contact | form fill, demo request or trial sign-up; also a contact of a closed-lost account entering again |
+| (entry) | MQL | contact | a free account's usage-growth signal (product path, section 3.4), as a new entry |
+| Lead | MQL | contact | C1 |
+| MQL | SQL | contact | C2, sales path |
+| MQL | Closed-won | contact → opportunity | C3, self-serve purchase (an opportunity with motion self-serve) |
+| SQL | Opportunity | contact → opportunity | C4 |
+| (entry) | Opportunity | opportunity | an expansion opportunity of path 1 (section 3.4); the account keeps its stage |
+| Opportunity | Closed-won or Closed-lost | opportunity | C5 |
+| Closed-won | Onboarded | opportunity → account | C6, activation met |
+| Closed-won | Renewal due | opportunity → account | won but not activated, at 90 days before term end |
+| Onboarded | Renewal due | account | 90 days before term end |
+| Renewal due | Renewed, Expanded or Churned | account | C7, at term end |
+| Renewed or Expanded | Onboarded | account | the next term starts |
+
+A won expansion opportunity changes the account's ARR, not its stage.
 
 ### 3.2 Conversions and hand-offs
 
 Each arrow is one step on the dashboard. Hand-offs (H1–H3) change owner and carry an SLA (design
 parameters). R1 is no hand-off: the CSM keeps the account and the renewal (owner, 2026-12-16); it
-is the CSM's own deadline, measured like an SLA.
+is the CSM's own deadline, measured like an SLA. H1–H3 count business days (Monday to Friday),
+R1 calendar days. The SLA-breach flag of a row (step, cohort, dimension) is set when the row's
+median delay exceeds the SLA. The tiers of milestone 4 (90, 60, 30 days) are about the customer's
+response after R1, not about when the renewal is opened.
 
 | Step | From → to | Hand-off | SLA, measured as |
 |---|---|---|---|
@@ -91,7 +115,7 @@ is the CSM's own deadline, measured like an SLA.
 | C4 | SQL → Opportunity | H2 SDR → AE | opportunity created within 3 business days of SQL |
 | C5 | Opportunity → Closed-won / lost | | |
 | C6 | Closed-won → Onboarded | H3 AE → CSM | kickoff within 5 business days of close |
-| C7 | Renewal due → Renewed / Expanded (Churned counts as not converted) | R1 renewal start (CSM, a deadline) | renewal opportunity opened by 90 days before term end |
+| C7 | Renewal due → Renewed / Expanded (Churned counts as not converted) | R1 renewal start (CSM, a deadline; every segment, automated for self-serve) | renewal opportunity opened on the day of Renewal due, 90 calendar days before term end, not earlier; opened later, or not at all, is a breach |
 
 ### 3.3 Metrics per step
 
@@ -104,11 +128,15 @@ For each step, by entry-month cohort and by segment, channel and region:
 - **Revenue**: pipeline ARR (open opportunities), won ARR, lost ARR; after the sale an ARR bridge:
   start ARR + new + expansion − contraction − churn = end ARR; net revenue retention =
   (start ARR + expansion − contraction − churn) ÷ start ARR; gross revenue retention =
-  (start ARR − contraction − churn) ÷ start ARR. Expansion ARR is split by path (section 3.4).
-- **Risk: won but not activated** (owner, 2026-12-16): accounts closed-won whose activation was not
-  met within 30 days (design parameter), as a count and their ARR, with the list of accounts. The
+  (start ARR − contraction − churn) ÷ start ARR. Expansion is split by path: path 1 is the ARR
+  of won expansion opportunities; path 2 is the ARR increase of Expanded renewals. A free
+  account's first purchase is new ARR, tagged path 1 in its own column.
+- **Risk: won but not activated** (owner, 2026-12-16): accounts whose term passed 30 days without
+  activation (3.1), as a count and the ARR of their current subscription, with the list of accounts
+  still not activated. The generator makes a share of won accounts miss activation (design
+  parameter: 15 %), so its size is known. The
   dashboard shows it at the top, as a risk; milestone 4 acts on it.
-- **Renewal timing**: for each renewal, the days before term end at which it was opened, so the
+- **Renewal timing**: for each renewal opportunity, term end − its `created_at`, in calendar days, so the
   tiers of milestone 4 (90, 60 and 30 days) can be measured from v1 on.
 
 ### 3.4 Signals and expansion (owner, 2026-12-16)
@@ -116,14 +144,19 @@ For each step, by entry-month cohort and by segment, channel and region:
 Signals are events in the data that tell a team to act: in v1 the generator writes them to
 `product_events`; from milestone 2, enrichment adds firmographic ones. Expansion has two paths:
 
-1. **Usage growth, at any time.** The number of active users of one account grows (design
-   parameter: at least 5 active users and up 50 % within 30 days). A free account becomes a sales
-   lead through the product path (MQL), and its purchase of a company-wide plan is new ARR; an
-   account on a small paid plan gets an expansion opportunity mid-term, and its added ARR is
-   expansion. The SDR reaches out with the enriched account data and proposes the company-wide
-   plan.
-2. **At renewal.** Usage at Renewal due (design parameter: active users above 90 % of licensed
-   seats) leads to a larger renewal: Expanded.
+Active users of an account = distinct contacts with an "active user" event in the last 30 days.
+
+1. **Usage growth, at any time.** A free account reaches its user cap (3 users, section 2) and
+   more of its people try to join; a paid account's active users reach at least 5 and grow by 50 %
+   against the count 30 days earlier (design parameters). The signal overrides the self-serve rule
+   of section 2, in every segment: an SDR reaches out with the enriched account data and proposes
+   a company-wide plan, and an AE owns the deal. For a free account this is a new MQL (product
+   path) and its purchase is new ARR; for a paid account it is an expansion opportunity mid-term,
+   and its added ARR is expansion. A share of signalled accounts buys (design parameter: 25 %
+   within 90 days).
+2. **At renewal.** At Renewal due, active users above 90 % of the current subscription's seats
+   (design parameter) lead to a larger renewal, Expanded, for a share of those accounts (design
+   parameter: 50 %).
 
 In v1 the generator writes both paths and their signals, and the marts show them. The workflows
 that act on a signal come in milestone 2 (path 1) and milestone 4 (path 2).
@@ -162,7 +195,7 @@ Milestone 3 adds `campaigns` and `touches` (for attribution); milestone 4 adds h
 
 ### 4.3 Planted problems
 
-Two, chosen so the dashboard must show both a slow hand-off and a leaky stage. Their size is a
+Two, chosen so the dashboard must show both a slow hand-off and a leaky trial path. Their size is a
 design parameter; the "answer key" is a config section the tests read.
 
 1. **Slow sales hand-off (H1).** Mid-market MQLs in one region get their first SDR touch late
@@ -170,9 +203,11 @@ design parameter; the "answer key" is a config section the tests read.
    MQL → SQL conversion as the delay grows. The hand-off view shows the SLA breach; the
    conversion view shows the cost in pipeline ARR.
 2. **Leaky trial (self-serve).** Self-serve trials from one channel rarely reach activation, so
-   trial → paid conversion for that channel, measured from trial sign-up (Lead) to Closed-won, is
-   far below the others (design parameter: one third of the other channels' rate), while its
-   volume looks healthy: its number of trial sign-ups is not below the median channel's. The
+   trial → paid conversion for that channel is far below the others: its rate is one third of
+   the other channels' pooled rate (design parameter). The rate = self-serve (SMB) trial sign-ups
+   (Lead) that reach Closed-won within 90 days of sign-up ÷ those sign-ups, for mature cohorts
+   (3.3); a trial lasts 14 days (design parameter). Its volume looks healthy: its number of trial
+   sign-ups is at least the mean of the other channels'. The
    dashboard shows trial → paid by channel next to the steps C1 and C3 where the trials drop out.
 
 Acceptance tests (section 6) check that the marts and the dashboard show each problem at its
@@ -328,8 +363,8 @@ tests green, one fresh-context review (lean track). The README has a section "Li
 broke" that each release updates, and each release has a short demo video (about 2 minutes,
 recorded by the owner) linked from the README (owner, 2026-12-16).
 
-Tolerances (design parameters, owner 2026-12-16): counts, volumes and medians within ±5 %
-relative; rates and shares within ±5 percentage points; the ratio of planted problem 2 within
+Tolerances (design parameters, owner 2026-12-16): counts and volumes within ±5 % relative;
+medians in days within ±0.5 days; rates and shares within ±5 percentage points; the ratio of planted problem 2 within
 ±20 % relative of one third (0.267 to 0.400, that is one third × 0.8 and × 1.2).
 
 ### v1 RevOps foundation
@@ -360,10 +395,11 @@ covers. The candidate is RavenStack on Kaggle (kaggle.com/datasets/rivalytics/
 saas-subscription-and-churn-analytics-dataset, read 2026-12-16): five linked tables (500
 accounts, 5,000 subscriptions, 25,000 feature-usage rows, 2,000 support tickets, 600 churn
 events), made with Python and ChatGPT by its author, licence "MIT-like" with credit to the author.
-It has no leads or opportunities, so it fills accounts, subscriptions and product events only. Its
-own dashboard page shows the steps its data supports, as findings without an answer key, and
-marks the others as not covered. Tests: the adapter keeps every row and key, the marts run on it,
-and uncovered steps are shown as such. The owner creates the Kaggle account and downloads the
+It has no leads or opportunities, so it fills accounts, subscriptions (its churn events set their
+status) and product events (from feature usage) only; its support tickets are left out. Its own
+dashboard page shows the steps its data supports, as findings without an answer key, and marks
+the others as not covered. Tests: every row and key of the mapped source tables arrives, the
+marts run on it, and uncovered steps are shown as such. The owner creates the Kaggle account and downloads the
 file; before it enters the repository, its licence and content (no real personal data) are
 checked.
 

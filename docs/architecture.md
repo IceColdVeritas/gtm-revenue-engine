@@ -148,7 +148,6 @@ flowchart LR
   G[Generator<br/>Python, seeded] --> W[(Warehouse<br/>raw → staging → marts)]
   W --> M[Mart CSVs<br/>in git]
   M --> S[Google Sheet] --> D[Dashboard<br/>Data Studio]
-  M -. v1.1 .-> F[Web front end<br/>TypeScript, GitHub Pages]
   W -. milestone 2+ .-> C[CRM<br/>HubSpot free]
   C <--> N[n8n<br/>self-hosted, Docker<br/>fixed steps]
   N --> Q[(Work queue<br/>files)]
@@ -204,28 +203,6 @@ measures how long a pushed change takes to reach the Sheet and keeps the CSVs ag
 report's design (charts, fields, layout) is made once in Data Studio's editor; after that it
 shows the Sheet's current data with no further work. The README embeds screenshots of the report
 and links to it.
-
-**Web front end** (v1.1; owner, 2026-12-16)
-
-A second view of the same findings: a static TypeScript site on GitHub Pages that tells the funnel
-story the Sheet holds (the revenue flow from lead to renewal, each step's conversion and time, the
-hand-off SLAs, and the two planted problems), with the planted leak highlighted.
-
-- **Data:** it reads the same mart CSVs in git that the Google Sheet imports, at build time, so
-  both views always show the same numbers. Reading the Sheet itself from a browser would need a
-  Google API key in public code or a "publish to web" link the owner manages; neither adds data
-  the CSVs do not have.
-- **Hosting:** GitHub Pages, free for public repositories (5.2, "Dashboard" sources); the
-  repository goes public at the v1 release, so this comes after it. Site at most 1 GB, soft limit
-  100 GB a month.
-- **Tools** (all new; licences and versions from `gh api`, read 2026-12-16; Node.js 24.22.0 and
-  npm 11.19.1 are already on this Mac): TypeScript (Apache-2.0, v7.0.2), Vite to build
-  (MIT, v8.4.4), and one chart library. Apache ECharts (Apache-2.0, 6.1.0) ships a funnel and a
-  Sankey chart (its `src/chart/funnel` and `src/chart/sankey`); Chart.js (MIT, v4.6.3) has
-  neither among its built-in chart types (`src/controllers`). Recommendation: ECharts.
-- **Checks:** `tsc --noEmit` (TypeScript's own type check) and the site's tests with Node's
-  built-in test runner, both from `tools/run_all.sh`; CI installs Node. A linter (ESLint, MIT,
-  v10.17.0) is the owner's decision (`AGENTS.md`, "How we work"), section 8.
 
 **CRM** (milestone 2)
 
@@ -329,23 +306,21 @@ The report's design lives in Data Studio, not in git, so no automated test sees 
 checks it against a list in the README (every step of 3.2 shown), and the README's cold read
 (measure a) uses the live report.
 
-### v1.1 Web front end
-
-The TypeScript site of 5.2, published on GitHub Pages after v1 makes the repository public. It
-is its own release so that v1's measures do not wait for it. Modules and acceptance tests:
-
-| Module | Acceptance tests |
-|---|---|
-| `web data` (reads and checks the mart CSVs at build time) | Fails the build when a CSV misses a column or a step of 3.2; its numbers equal the CSVs' to the last digit |
-| `web views` (funnel and revenue flow, steps, hand-offs, planted problems) | Every step of 3.2 appears with conversion, time in stage and ARR; each SLA breach is flagged; the planted leak is highlighted; the build works with no network and the site needs no server |
-| `web publish` (CI builds the site and publishes it to Pages) | The type check and tests pass before publishing; the published site's data files equal the CSVs of the same commit |
-
 ### Milestone 2: inbound engine (GTM Engineering)
 
 Trial sign-up (synthetic, from the generator) → enrichment from the synthetic firmographics table
 → AI research and routing agent (segment, territory, a short account brief) → CRM record →
 sales hand-off with SLA alerts in n8n (to a local channel or log; no real messages). Dashboard adds
 the speed-to-lead view from CRM timestamps.
+
+TypeScript enters here, where a GTM engineer writes it (owner, 2026-12-16): a HubSpot card on the
+company record (a UI extension, a React component; HubSpot's docs say TypeScript is fully
+supported and recommended, developers.hubspot.com, "UI extensions overview", read 2026-12-16)
+that shows the agent's account brief and the reason for its routing. That page does not say
+which HubSpot plans allow UI extensions: this is checked before the milestone starts. If the free
+account does not allow them, the TypeScript goes into n8n's Code node instead (JavaScript or
+Python, docs.n8n.io, "Using the Code node", read 2026-12-16). The tools it needs (TypeScript,
+Node.js, a linter or not) are the owner's decision at that point.
 
 ### Milestone 3: scoring and nurture (Marketing Automation)
 
@@ -370,7 +345,6 @@ report), then the diagram of
 | `config/` | `engine.toml` (seed, parameters, planted problems), `lifecycle.toml`, `models.toml` |
 | `src/engine/` | generator, loader, mart export, the `run` command, the work queue |
 | `src/warehouse/` | the dbt project: staging, marts, their tests |
-| `src/web/` | the TypeScript site (v1.1); keeping it under `src/` leaves `AGENTS.md`'s layout and checks unchanged |
 | `src/n8n/` | exported workflow JSON (milestone 2 on) |
 | `prompts/` | agent prompts (milestone 2 on; cold-read as `AGENTS.md` says) |
 | `tests/` | all tests; `tests/acceptance/` from role C |
@@ -392,8 +366,8 @@ scan runs over the whole history.
 **Decided by the owner, 2026-12-16** (paraphrased):
 
 - Warehouse: DuckDB with dbt Core and dbt-duckdb.
-- Language: Python 3.11 and SQL; TypeScript only for the web front end (v1.1), which the owner
-  added after first ruling it out; new dependencies DuckDB, dbt Core and
+- Language: Python 3.11 and SQL; TypeScript from milestone 2, for a HubSpot card (section 6), not
+  as a separate website; new dependencies DuckDB, dbt Core and
   dbt-duckdb, pinned; the generator uses the standard library only. Plotly is not needed (Data
   Studio instead).
 - The repository goes public at the v1 release, after the README's cold read and a scan of the
@@ -410,12 +384,4 @@ scan runs over the whole history.
 - The Google Sheet imports the mart CSVs from the public repository with `IMPORTDATA`; until the
   repository is public the owner uploads them by hand.
 
-- A TypeScript web front end on GitHub Pages as a second view of the findings (v1.1, 5.2).
-
-**Still open** (the web front end's tools, decided before v1.1 starts), each with a
-recommendation (R):
-
-1. **Dependencies.** TypeScript, Vite and a chart library: a) Apache ECharts; b) Chart.js;
-   c) Observable Plot (ISC, v0.6.19; no funnel or Sankey mark among its `src/marks`). R: a).
-2. **Linter for TypeScript.** a) `tsc --noEmit` only, no new tool; b) also ESLint. R: a) for
-   v1.1: it needs no new tool; ESLint can follow if a review finds what the type check misses.
+**Still open:** none.

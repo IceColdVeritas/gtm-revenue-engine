@@ -12,8 +12,8 @@ GitHub emails the owner, when a push to main
 One push passes without a pull request: the one that creates main with a root commit (no parent),
 as GitHub does when it makes a project's repository from the template. Nothing was on main yet.
 
-A merge by the automerge job starts no push run; a merge the owner makes in GitHub does, and its
-commits all belong to the merged pull request.
+A merge the owner makes in GitHub starts a push run, and its commits all belong to the merged pull
+request.
 
     BEFORE=<sha> AFTER=<sha> FORCED=true|false REPO=<owner/name> python3 tools/check_main_push.py
 

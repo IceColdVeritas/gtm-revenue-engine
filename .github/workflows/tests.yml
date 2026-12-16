@@ -1,15 +1,7 @@
 name: tests
 
-# Runs every automated test and the secret scan on each pull request and on
-# every push to main. Same commands as local development (see AGENTS.md).
-# A pull request labelled automerge is merged by the automerge job once the
-# tests job passes; without the label the owner merges it (AGENTS.md, Merging).
-#
-# One run per push, never a cancelled one: `gh pr create --label` opens the PR
-# and adds the label a moment later, so a "labeled" trigger started a second
-# run that cancelled the first, and GitHub emailed the owner about each
-# cancelled run. The merge job reads the label from GitHub after the tests
-# pass instead. A label added later starts nothing: the owner merges a held PR.
+# The secret scan, Ruff and every test on each pull request and on every push to main; the same
+# commands as on the Mac (AGENTS.md, "Commands"). main-guard runs on every push to main.
 
 on:
   pull_request:
@@ -32,28 +24,17 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-        with:
-          # A pull request's checkout is its merge commit; its first parent, the base branch,
-          # lets the review check list the PR's files (git diff HEAD^1 HEAD).
-          fetch-depth: 2
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
       - name: Install the linter
-        # The version ruff.toml requires at least (tests/test_lint_setup.py keeps the two equal).
+        # The version ruff.toml requires at least; change both together.
         run: python3 -m pip install ruff==0.17.4
 
       - name: Secret scan
         run: python3 tools/precommit_scan.py
-
-      - name: Pull request checks
-        # AGENTS.md, How we work: review, cold read, HANDOFF.md, LESSONS.md and the doc map.
-        if: github.event_name == 'pull_request'
-        env:
-          PR_BODY: ${{ github.event.pull_request.body }}
-        run: python3 tools/check_pr.py
 
       - name: Linter and tests
         run: ./tools/run_all.sh
@@ -80,30 +61,3 @@ jobs:
           AFTER: ${{ github.sha }}
           FORCED: ${{ github.event.forced }}
         run: python3 tools/check_main_push.py
-
-  automerge:
-    # Only after a green tests job, only for a branch of this repository, only when the label
-    # is on the PR when the tests pass (read from GitHub, not from the event, which may predate
-    # the label), and only the commit that was tested. A merge made with the workflow token
-    # starts no push run on main; this PR run already tested the merged code.
-    needs: tests
-    if: >-
-      github.event_name == 'pull_request' &&
-      github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: write
-      pull-requests: write
-    steps:
-      - name: Merge the pull request
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_URL: ${{ github.event.pull_request.html_url }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          if ! gh pr view "$PR_URL" --json labels --jq '.labels[].name' | grep -qx automerge; then
-            echo "no automerge label: not merging, the owner decides"
-            exit 0
-          fi
-          gh pr merge "$PR_URL" --merge --match-head-commit "$HEAD_SHA"

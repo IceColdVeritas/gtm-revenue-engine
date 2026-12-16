@@ -36,20 +36,22 @@ A pull request that changes the charter's goal changes this section too.
 
 The owner picks the model for each role at setup, from the framework's
 `frameworks/principles/current-setup.md`, and may change it at any phase. A change edits the
-role's row (a model, for B either of its two, and "Since") and adds a line to `HANDOFF.md`, "Owner approvals". Until the
-design names an E specialist or a runtime model, those rows say "none yet".
+role's row (a model, for B either of its models, and "Since") and adds a line to `HANDOFF.md`,
+"Owner approvals". Until the design names an E specialist or a runtime model, those rows say
+"none yet".
 
 B reviewers always work in a fresh context and may come from A's vendor. In the Phase 3 review
 and the Phase 7 fresh reader (sign-off, gate G7) of the framework's checklist, at least one of
 the reviewers the size sets comes from another vendor than A: the second model in B's row
-(`rules.md`, P9). It is one of those reviewers, not an extra one.
+(`rules.md`, P9). It is one of those reviewers, not an extra one. Not in this project: the owner's
+exception in `docs/charter.md`, "Principles", keeps every review on Claude.
 
 | Role | Job | Model | Since |
 |---|---|---|---|
 | A architect | design, plans, hard fixes | Claude Opus 5.5 | 2026-12-16 |
 | B reviewers | independent reviews and cold reads; read only | Claude Opus 5.5, fresh context; no other-vendor reviewer in Phases 3 and 7 (owner's exception, `docs/charter.md`, "Principles") | 2026-12-16 |
 | C test author | acceptance tests, from the design only | Claude Opus 5.5 | 2026-12-16 |
-| D builder | builds each module against its tests | Claude Opus 5.5 (through the owner's Claude subscription) | 2026-12-16 |
+| D builder | builds each module against its tests | Claude Opus 5.5 | 2026-12-16 |
 | E specialist | the modules the design marks | none yet | 2026-12-16 |
 | Runtime | the product's own model, if it has one | none yet | 2026-12-16 |
 
@@ -176,7 +178,8 @@ Agents do everything else without asking, including git.
   stays in git (`git log -p HANDOFF.md`).
 - Two agents never edit the same files on parallel branches.
 - No new dependency or tool without the owner's decision; Ruff is approved ("Commands"). The
-  project's language and dependency rule: none yet. That rule covers what the product imports and ships, never Ruff.
+  project's language and dependency rule: none yet. That rule covers what the product imports and
+  ships, never Ruff.
   A linter for another language is the owner's decision and runs from `tools/run_all.sh`.
 
 ### Merging

@@ -6,7 +6,8 @@ framework's manifest with checksums instead (its checklist, "Orchestration & par
 
 ## State
 
-The repository was set up from agent-project-template on 2026-12-16. Nothing is built yet; no live runs.
+The repository was set up from agent-project-template on 2026-12-16. Nothing is built yet; no
+live runs.
 
 ## Next task
 
@@ -18,8 +19,9 @@ and bring them to the owner for G0. Done when the owner approves G0.
 
 Only what is still to do or verify; an item is removed once nothing in it is left.
 
-- Re-check the framework's `current-setup.md` (last checked 2026-11-05) before any model or tool
-  is chosen in Phase 0; agent, since 2026-12-16.
+- Re-check the framework's `current-setup.md` (models checked 2026-11-05, tools 2026-11-09) in
+  Phase 0, before any tool is chosen, and confirm the role → model map chosen from it at setup;
+  agent, since 2026-12-16.
 
 ## Owner approvals
 
@@ -27,11 +29,13 @@ Newest first, only added: each gate the owner approved, each phase the owner let
 each exception the owner granted, each change of a role's model, each new tool or dependency, each
 `ruff.toml` change the owner decided, and each deletion the owner approved.
 
-- 2026-12-16: no reviewer from another vendor in Phases 3 and 7 (exception to P9), because the
-  project uses free tools only; recorded in `docs/charter.md`, "Principles".
-- 2026-12-16: role → model map: A, B, C and D Claude Opus 5.5 (D through the owner's Claude
-  subscription, instead of the default low-cost vendor); E and runtime none yet; `AGENTS.md`.
-- 2026-12-16: new private repository `IceColdVeritas/gtm-revenue-engine` from agent-project-template.
+- 2026-12-16: no reviewer from another vendor in Phases 3 and 7 (exception to P9), and no
+  spending beyond the Claude subscription; recorded in `docs/charter.md`, "Principles".
+- 2026-12-16: role → model map: A, B, C and D Claude Opus 5.5, all through the owner's Claude
+  subscription (D instead of the default low-cost vendor, so P9's move to A's model after failed
+  attempts has no effect); E and runtime none yet; `AGENTS.md`.
+- 2026-12-16: new private repository `IceColdVeritas/gtm-revenue-engine` from
+  agent-project-template, which covers deleting `TEMPLATE.md` from the copy.
 
 ## Current phase
 

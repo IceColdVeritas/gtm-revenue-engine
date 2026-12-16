@@ -312,8 +312,7 @@ class CheckPrTest(unittest.TestCase):
         # a document changed for the map is reviewed too (LESSONS T2, point 3).
         self.assertLess(procedure.index("\n2. For each document"), procedure.index("\n3. When the PR changes"))
         step = procedure.split("\n3. ")[1].split("\n4. ")[0]
-        self.assertEqual(sorted(check_pr.REVIEWED),
-                         spans(between(step, "When the PR changes ", ": the independent review")))
+        self.assertIn("`REVIEWED`", between(step, "When the PR changes ", ": the independent review"))
         self.assertEqual([check_pr.RELEASES], spans(between(step, "When it changes ", ": the milestone review")))
         self.assertFalse(check_pr.COLD_READ, "the lean track has no cold read per PR")
         milestone = next(part for part in text.split("\n- ") if part.startswith("Milestone review:"))
@@ -327,7 +326,40 @@ class CheckPrTest(unittest.TestCase):
         self.assertEqual({"REVIEWED": ("web-app/", "Src2/", "role_prompts/x.md"), "COLD_READ": ("role-prompts/",)},
                          check_pr.prefixes_in(source))
         self.assertEqual({}, check_pr.prefixes_in("REVIEWED = make()\nCOLD_READ = [1]\n"))
+        self.assertEqual({"RELEASES": "docs/r.md"}, check_pr.prefixes_in('RELEASES = "docs/r.md"\n'))
+        self.assertEqual({}, check_pr.prefixes_in('RELEASES = ("docs/r.md",)\nREVIEWED = "tools/"\n'))
         self.assertEqual(["web-app/a.py"], check_pr.needs_review(["web-app/a.py", "web/a.py"], ("web-app/",)))
+
+    def test_the_pr_that_creates_the_releases_file_is_no_release(self):
+        # Independent review (LESSONS C2, point 1): the PR that added docs/releases.md failed rule 6.
+        with tempfile.TemporaryDirectory() as repo:
+            git = repo_with_empty_map(repo)
+            git("init", "-q", "-b", "main")
+            git("add", "-A")
+            git("commit", "-q", "-m", "base")
+            git("switch", "-q", "-c", "feature")
+            for name, text in ((check_pr.RELEASES, "None yet.\n"), ("HANDOFF.md", "x\n")):
+                with open(os.path.join(repo, name), "w", encoding="utf-8") as handle:
+                    handle.write(text)
+            git("add", "-A")
+            git("commit", "-q", "-m", "create the releases file")
+            body = os.path.join(repo, "..", os.path.basename(repo) + "-create.md")
+            with open(body, "w", encoding="utf-8") as handle:
+                handle.write("## Summary\n\nNo release.\n")
+            try:
+                run = lambda base: subprocess.run([sys.executable, SCRIPT, "--body-file", body, "--base", base],
+                                                  cwd=repo, capture_output=True, text=True)
+                process = run("main")
+                self.assertEqual(0, process.returncode, process.stdout + process.stderr)
+                git("switch", "-q", "-c", "release", "feature")
+                with open(os.path.join(repo, check_pr.RELEASES), "a", encoding="utf-8") as handle:
+                    handle.write("- v1, 2026-12-30, abc1234\n")
+                git("commit", "-q", "-am", "release v1")
+                process = run("feature")
+                self.assertEqual(1, process.returncode, process.stdout + process.stderr)
+                self.assertIn("no '## Cold read' section", process.stderr)
+            finally:
+                os.remove(body)
 
     def test_a_pr_cannot_weaken_the_lists_it_is_checked_against(self):
         # Independent review (LESSONS T1, point 10): a PR that dropped tools/ from REVIEWED in its
@@ -340,11 +372,13 @@ class CheckPrTest(unittest.TestCase):
             copy = os.path.join(repo, "tools", "check_pr.py")
             with open(copy, "w", encoding="utf-8") as handle:
                 handle.write(script)
+            with open(os.path.join(repo, check_pr.RELEASES), "w", encoding="utf-8") as handle:
+                handle.write("None yet.\n")
             git("init", "-q", "-b", "main")
             git("add", "-A")
             git("commit", "-q", "-m", "base")
             git("switch", "-q", "-c", "feature")
-            weakened = re.sub(r"(?m)^REVIEWED = .*$", 'REVIEWED = ("src/",)', script)
+            weakened = re.sub(r"(?ms)^REVIEWED = \(.*?\)$", 'REVIEWED = ("src/",)', script)
             weakened = re.sub(r"(?m)^RELEASES = .*$", 'RELEASES = "docs/none.md"', weakened)
             with open(copy, "w", encoding="utf-8") as handle:
                 handle.write(weakened)

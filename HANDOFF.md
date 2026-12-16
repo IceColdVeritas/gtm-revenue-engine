@@ -29,6 +29,11 @@ Only what is still to do or verify; an item is removed once nothing in it is lef
 - Two statements in the framework's `current-setup.md` are no longer true, for its improvement
   loop 2: the n8n image is `n8nio/n8n:latest` (2.48.7, kept by the owner), not the pinned 2.47.7;
   DeepSeek, though approved, costs money, which this charter forbids. Agent, since 2026-12-16.
+- No check makes sure a milestone is released (with its milestone review) before the repository
+  goes public or the next milestone starts, nor that the review covered every commit since the
+  last release (`docs/LESSONS.md`, C2, 3c and 3d). Until one exists, the agent that starts the next
+  milestone or prepares the visibility change checks `docs/releases.md` first. Agent, since
+  2026-12-16.
 
 ## Owner approvals
 

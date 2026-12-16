@@ -134,13 +134,20 @@ class RepositoryTest(unittest.TestCase):
         self.assertFalse([path for path in files if path.startswith(".git/") or "__pycache__" in path])
         self.assertEqual([], ignored(files))
 
-    def test_the_pr_check_never_stops_covering_the_checks_and_the_prompts(self):
+    def test_the_pr_check_never_stops_covering_the_checks(self):
         # A project may move its code and prompts (AGENTS.md, Layout); the checks themselves, CI,
         # the map that configures the PR check and the rules file stay covered.
         # On the lean track tests/ as a whole waits for the milestone review (below); the acceptance
-        # tests, anchors, keep a review per pull request.
+        # tests, anchors, and the tests of the tools keep a review per pull request (LESSONS C2,
+        # point 2): every test file that exists now is a test of the tools.
         self.assertLessEqual({"tests/acceptance/", "tools/", ".github/", ".gitignore", "docs/doc_map.json",
                               "ruff.toml"}, set(check_pr.REVIEWED))
+        tool_tests = {"tests/__init__.py", "tests/scanutil.py", "tests/test_check_main_push.py",
+                      "tests/test_check_pr.py", "tests/test_ci_workflow.py", "tests/test_lint_setup.py",
+                      "tests/test_precommit_scan.py", "tests/test_repository.py"}
+        self.assertLessEqual(tool_tests, set(check_pr.REVIEWED))
+        for path in tool_tests:
+            self.assertTrue(os.path.isfile(os.path.join(ROOT, path)), path)
         # Lean track (owner, 2026-12-16): the product's code, tests and prompts are reviewed and
         # cold-read once per milestone, in the pull request that changes RELEASES; none drops out.
         self.assertLessEqual({"src/", "tests/", "prompts/"}, set(check_pr.MILESTONE) | set(check_pr.REVIEWED))

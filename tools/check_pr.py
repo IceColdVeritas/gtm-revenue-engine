@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """CI check: a pull request carries what AGENTS.md ("How we work") asks of every change.
 
-1. A PR that changes a file REVIEWED names (the checks themselves: tools, CI, .gitignore, ruff.toml,
-   the acceptance tests, which are anchors, and the doc map docs/doc_map.json, which configures
-   this check) records its independent review
+1. A PR that changes a file REVIEWED names (the checks themselves: tools, their tests, CI,
+   .gitignore, ruff.toml, the acceptance tests, which are anchors, and the doc map
+   docs/doc_map.json, which configures this check) records its independent review
    in its body, under ``## Independent review``.
 2. A PR that changes a file COLD_READ names records the cold read of the changed text under
    ``## Cold read``. On the lean track (owner, 2026-12-16) COLD_READ is empty: the product's code,
@@ -13,9 +13,11 @@
    and each cold read gets a row there.
 5. For each file the PR changes, docs/doc_map.json names the documents that describe it; each of
    them is changed in the PR, or listed under ``## Docs unchanged`` as "- `path`: why".
-6. A milestone release PR, one that changes RELEASES (docs/releases.md), records both: the
-   independent review of everything under MILESTONE the milestone changed, and the cold read of
-   the README and of the milestone's prompts.
+6. A milestone release PR, one that changes RELEASES (docs/releases.md) where the base already has
+   it, records both: the independent review of everything the milestone changed since the last
+   release, and the cold read of the README and of the milestone's prompts. The PR that creates
+   RELEASES is no release. The check cannot see which commits a review covered, nor that a
+   release happens at all; AGENTS.md says when it must.
 
 In CI and with ``--base``, the base branch's doc map and its REVIEWED, COLD_READ and RELEASES (read
 from its tools/check_pr.py) apply as well, so a PR cannot weaken the rules it is checked against.
@@ -51,8 +53,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # we work" and "Opening a pull request") names the same paths, and tests/test_check_pr.py fails
 # when they differ. Lean track (owner, 2026-12-16): only the checks get a review per PR; the
 # product's code, tests and prompts get one per milestone, in its release PR.
-REVIEWED = (".github/", ".gitignore", "docs/doc_map.json", "ruff.toml", "tests/acceptance/", "tools/")
+REVIEWED = (".github/", ".gitignore", "docs/doc_map.json", "ruff.toml", "tests/__init__.py", "tests/acceptance/",
+            "tests/scanutil.py", "tests/test_check_main_push.py", "tests/test_check_pr.py", "tests/test_ci_workflow.py",
+            "tests/test_lint_setup.py", "tests/test_precommit_scan.py", "tests/test_repository.py", "tools/")
 COLD_READ = ()
+# What waits for the milestone review instead of a review per PR; no check reads it, AGENTS.md and
+# the tests do.
 MILESTONE = ("prompts/", "src/", "tests/")
 RELEASES = "docs/releases.md"
 HEADING = "## Independent review"
@@ -101,6 +107,12 @@ def base_prefixes(revision):
     process = subprocess.run(["git", "show", "%s:tools/check_pr.py" % revision], capture_output=True,
                              text=True, check=False)
     return prefixes_in(process.stdout) if process.returncode == 0 else {}
+
+
+def exists_at(revision, path):
+    """``path`` is a file in git at ``revision``."""
+    return subprocess.run(["git", "cat-file", "-e", "%s:%s" % (revision, path)], capture_output=True,
+                          check=False).returncode == 0
 
 
 def _is_heading(line, heading):
@@ -273,6 +285,8 @@ def main(argv=None):
         reviewed.update(prefixes.get("REVIEWED", ()))
         cold.update(prefixes.get("COLD_READ", ()))
         releases.update([prefixes["RELEASES"]] if "RELEASES" in prefixes else [])
+        # Creating the releases file releases nothing; changing it does.
+        releases = {path for path in releases if exists_at(base, path)}
     problems = check(files, body, doc_map, sorted(reviewed), sorted(cold), sorted(releases))
     for problem in problems:
         print("pr check: FAILED: %s" % problem, file=sys.stderr)

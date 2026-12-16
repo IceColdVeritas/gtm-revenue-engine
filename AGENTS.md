@@ -137,26 +137,34 @@ Agents do everything else without asking, including git.
   no other role edits them unless the owner asks. Held-out tests never enter this repository, so
   that no builder sees them; the charter says where they live.
 - Independent review: the agent that builds a change never checks it alone. Before a pull request
-  that changes `.gitignore`, `docs/doc_map.json`, `ruff.toml` or a file under `tools/`,
-  `tests/acceptance/` or `.github/` is opened, a reviewer (role B) reviews its final diff. It gets the branch's diff
+  that changes `.gitignore`, `docs/doc_map.json`, `ruff.toml`, a file under `tools/`,
+  `tests/acceptance/` or `.github/`, or a test of the tools (`tests/__init__.py`,
+  `tests/scanutil.py`, `tests/test_check_main_push.py`, `tests/test_check_pr.py`,
+  `tests/test_ci_workflow.py`, `tests/test_lint_setup.py`, `tests/test_precommit_scan.py`,
+  `tests/test_repository.py`) is opened, a reviewer (role B) reviews its final diff. It gets the branch's diff
   against `main` and the finding or task the change answers, and one job: for each new or changed
   check (a test, a schema, the rules in `ruff.toml`, a program in `tools/`), find an input it
   should fail but passes, or should pass but fails; for other code, find a case where it gives a
   wrong result.
 - Milestone review: the lean track (`HANDOFF.md`, "Owner approvals", 2026-12-16) reviews the
   product once per milestone, not per pull request. Files under `prompts/`, `src/` and `tests/`
-  get no review of their own pull request, except the acceptance tests (above), which are anchors. The pull request that releases a milestone adds its
+  get no review of their own pull request, except the acceptance tests and the tests of the tools
+  (above). The pull request that releases a milestone adds its
   line to `docs/releases.md` (the milestone, the date, and the commit of `main` it reviews) and
-  gets two reviewers: an independent review, as above, of the diff over those folders from
-  the last release's commit to `HEAD` (the first release: since the repository began), and a cold
+  gets two reviewers: an independent review, as above, of the whole diff from the last
+  release's commit to `HEAD` (the first release: since the repository began), configuration,
+  committed data and dependency pins included, and a cold
   read, as below, of `README.md` and of every prompt the milestone added or changed. A milestone
-  is released before the repository's visibility changes or the next milestone starts.
+  is released before the repository's visibility changes or the next milestone starts. The pull
+  request that creates `docs/releases.md` releases nothing. `tools/check_pr.py` requires both
+  sections once a line is added; it cannot see the commits a review covered, nor that a release
+  happened at all.
 - Cold read, only for the product's own texts: before a milestone that adds or changes a prompt
-  under `prompts/`, or a role session's task file, is released, a reviewer (role B) reads it cold
-  and lists every decision it leaves to its reader; on the lean track `README.md` gets one at each
-  release too (above). Where task files live and where their cold read is recorded,
-  the Phase 2 design says. Every other text (`AGENTS.md`, `CLAUDE.md`, `HANDOFF.md`, `README.md`,
-  the documents under `docs/`) gets none: the agent that changes one says in the
+  under `prompts/` is released, and before a role session's task file goes out, a reviewer
+  (role B) reads it cold and lists every decision it leaves to its reader; on the lean track
+  `README.md` gets one at each release too (above). Where task files live and where their cold read is recorded,
+  the Phase 2 design says. Every other text (`AGENTS.md`, `CLAUDE.md`, `HANDOFF.md`, `README.md`
+  between releases, the documents under `docs/`) gets none: the agent that changes one says in the
   pull request what it checked (the owner, 2026-11-23, asked whether every rule change needs a
   fresh reviewer: "dub-ai's rule everywhere"). CI also applies `main`'s lists
   (`tools/check_pr.py`), so a pull request that narrows `REVIEWED` or `COLD_READ`, or renames
@@ -210,8 +218,8 @@ Every pull request passes `tools/check_pr.py` in CI. In this order:
    "- `path`: why", the why naming the statement that still holds or saying the document states
    nothing on the change. A file in a mapped folder that no pattern of the map matches goes into
    the map in the same PR (`tests/test_repository.py` fails otherwise). Commit.
-3. When the PR changes `.gitignore`, `docs/doc_map.json`, `ruff.toml` or a file under `tools/`,
-   `tests/acceptance/` or `.github/`: the independent review (above), of the diff as it now stands. When it changes
+3. When the PR changes a file `REVIEWED` in `tools/check_pr.py` names (the list under "How we
+   work", "Independent review"): the independent review (above), of the diff as it now stands. When it changes
    `docs/releases.md`: the milestone review, an independent review and a cold read (above). Handle
    each point as "How a reviewer works" says; a fix that makes a mapped document untrue changes
    it too (step 2). Each review and each cold read gets one row in `docs/LESSONS.md` ("Lessons and

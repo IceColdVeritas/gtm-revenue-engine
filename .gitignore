@@ -1,0 +1,38 @@
+# Credentials and secrets. These never belong in a repository.
+.env
+.env.*
+!.env.example
+.envrc
+.credentials.yaml
+credentials.json
+mcp-manager.json
+.netrc
+.npmrc
+.pypirc
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ecdsa
+id_ed25519
+
+# Session logs are data, not source; tools/precommit_scan.py refuses them as well.
+*.jsonl
+*.jsonl.*
+
+# Run output, at the top of the repository only (a code folder may be called runs).
+/runs/
+
+# Python artefacts.
+__pycache__/
+.ruff_cache/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Editor, OS and package-manager noise.
+.DS_Store
+Thumbs.db
+node_modules/

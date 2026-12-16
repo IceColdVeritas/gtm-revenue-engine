@@ -1,0 +1,13 @@
+#!/bin/sh
+# Refuse a push to main from this clone: main changes only through a merged pull request
+# (AGENTS.md, How we work). GitHub offers no branch protection for this private repository on its
+# plan; this hook stops the push on this machine, and CI's main-guard job reports one that came
+# from anywhere else. Turn it on once per clone: git config core.hooksPath tools/githooks
+# Branches and tags push as usual.
+while read -r local_ref local_sha remote_ref remote_sha; do
+    if [ "$remote_ref" = "refs/heads/main" ]; then
+        echo "pre-push: refusing to push to main; open a pull request (AGENTS.md, How we work)" >&2
+        exit 1
+    fi
+done
+exit 0

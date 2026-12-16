@@ -1,0 +1,26 @@
+{
+  "schema": "doc_map/1",
+  "about": "Which documents describe which files. tools/check_pr.py reads it: a pull request that changes a source file changes each document named for it, or lists it under '## Docs unchanged' with the reason (AGENTS.md, Opening a pull request). Every file in the folders of MAPPED_FOLDERS in tests/test_repository.py needs an entry; a project adds its own folders there and here.",
+  "entries": [
+    {
+      "sources": ["tools/*", ".github/workflows/*"],
+      "docs": ["AGENTS.md"],
+      "why": "AGENTS.md (Layout, Commands, Not in git, How we work, Merging, Opening a pull request) states what each check, the test runner, the hook and CI do"
+    },
+    {
+      "sources": ["ruff.toml"],
+      "docs": ["AGENTS.md"],
+      "why": "AGENTS.md (Layout, Commands) says what Ruff checks, who may change its rules and which version decides"
+    },
+    {
+      "sources": [".gitignore"],
+      "docs": ["AGENTS.md"],
+      "why": "AGENTS.md (Not in git) says what .gitignore keeps out"
+    },
+    {
+      "sources": ["tools/check_pr.py", "tools/precommit_scan.py", "tools/scrub.py"],
+      "docs": ["TEMPLATE.md"],
+      "why": "TEMPLATE.md (Set up a new project, Change the template itself) says that setup leaves the PR check as it is and that the checks were copied from docs-agent"
+    }
+  ]
+}

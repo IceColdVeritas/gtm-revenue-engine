@@ -7,22 +7,22 @@ framework's manifest with checksums instead (its checklist, "Orchestration & par
 ## State
 
 The repository was set up from agent-project-template on 2026-12-16. Nothing is built yet; no
-live runs.
+live runs. `docs/architecture.md` (lean track, step 1) has the owner's answers of 2026-12-16 in
+its section 8, none still open, and waits for the owner's merge. The charter
+now points to it.
 
 ## Next task
 
-Write `docs/architecture.md` (lean track, below): goal and the two success measures, lifecycle
-stage definitions, data model, tool stack with each free tier's limits checked, milestones
-(v1 RevOps foundation; then inbound engine, scoring and nurture, retention) and non-goals. Done
-when the owner approves it in a merged pull request.
+The owner merges the pull request of `docs/architecture.md`. Then, in this order: trim `AGENTS.md` to the lean track (open item below); build v1's modules
+(section 6) in small pull requests.
 
 ## Open items
 
 Only what is still to do or verify; an item is removed once nothing in it is left.
 
-- Re-check the framework's `current-setup.md` (models checked 2026-11-05, tools 2026-11-09)
-  while writing `docs/architecture.md`, before any tool is chosen, and confirm the role → model
-  map chosen from it at setup; agent, since 2026-12-16.
+- Two statements in the framework's `current-setup.md` are no longer true, for its improvement
+  loop 2: the n8n image is `n8nio/n8n:latest` (2.48.7, kept by the owner), not the pinned 2.47.7;
+  DeepSeek, though approved, costs money, which this charter forbids. Agent, since 2026-12-16.
 - Trim `AGENTS.md` and `REVIEWED` in `tools/check_pr.py` to the lean track (one review per
   milestone instead of per pull request), in its own pull request before the first build;
   agent, since 2026-12-16.
@@ -33,6 +33,14 @@ Newest first, only added: each gate the owner approved, each phase the owner let
 each exception the owner granted, each change of a role's model, each new tool or dependency, each
 `ruff.toml` change the owner decided, and each deletion the owner approved.
 
+- 2026-12-16: for `docs/architecture.md` (its section 8): DuckDB, dbt Core and dbt-duckdb as new
+  dependencies, with Python 3.11 and SQL; Data Studio (free) with a Google Sheet as the dashboard;
+  the HubSpot free CRM for milestone 2, its account created by the owner; agents run as Claude Code
+  scheduled tasks on the subscription, no other scheduled model; the repository goes public at the
+  v1 release; the company name Tallywick and a published answer to the planted problems; a short
+  charter that points to the architecture; TypeScript from milestone 2 for a HubSpot card, not a
+  separate website; n8n stays on the image `latest`; the
+  Google Sheet imports the mart CSVs from the public repository with `IMPORTDATA`.
 - 2026-12-16: lean track instead of the framework's full track (phases 0–8 and their gates):
   one architecture document the owner approves (`docs/architecture.md`, in place of Phases 0–3),
   then each milestone built in small pull requests with tests alongside, one fresh-context review

@@ -4,26 +4,31 @@ Written in Phase 0 of the framework's checklist and approved by the owner at G0.
 changes only through a pull request the owner merges. Agents read the anchors it names but never
 edit them.
 
+Lean track (`HANDOFF.md`, "Owner approvals", 2026-12-16): `docs/architecture.md` holds the
+design, and this charter points to it instead of repeating it (the owner's decision, 2026-12-16).
+
 ## Goal
 
-<What is true when this works, for whom, and how it is measured.>
+`docs/architecture.md`, section 1.
 
 ## Done when
 
-<Measurable conditions. Done means: all automated tests pass, the owner has seen it work live in
-the real use case, and no defect is open (rules.md P7).>
+The two measures of `docs/architecture.md`, section 1, hold for v1, and rules.md P7: all automated
+tests pass, the owner has seen it work live, and no defect is open.
 
 ## Users
 
-<Who uses it, and how.>
+Hiring managers for GTM Engineering, RevOps and Marketing Automation roles, reading the public
+repository and its dashboard (`docs/architecture.md`, sections 1 and 7).
 
 ## Non-goals
 
-- <What this project will not do.>
+`docs/architecture.md`, section 1.
 
 ## Hard constraints
 
-- <Limits that hold whatever the design: data, platforms, time, legal.>
+- Synthetic data only: no real personal or company data in the repository, ever.
+- Free tools only (Principles, below).
 
 ## Principles
 
@@ -39,20 +44,21 @@ looser rule stands only here, as the owner's decision, paraphrased, with the dat
 
 ## Size
 
-<S (up to 3 modules), M (4–8) or L (more, or the project handles money or other people's
-personal data).> Size sets the number of reviewers.
+M: v1 has six modules (`docs/architecture.md`, section 6). On the lean track one fresh-context
+review per milestone stands in for the size's reviewer count (`HANDOFF.md`, "Owner approvals").
 
 ## Budget and usual effort
 
-<The budget in money, and where it applies in usage limits (tokens, plan limits), for the project
-and per phase; the usual effort per phase (rules.md P2).>
+Money: none beyond the owner's Claude subscription (Principles). Usage: the subscription's limits;
+no figure per milestone is measured yet.
 
 ## Anchors
 
 What agents read but never edit:
 
 - the owner's principles (`frameworks/principles/rules.md` of agent-build-framework);
-- <the acceptance tests, the held-out tests, the approved spec, once they exist>.
+- `docs/architecture.md`, once the owner has merged it; it changes only when the owner asks;
+- the acceptance tests under `tests/acceptance/`, once role C has written them.
 
 ## Artifact plan
 
@@ -60,8 +66,8 @@ Every framework at the commit `AGENTS.md` names, unless its row names another.
 
 | Framework | Commit, if another | Phases | Used for building, or at runtime |
 |---|---|---|---|
-| <name> | <commit or "-"> | <phases> | <building or runtime> |
+| agent-build-framework (`rules.md`, `current-setup.md`) | - | the lean track's steps | building |
 
 ## Sources
 
-- <Where each fact above comes from.>
+- The owner's brief and answers in the sessions of 2026-12-16; `docs/architecture.md`.

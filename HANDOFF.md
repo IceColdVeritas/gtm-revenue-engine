@@ -8,7 +8,8 @@ framework's manifest with checksums instead (its checklist, "Orchestration & par
 
 The repository was set up from agent-project-template on 2026-12-16. Nothing is built yet; no
 live runs. `docs/architecture.md` (lean track, step 1) has the owner's answers of 2026-12-16 in
-its section 8, none still open, and waits for the owner's merge. The charter
+its section 8 and waits for the owner's merge. Two questions on the v1.1 web front end's tools are
+open there; they do not block v1. The charter
 now points to it.
 
 ## Next task
@@ -38,8 +39,10 @@ each exception the owner granted, each change of a role's model, each new tool o
   the HubSpot free CRM for milestone 2, its account created by the owner; agents run as Claude Code
   scheduled tasks on the subscription, no other scheduled model; the repository goes public at the
   v1 release; the company name Tallywick and a published answer to the planted problems; a short
-  charter that points to the architecture; no TypeScript; n8n stays on the image `latest`; the
-  Google Sheet imports the mart CSVs from the public repository with `IMPORTDATA`.
+  charter that points to the architecture; n8n stays on the image `latest`; the
+  Google Sheet imports the mart CSVs from the public repository with `IMPORTDATA`; a
+  TypeScript web front end on GitHub Pages as a second view of the findings (v1.1), its tools
+  still to be decided.
 - 2026-12-16: lean track instead of the framework's full track (phases 0–8 and their gates):
   one architecture document the owner approves (`docs/architecture.md`, in place of Phases 0–3),
   then each milestone built in small pull requests with tests alongside, one fresh-context review

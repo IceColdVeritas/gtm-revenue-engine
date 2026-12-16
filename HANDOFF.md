@@ -43,7 +43,7 @@ each exception the owner granted, each change of a role's model, each new tool o
 - 2026-12-16: remove the template's checks and rules: the PR check (`tools/check_pr.py`) and its
   tests, the doc map, the tests that guarded the Ruff setup, the CI workflow and the repository rules (kept from
   them: the pre-push hook, the test runner's hook check and the `.gitignore` test, in
-  `tests/test_guards.py`), the `automerge` job, rows T1–T9 of `docs/LESSONS.md`; `AGENTS.md`
+  `tests/test_guards.py`), the `automerge` job, rows T1–T9 of `docs/LESSONS.md`, the unused `docs/designs/` folder; `AGENTS.md`
   rewritten to one page. Kept: the secret scan, the guard on `main`, Ruff. Reason: keep the project
   lean; its own tests come from its design. Also: the owner writes one small piece of each build
   pull request, to relearn Python and SQL.

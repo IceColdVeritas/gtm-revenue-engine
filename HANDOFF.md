@@ -8,24 +8,21 @@ framework's manifest with checksums instead (its checklist, "Orchestration & par
 
 The repository was set up from agent-project-template on 2026-12-16. Nothing is built yet; no
 live runs. `docs/architecture.md` (lean track, step 1) has the owner's answers of 2026-12-16 in
-its section 8 and waits for the owner's merge, with two questions still open there. The charter
+its section 8, none still open, and waits for the owner's merge. The charter
 now points to it.
 
 ## Next task
 
-The owner answers `docs/architecture.md`, section 8, "Still open", and merges its pull request.
-Then, in this order: trim `AGENTS.md` to the lean track (open item below); build v1's modules
+The owner merges the pull request of `docs/architecture.md`. Then, in this order: trim `AGENTS.md` to the lean track (open item below); build v1's modules
 (section 6) in small pull requests.
 
 ## Open items
 
 Only what is still to do or verify; an item is removed once nothing in it is left.
 
-- Record the owner's answers to `docs/architecture.md`, section 8, "Still open", there and as
-  approvals below. Two statements in the framework's `current-setup.md` are no longer true, for
-  its improvement loop 2: the n8n container runs `n8nio/n8n:latest` (2.48.7), not the pinned
-  2.47.7; DeepSeek, though approved, costs money, which this charter forbids. Agent, since
-  2026-12-16.
+- Two statements in the framework's `current-setup.md` are no longer true, for its improvement
+  loop 2: the n8n image is `n8nio/n8n:latest` (2.48.7, kept by the owner), not the pinned 2.47.7;
+  DeepSeek, though approved, costs money, which this charter forbids. Agent, since 2026-12-16.
 - Trim `AGENTS.md` and `REVIEWED` in `tools/check_pr.py` to the lean track (one review per
   milestone instead of per pull request), in its own pull request before the first build;
   agent, since 2026-12-16.
@@ -41,7 +38,8 @@ each exception the owner granted, each change of a role's model, each new tool o
   the HubSpot free CRM for milestone 2, its account created by the owner; agents run as Claude Code
   scheduled tasks on the subscription, no other scheduled model; the repository goes public at the
   v1 release; the company name Tallywick and a published answer to the planted problems; a short
-  charter that points to the architecture.
+  charter that points to the architecture; no TypeScript; n8n stays on the image `latest`; the
+  Google Sheet imports the mart CSVs from the public repository with `IMPORTDATA`.
 - 2026-12-16: lean track instead of the framework's full track (phases 0–8 and their gates):
   one architecture document the owner approves (`docs/architecture.md`, in place of Phases 0–3),
   then each milestone built in small pull requests with tests alongside, one fresh-context review

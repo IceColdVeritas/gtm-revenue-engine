@@ -2,8 +2,7 @@
 
 The lean track's one design document (`HANDOFF.md`, "Owner approvals", 2026-12-16): it stands in
 for the framework's Phases 0–3. The owner approves it by merging its pull request. Until then
-every parameter below is a proposal. Section 8 records the owner's answers of 2026-12-16 and the
-questions still open; a tool or dependency is approved only where section 8 says so.
+every parameter below is a proposal. Section 8 records the owner's answers of 2026-12-16; a tool or dependency is approved only where section 8 says so.
 
 Conventions. "Design parameter" marks a number this document chooses, not a fact; the generator
 reads every one from its config, so changing one is a config change. Every other number names
@@ -159,7 +158,7 @@ flowchart LR
 
 v1 is the solid line: one command regenerates the data, builds the warehouse and writes the mart
 CSVs the dashboard reads; the Google Sheet and the Data Studio report are set up once by the owner
-(section 7). From milestone 2 the CRM, n8n and the agents act on the same synthetic records: n8n
+(section 5.2, "Dashboard"). From milestone 2 the CRM, n8n and the agents act on the same synthetic records: n8n
 runs every fixed step, and each step that needs judgment is written to a work queue (files) that
 an agent, run as a Claude Code scheduled task, reads and answers. Results flow back into the
 warehouse as files, because a DuckDB file takes one writer at a time, so the dashboard shows the
@@ -196,8 +195,14 @@ loader reads (5.1).
 
 **Decision (owner, 2026-12-16):** Data Studio, with a Google Sheet as its data source (Excel has
 no public web link without OneDrive). Data Studio cannot read a DuckDB file on the Mac, so the run
-writes small aggregated mart CSVs into git (`dashboard/data/`), and the Sheet takes them from
-there (section 8, question 2). The README embeds screenshots of the report and links to it.
+writes small aggregated mart CSVs into git (`dashboard/data/`), and the Sheet imports each one
+from its raw file link with `IMPORTDATA` (owner, 2026-12-16): no key, but only once the
+repository is public; until then the owner uploads the CSVs by hand. Google's help page for
+`IMPORTDATA` states no refresh interval and no size limit (read 2026-12-16), so the first build
+measures how long a pushed change takes to reach the Sheet and keeps the CSVs aggregated. The
+report's design (charts, fields, layout) is made once in Data Studio's editor; after that it
+shows the Sheet's current data with no further work. The README embeds screenshots of the report
+and links to it.
 
 **CRM** (milestone 2)
 
@@ -220,10 +225,10 @@ leaving room for manual tests) and the matching companies and deals.
 | n8n Community, self-hosted in Docker (approved) | Sustainable Use License: internal business, non-commercial or personal use; files marked `.ee.` need an enterprise licence (its `LICENSE.md`) | Workflows exported as JSON into git | Approved, already running on the Mac (see note) |
 | Activepieces (MIT outside its `ee` folders), self-hosted | Local only | JSON | Freer licence, smaller community (26,134 against 214,321 GitHub stars, read 2026-12-16) |
 
-**Recommendation:** n8n. Note for the owner: the running container uses image
-`n8nio/n8n:latest` and reports version 2.48.7, while `current-setup.md` records the pinned image
-`docker.n8n.io/n8nio/n8n:2.47.7`; the latest release is 3.6.5 (2026-12-16). The project pins one
-version in its own `docker-compose.yml` if the owner agrees (section 8, question 1).
+**Decision (owner, 2026-12-16):** n8n, image `latest`; the README names the n8n version each
+release was tested with. The running container uses `n8nio/n8n:latest` and reports 2.48.7, while
+`current-setup.md` records the pinned image `docker.n8n.io/n8nio/n8n:2.47.7`; the latest release is
+3.6.5 (2026-12-16).
 
 **Enrichment** (milestone 2). Clay's free plan gives 100 data credits and 500 actions a month,
 but enriching invented companies returns nothing true. Recommendation: an enrichment step that
@@ -268,7 +273,7 @@ paid per token, which the charter forbids). Qwen models stay excluded (`current-
   and File Storage Allocations"; developer.salesforce.com/signup (404).
 - Gemini: aistudio.google.com/docs/pricing and /docs/rate-limits. Groq: console.groq.com/docs/
   rate-limits ("Free Plan Limits"). Anthropic: anthropic.com/legal/consumer-terms ("Use of our
-  Services").
+  Services"). `IMPORTDATA`: support.google.com/docs/answer/3093335 and /12159115.
 - Licences, versions, stars: `gh api repos/<repo>`, `/license` and `/releases/latest` for
   n8n-io/n8n, twentyhq/twenty, duckdb/duckdb, dbt-labs/dbt-core, duckdb/dbt-duckdb,
   evidence-dev/evidence, streamlit/streamlit, metabase/metabase, ollama/ollama,
@@ -297,7 +302,7 @@ acceptance tests (role C writes the tests from this list):
 | `dashboard` (the mart CSVs the Sheet reads) | Hold every step of 3.2 with conversion, time in stage and ARR, and an SLA-breach flag per hand-off; both planted problems are the largest gap in their table; the CSVs in git equal what the run writes, so they are never stale |
 | `run` (the one command, also in CI) | From a clean clone, one command ends with exit 0 and the mart CSVs; a second run gives identical outputs |
 
-The Data Studio report is built by hand, so no automated test sees it. At release the owner
+The report's design lives in Data Studio, not in git, so no automated test sees it. At release the owner
 checks it against a list in the README (every step of 3.2 shown), and the README's cold read
 (measure a) uses the live report.
 
@@ -352,8 +357,9 @@ scan runs over the whole history.
 **Decided by the owner, 2026-12-16** (paraphrased):
 
 - Warehouse: DuckDB with dbt Core and dbt-duckdb.
-- Language: Python 3.11 and SQL; new dependencies DuckDB, dbt Core and dbt-duckdb, pinned; the
-  generator uses the standard library only. Plotly is not needed (Data Studio instead).
+- Language: Python 3.11 and SQL, no TypeScript; new dependencies DuckDB, dbt Core and
+  dbt-duckdb, pinned; the generator uses the standard library only. Plotly is not needed (Data
+  Studio instead).
 - The repository goes public at the v1 release, after the README's cold read and a scan of the
   whole history.
 - Dashboard: Data Studio (the free version of Looker Studio), with a Google Sheet as its source.
@@ -364,13 +370,8 @@ scan runs over the whole history.
   README's end.
 - Charter: kept short, pointing to this document (`docs/charter.md`).
 
-**Still open**, each with options and a recommendation (R):
+- n8n: keep the image `latest`; the README names the version each release was tested with.
+- The Google Sheet imports the mart CSVs from the public repository with `IMPORTDATA`; until the
+  repository is public the owner uploads them by hand.
 
-1. **n8n version.** a) the project pins one version in its own compose file, and the framework's
-   `current-setup.md` is corrected in its next improvement loop; b) keep `latest`. R: a).
-2. **How the Sheet gets the mart CSVs.** a) the Sheet imports them from the public repository's
-   raw file links with Google Sheets' `IMPORTDATA`: no key at all, but only once the repository is
-   public (until then the owner uploads them by hand), and its refresh and size limits are checked
-   on Google's pages before building; b) the run writes to the Sheet through the Google Sheets API
-   with a credential the owner creates (a key or a sign-in that expires, `current-setup.md`, n8n
-   row). R: a).
+**Still open:** none.

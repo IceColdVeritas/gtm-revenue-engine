@@ -30,7 +30,11 @@ the real use case, and no defect is open (rules.md P7).>
 The owner's principles (rules.md) apply. Stricter rules for this project, and any looser one: a
 looser rule stands only here, as the owner's decision, paraphrased, with the date (rules.md).
 
-- <Rule, or "none".>
+- Free tools only: no paid service, plan or API (stricter than P2; the owner has no budget for
+  this project). The owner's decision, 2026-12-16.
+- No reviewer from another vendor in Phases 3 and 7 (looser than P9): all reviews run on Claude in
+  a fresh context, because the other-vendor reviewer would be a paid API. The owner's decision,
+  2026-12-16.
 
 ## Size
 

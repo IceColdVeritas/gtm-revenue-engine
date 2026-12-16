@@ -1,8 +1,5 @@
 # AGENTS.md: rules for every coding agent in this repository
 
-**In the repository `agent-project-template` itself, read `TEMPLATE.md` before this file, and
-keep every `<placeholder>`.** Setting up a project deletes this paragraph.
-
 `CLAUDE.md` is a symlink to this file. Read it fully before changing anything. The current state
 and the next task are in `HANDOFF.md`; what went wrong before, and what now stops it, in
 `docs/LESSONS.md`.
@@ -16,7 +13,7 @@ agent also does the git work for the output.
 ## The rules this file builds on
 
 - The owner's principles, `frameworks/principles/rules.md` of agent-build-framework, and the
-  framework's other files, all at commit `<framework commit>`. The framework's clone is
+  framework's other files, all at commit `cd505ea`. The framework's clone is
   `~/Documents/claude-ds/agent-build-framework`. Read a file at that commit with
   `git -C ~/Documents/claude-ds/agent-build-framework show <commit>:<path>`, never from the
   clone's working tree, which may be newer. Moving to a newer commit is a pull request that says
@@ -31,8 +28,7 @@ agent also does the git work for the output.
 
 ## What this project is
 
-<What it does, for whom, and how success is measured: two or three sentences from
-`docs/charter.md`. At setup, until G0: "Draft; see `docs/charter.md`.">
+Draft; see `docs/charter.md`.
 
 A pull request that changes the charter's goal changes this section too.
 
@@ -50,12 +46,12 @@ the reviewers the size sets comes from another vendor than A: the second model i
 
 | Role | Job | Model | Since |
 |---|---|---|---|
-| A architect | design, plans, hard fixes | <model> | <date> |
-| B reviewers | independent reviews and cold reads; read only | <model>; in Phases 3 and 7 also <a model from another vendor than A> | <date> |
-| C test author | acceptance tests, from the design only | <model> | <date> |
-| D builder | builds each module against its tests | <model> | <date> |
-| E specialist | the modules the design marks | <model or "none yet"> | <date> |
-| Runtime | the product's own model, if it has one | <model or "none yet"> | <date> |
+| A architect | design, plans, hard fixes | Claude Opus 5.5 | 2026-12-16 |
+| B reviewers | independent reviews and cold reads; read only | Claude Opus 5.5, fresh context; no other-vendor reviewer in Phases 3 and 7 (owner's exception, `docs/charter.md`, "Principles") | 2026-12-16 |
+| C test author | acceptance tests, from the design only | Claude Opus 5.5 | 2026-12-16 |
+| D builder | builds each module against its tests | Claude Opus 5.5 (through the owner's Claude subscription) | 2026-12-16 |
+| E specialist | the modules the design marks | none yet | 2026-12-16 |
+| Runtime | the product's own model, if it has one | none yet | 2026-12-16 |
 
 ## Layout
 
@@ -88,7 +84,7 @@ git config core.hooksPath tools/githooks   # once per clone; run_all.sh refuses 
 ```
 
 There is no `python` command on the owner's Mac; use `python3`. The project's own commands:
-<the commands, or "none yet" until the design names them>.
+none yet.
 
 Ruff is the Python linter of every project (owner's decision, 2026-11-09): it checks the Python
 files in `tools/`, the tests and any Python the project adds. It is a tool for development, never
@@ -118,7 +114,7 @@ second `ruff.toml` takes over a folder).
 `.env` and the other credential files `.gitignore` lists, any token or key, session logs
 (`*.jsonl`, also compressed) and run output (`runs/`). `.gitignore` keeps them out, and
 `tools/precommit_scan.py` fails on a secret or a session log that gets in anyway. The project's
-own local state: <the files, or "none yet">.
+own local state: none yet.
 
 ## How we work
 
@@ -180,8 +176,7 @@ Agents do everything else without asking, including git.
   stays in git (`git log -p HANDOFF.md`).
 - Two agents never edit the same files on parallel branches.
 - No new dependency or tool without the owner's decision; Ruff is approved ("Commands"). The
-  project's language and dependency rule: <for example "Python standard library only", or "none
-  yet" until the design sets it>. That rule covers what the product imports and ships, never Ruff.
+  project's language and dependency rule: none yet. That rule covers what the product imports and ships, never Ruff.
   A linter for another language is the owner's decision and runs from `tools/run_all.sh`.
 
 ### Merging

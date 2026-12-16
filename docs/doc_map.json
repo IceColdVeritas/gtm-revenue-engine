@@ -16,11 +16,6 @@
       "sources": [".gitignore"],
       "docs": ["AGENTS.md"],
       "why": "AGENTS.md (Not in git) says what .gitignore keeps out"
-    },
-    {
-      "sources": ["tools/check_pr.py", "tools/precommit_scan.py", "tools/scrub.py"],
-      "docs": ["TEMPLATE.md"],
-      "why": "TEMPLATE.md (Set up a new project, Change the template itself) says that setup leaves the PR check as it is and that the checks were copied from docs-agent"
     }
   ]
 }

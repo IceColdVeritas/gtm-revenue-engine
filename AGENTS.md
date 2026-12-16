@@ -59,8 +59,8 @@ exception in `docs/charter.md`, "Principles", keeps every review on Claude.
 
 | Path | What |
 |---|---|
-| `src/` | the project's code. A design that puts it elsewhere changes, in one pull request: this row, `REVIEWED` in `tools/check_pr.py`, its lists in "How we work" and "Opening a pull request", the example paths in `tests/test_check_pr.py`, and `MAPPED_FOLDERS` in `tests/test_repository.py` with the doc map |
-| `prompts/` | prompts and role texts, if the product has any. The same holds, with `COLD_READ` |
+| `src/` | the project's code. A design that puts it elsewhere changes, in one pull request: this row, `MILESTONE` in `tools/check_pr.py`, its list in "How we work", the example paths in `tests/test_check_pr.py`, and `MAPPED_FOLDERS` in `tests/test_repository.py` with the doc map |
+| `prompts/` | prompts and role texts, if the product has any. The same holds (`prompts/` is in `MILESTONE` too) |
 | `tests/` | every automated test, including those of the tools |
 | `tests/acceptance/` | the acceptance tests role C writes from the design; anchors once the charter names them |
 | `tools/` | `run_all.sh` (Ruff, then all tests), `precommit_scan.py` with `scrub.py` (secret scan) and `secret_allowance.json`, `check_pr.py` and `check_main_push.py` (the pull request and `main` checks below), `githooks/pre-push` (refuses a push to `main`) |
@@ -68,6 +68,7 @@ exception in `docs/charter.md`, "Principles", keeps every review on Claude.
 | `.gitignore` | what git keeps out (see "Not in git") |
 | `ruff.toml` | Ruff's rules and the lowest version it accepts (see "Commands") |
 | `docs/charter.md` | goal, scope, size, anchors, artifact plan, budget |
+| `docs/releases.md` | one line per milestone release; the pull request that adds one carries the milestone review ("How we work") |
 | `docs/backlog.md` | every idea, marked core v1 or later, and the proposals the owner rejected |
 | `docs/designs/` | one folder per design (its `README.md` says what goes in) |
 | `docs/LESSONS.md` | every finding: its cause, its fix and the check that catches it |
@@ -136,21 +137,30 @@ Agents do everything else without asking, including git.
   no other role edits them unless the owner asks. Held-out tests never enter this repository, so
   that no builder sees them; the charter says where they live.
 - Independent review: the agent that builds a change never checks it alone. Before a pull request
-  that changes `.gitignore`, `docs/doc_map.json`, `ruff.toml` or a file under `src/`, `tests/`,
-  `tools/` or `.github/` is opened, a reviewer (role B) reviews its final diff. It gets the branch's diff
+  that changes `.gitignore`, `docs/doc_map.json`, `ruff.toml` or a file under `tools/`,
+  `tests/acceptance/` or `.github/` is opened, a reviewer (role B) reviews its final diff. It gets the branch's diff
   against `main` and the finding or task the change answers, and one job: for each new or changed
   check (a test, a schema, the rules in `ruff.toml`, a program in `tools/`), find an input it
   should fail but passes, or should pass but fails; for other code, find a case where it gives a
   wrong result.
-- Cold read, only for the product's own texts: before a new or changed prompt under `prompts/`,
-  or a role session's task file, goes out, a reviewer (role B) reads it cold and lists every
-  decision it leaves to its reader. Where task files live and where their cold read is recorded,
+- Milestone review: the lean track (`HANDOFF.md`, "Owner approvals", 2026-12-16) reviews the
+  product once per milestone, not per pull request. Files under `prompts/`, `src/` and `tests/`
+  get no review of their own pull request, except the acceptance tests (above), which are anchors. The pull request that releases a milestone adds its
+  line to `docs/releases.md` (the milestone, the date, and the commit of `main` it reviews) and
+  gets two reviewers: an independent review, as above, of the diff over those folders from
+  the last release's commit to `HEAD` (the first release: since the repository began), and a cold
+  read, as below, of `README.md` and of every prompt the milestone added or changed. A milestone
+  is released before the repository's visibility changes or the next milestone starts.
+- Cold read, only for the product's own texts: before a milestone that adds or changes a prompt
+  under `prompts/`, or a role session's task file, is released, a reviewer (role B) reads it cold
+  and lists every decision it leaves to its reader; on the lean track `README.md` gets one at each
+  release too (above). Where task files live and where their cold read is recorded,
   the Phase 2 design says. Every other text (`AGENTS.md`, `CLAUDE.md`, `HANDOFF.md`, `README.md`,
   the documents under `docs/`) gets none: the agent that changes one says in the
   pull request what it checked (the owner, 2026-11-23, asked whether every rule change needs a
   fresh reviewer: "dub-ai's rule everywhere"). CI also applies `main`'s lists
-  (`tools/check_pr.py`), so a pull request that narrows `REVIEWED` or `COLD_READ` still gets the
-  reviews `main`'s lists ask for. A prompt or task file names, for every file it mentions, who
+  (`tools/check_pr.py`), so a pull request that narrows `REVIEWED` or `COLD_READ`, or renames
+  `RELEASES`, still gets the reviews `main`'s lists ask for. A prompt or task file names, for every file it mentions, who
   writes it, where, at which step and in which form; for every agent, its inputs, tools, allowed
   folders and output; and every order of steps or attempts. Each document has one reader, and
   nothing in it is addressed to anyone else.
@@ -178,8 +188,9 @@ Agents do everything else without asking, including git.
   stays in git (`git log -p HANDOFF.md`).
 - Two agents never edit the same files on parallel branches.
 - No new dependency or tool without the owner's decision; Ruff is approved ("Commands"). The
-  project's language and dependency rule: none yet. That rule covers what the product imports and
-  ships, never Ruff.
+  project's language and dependency rule: Python 3.11 and SQL; DuckDB, dbt Core and dbt-duckdb,
+  pinned; TypeScript only from milestone 2 (`docs/architecture.md`, section 8). That rule covers
+  what the product imports and ships, never Ruff.
   A linter for another language is the owner's decision and runs from `tools/run_all.sh`.
 
 ### Merging
@@ -199,9 +210,9 @@ Every pull request passes `tools/check_pr.py` in CI. In this order:
    "- `path`: why", the why naming the statement that still holds or saying the document states
    nothing on the change. A file in a mapped folder that no pattern of the map matches goes into
    the map in the same PR (`tests/test_repository.py` fails otherwise). Commit.
-3. When the PR changes `.gitignore`, `docs/doc_map.json`, `ruff.toml` or a file under `src/`,
-   `tests/`, `tools/` or `.github/`: the independent review (above), of the diff as it now stands. When it
-   changes `prompts/`: the cold read (above). Handle
+3. When the PR changes `.gitignore`, `docs/doc_map.json`, `ruff.toml` or a file under `tools/`,
+   `tests/acceptance/` or `.github/`: the independent review (above), of the diff as it now stands. When it changes
+   `docs/releases.md`: the milestone review, an independent review and a cold read (above). Handle
    each point as "How a reviewer works" says; a fix that makes a mapped document untrue changes
    it too (step 2). Each review and each cold read gets one row in `docs/LESSONS.md` ("Lessons and
    checks"). Commit.

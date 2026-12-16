@@ -3,8 +3,9 @@
 Copied from docs-agent (IceColdVeritas/doc-ai), where one agent built and tested changes alone
 and rules on reviews, cold reads, HANDOFF.md and LESSONS.md were held by nothing but discipline.
 The check holds them, and docs/doc_map.json names the documents each kind of file is described in.
-The paths below follow REVIEWED and COLD_READ as the template sets them (src/, prompts/); a project
-that moves its code or prompts changes them here too.
+The paths below follow REVIEWED, MILESTONE and RELEASES as this project sets them for the lean
+track (owner, 2026-12-16): tools/ needs a review per PR, src/, tests/ and prompts/ only in a
+milestone release, which changes docs/releases.md.
 """
 
 import os
@@ -48,14 +49,30 @@ class CheckPrTest(unittest.TestCase):
             self.assertEqual(1, len(problems), folder)
             self.assertIn("no '## Independent review' section", problems[0])
 
-    def test_a_prompt_change_needs_the_cold_read_section(self):
-        for path in ("prompts/main.md", "prompts/persona.md"):
-            problems = check_pr.check([path] + RECORDS, "## Summary\n\nA new prompt.\n")
-            self.assertEqual(1, len(problems), path)
-            self.assertIn("no '## Cold read' section", problems[0])
-            self.assertEqual([], check_pr.check([path] + RECORDS, BODY), path)
+    def test_product_code_tests_and_prompts_wait_for_the_milestone_review(self):
+        # Lean track (owner, 2026-12-16): one review per milestone, not per PR.
+        for folder in check_pr.MILESTONE:
+            self.assertEqual([], check_pr.check([folder + "x.py", "HANDOFF.md"], "## Summary\n"), folder)
+            self.assertFalse(check_pr.needs_review([folder + "x.py"]), folder)
+        self.assertEqual(["tests/acceptance/test_funnel.py"],
+                         check_pr.needs_review(["tests/acceptance/test_funnel.py", "tests/test_funnel.py"]))
+
+    def test_a_milestone_release_needs_the_review_and_the_cold_read(self):
+        release = [check_pr.RELEASES] + RECORDS
+        self.assertEqual([], check_pr.check(release, BODY))
+        self.assertEqual([], check_pr.check(release + ["src/app.py", "prompts/main.md"], BODY))
+        problems = check_pr.check(release, "## Summary\n\nv1.\n")
+        self.assertEqual(2, len(problems), problems)
+        self.assertIn("no '## Independent review' section", problems[0])
+        self.assertIn("no '## Cold read' section", problems[1])
+        only_review = "## Independent review\n\n2 points, fixed.\n"
+        self.assertIn("no '## Cold read' section", check_pr.check(release, only_review)[0])
         self.assertIn("'## Cold read' section of the PR body is empty",
-                      check_pr.check(["prompts/main.md"] + RECORDS, "## Cold read\n\n## Tests\n")[0])
+                      check_pr.check(release, only_review + "## Cold read\n\n## Tests\n")[0])
+        self.assertIn("does not change docs/LESSONS.md",
+                      check_pr.check([check_pr.RELEASES, "HANDOFF.md"], BODY)[0])
+        # Only that file marks a release: a file of the same name elsewhere does not.
+        self.assertEqual([], check_pr.check(["docs/old/releases.md", "HANDOFF.md"], "## Summary\n"))
 
     def test_every_pr_changes_handoff_or_says_why(self):
         self.assertIn("does not change HANDOFF.md", check_pr.check(["README.md"], "## Summary\n")[0])
@@ -64,7 +81,7 @@ class CheckPrTest(unittest.TestCase):
         self.assertEqual([], check_pr.check(["README.md", "HANDOFF.md"], ""))
 
     def test_a_review_or_a_cold_read_needs_its_lessons_row(self):
-        for path in ("src/app.py", "prompts/judge.md"):
+        for path in ("tools/x.py", check_pr.RELEASES):
             problems = check_pr.check([path, "HANDOFF.md"], BODY)
             self.assertEqual(1, len(problems), path)
             self.assertIn("does not change docs/LESSONS.md", problems[0])
@@ -89,12 +106,12 @@ class CheckPrTest(unittest.TestCase):
 
     def test_an_empty_or_misplaced_section_fails(self):
         empty = "## Independent review\n\n## Tests\n\nok\n"
-        self.assertIn("is empty", check_pr.check(["src/a.py"] + RECORDS, empty)[0])
-        self.assertIn("is empty", check_pr.check(["src/a.py"] + RECORDS, "## Independent review\n   \n")[0])
+        self.assertIn("is empty", check_pr.check(["tools/a.py"] + RECORDS, empty)[0])
+        self.assertIn("is empty", check_pr.check(["tools/a.py"] + RECORDS, "## Independent review\n   \n")[0])
         for body in ("### Independent review\n\npoints\n", "Independent review: done\n",
                      "## Independent reviews\n\npoints\n", None, ""):
-            self.assertTrue(check_pr.check(["src/a.py"] + RECORDS, body), repr(body))
-        self.assertEqual([], check_pr.check(["src/a.py"] + RECORDS, "## Independent review\r\n\r\npoints\r\n"))
+            self.assertTrue(check_pr.check(["tools/a.py"] + RECORDS, body), repr(body))
+        self.assertEqual([], check_pr.check(["tools/a.py"] + RECORDS, "## Independent review\r\n\r\npoints\r\n"))
         self.assertEqual("points\n### Point 1\ndetail",
                          check_pr.section("## Independent review\npoints\n### Point 1\ndetail\n# End\n"))
 
@@ -104,14 +121,14 @@ class CheckPrTest(unittest.TestCase):
                      "```\n## Independent review\n\npoints\n```\n",
                      "## Independent review\n\n<!-- fill in -->\n",
                      "## Independent review\n\n### Points\n\n## Tests\n"):
-            self.assertTrue(check_pr.check(["src/app.py"] + RECORDS, body), repr(body))
-        self.assertEqual([], check_pr.check(["src/app.py"] + RECORDS,
+            self.assertTrue(check_pr.check(["tools/app.py"] + RECORDS, body), repr(body))
+        self.assertEqual([], check_pr.check(["tools/app.py"] + RECORDS,
                                             "## Independent review\n\n### Points\n\n1. fixed\n"))
 
     def test_sections_are_read_as_github_renders_them(self):
         # Independent review (docs-agent LESSONS C17): an indented heading is code on GitHub, an unclosed
         # comment or fence hides the rest, and "-" is no reason.
-        files = ["src/app.py"] + RECORDS
+        files = ["tools/app.py"] + RECORDS
         for body in ("    ## Independent review\n\npoints\n",
                      "## Independent review\n\n<!-- points\n",
                      "## Independent review\n\n```\npoints\n",
@@ -128,12 +145,13 @@ class CheckPrTest(unittest.TestCase):
 
     def test_the_map_and_the_symlink_count_as_what_they_are(self):
         # Independent review (docs-agent LESSONS C17): the map configures this check. Since 2026-11-23
-        # the rule texts, CLAUDE.md included, get no cold read; prompts still do.
+        # the rule texts, CLAUDE.md included, get no cold read; on the lean track prompts get theirs
+        # in the milestone release.
         self.assertIn("no '## Independent review' section",
                       check_pr.check(["docs/doc_map.json"] + RECORDS, "## Cold read\n\nx\n")[0])
-        # Since 2026-11-23 the rule texts get no cold read (AGENTS.md, "How we work"); prompts still do.
         self.assertEqual([], check_pr.check(["CLAUDE.md", "AGENTS.md"] + RECORDS, "## Summary\n"))
-        self.assertIn("no '## Cold read' section", check_pr.check(["prompts/x.md"] + RECORDS, "## Summary\n")[0])
+        self.assertIn("no '## Cold read' section",
+                      check_pr.check([check_pr.RELEASES] + RECORDS, "## Independent review\n\nx\n")[0])
 
     def test_a_pr_cannot_weaken_the_map_it_is_checked_against(self):
         base = {"schema": "doc_map/1", "entries": [{"sources": ["src/*.py"], "docs": ["prompts/main.md"], "why": "x"}]}
@@ -185,8 +203,8 @@ class CheckPrTest(unittest.TestCase):
         # rename's new name, and quotes unusual paths.
         with tempfile.TemporaryDirectory() as repo:
             git = repo_with_empty_map(repo)
-            os.makedirs(os.path.join(repo, "tests"))
-            for name in ("tests/test_a.py", "docs.md", "HANDOFF.md"):
+            os.makedirs(os.path.join(repo, "tools"))
+            for name in ("tools/check_a.py", "docs.md", "HANDOFF.md"):
                 with open(os.path.join(repo, name), "w", encoding="utf-8") as handle:
                     handle.write("x = 1\n" * 20)
             git("init", "-q")
@@ -194,18 +212,17 @@ class CheckPrTest(unittest.TestCase):
             git("commit", "-q", "-m", "base")
             run = lambda body: subprocess.run([sys.executable, SCRIPT], cwd=repo, capture_output=True, text=True,
                                               env=dict(os.environ, PR_BODY=body))
-            git("mv", "tests/test_a.py", "notes_test_a.py")
-            git("commit", "-q", "-m", "move a test out of the suite")
+            git("mv", "tools/check_a.py", "notes_check_a.py")
+            git("commit", "-q", "-m", "move a check out of the tools")
             process = run("## Handoff unchanged\n\na test\n")
             self.assertEqual(1, process.returncode, process.stdout + process.stderr)
-            self.assertIn("tests/test_a.py", process.stderr)
+            self.assertIn("tools/check_a.py", process.stderr)
             process = run(BODY + "\n## Handoff unchanged\n\na test\n")
             self.assertEqual(1, process.returncode)
             self.assertIn("does not change docs/LESSONS.md", process.stderr)
-            with open(os.path.join(repo, "src café.py"), "w", encoding="utf-8") as handle:
+            with open(os.path.join(repo, "tools café.py"), "w", encoding="utf-8") as handle:
                 handle.write("y = 2\n")
-            os.makedirs(os.path.join(repo, "src"))
-            os.rename(os.path.join(repo, "src café.py"), os.path.join(repo, "src", "café \"x\".py"))
+            os.rename(os.path.join(repo, "tools café.py"), os.path.join(repo, "tools", "café \"x\".py"))
             git("add", "-A")
             git("commit", "-q", "-m", "a path git quotes")
             self.assertEqual(1, run("## Handoff unchanged\n\nx\n").returncode)
@@ -226,9 +243,9 @@ class CheckPrTest(unittest.TestCase):
             git("add", "-A")
             git("commit", "-q", "-m", "base")
             git("switch", "-q", "-c", "feature")
-            os.makedirs(os.path.join(repo, "src"))
+            os.makedirs(os.path.join(repo, "tools"))
             os.makedirs(os.path.join(repo, "docs"), exist_ok=True)
-            for name in ("src/café \"x\".py", "HANDOFF.md", "docs/LESSONS.md"):
+            for name in ("tools/café \"x\".py", "HANDOFF.md", "docs/LESSONS.md"):
                 with open(os.path.join(repo, name), "w", encoding="utf-8") as handle:
                     handle.write("y = 2\n")
             git("add", "-A")
@@ -241,7 +258,7 @@ class CheckPrTest(unittest.TestCase):
                                                   cwd=repo, capture_output=True, text=True)
                 process = run("main")
                 self.assertEqual(1, process.returncode, process.stdout + process.stderr)
-                self.assertIn("src/café \"x\".py", process.stderr)
+                self.assertIn("tools/café \"x\".py", process.stderr)
                 process = run("no-such-branch")
                 self.assertEqual(2, process.returncode, "a git error is no pass")
                 self.assertIn("git diff", process.stderr)
@@ -266,7 +283,7 @@ class CheckPrTest(unittest.TestCase):
                 handle.write("## Summary\n\nNo review.\n")
             run = lambda *files: subprocess.run([sys.executable, SCRIPT, "--body-file", body, "--files", *files],
                                                 capture_output=True, text=True, cwd=ROOT)
-            self.assertEqual(1, run("src/app.py", *RECORDS).returncode)
+            self.assertEqual(1, run("tools/app.py", *RECORDS).returncode)
             self.assertEqual(0, run("docs/LESSONS.md", "HANDOFF.md").returncode)
             process = subprocess.run([sys.executable, SCRIPT], capture_output=True, text=True,
                                      env={key: value for key, value in os.environ.items() if key != "PR_BODY"})
@@ -297,7 +314,11 @@ class CheckPrTest(unittest.TestCase):
         step = procedure.split("\n3. ")[1].split("\n4. ")[0]
         self.assertEqual(sorted(check_pr.REVIEWED),
                          spans(between(step, "When the PR changes ", ": the independent review")))
-        self.assertEqual(sorted(check_pr.COLD_READ), spans(between(step, "When it changes ", ": the cold read")))
+        self.assertEqual([check_pr.RELEASES], spans(between(step, "When it changes ", ": the milestone review")))
+        self.assertFalse(check_pr.COLD_READ, "the lean track has no cold read per PR")
+        milestone = next(part for part in text.split("\n- ") if part.startswith("Milestone review:"))
+        self.assertEqual(sorted(check_pr.MILESTONE), spans(between(milestone, "Files under ", " get no review")))
+        self.assertIn("`%s`" % check_pr.RELEASES, milestone)
         self.assertIn("`%s`" % check_pr.DOC_MAP, procedure)
 
     def test_the_lists_are_read_whatever_the_folder_names(self):
@@ -324,12 +345,11 @@ class CheckPrTest(unittest.TestCase):
             git("commit", "-q", "-m", "base")
             git("switch", "-q", "-c", "feature")
             weakened = re.sub(r"(?m)^REVIEWED = .*$", 'REVIEWED = ("src/",)', script)
-            weakened = re.sub(r"(?m)^COLD_READ = .*$", 'COLD_READ = ()', weakened)
+            weakened = re.sub(r"(?m)^RELEASES = .*$", 'RELEASES = "docs/none.md"', weakened)
             with open(copy, "w", encoding="utf-8") as handle:
                 handle.write(weakened)
             os.makedirs(os.path.join(repo, "docs"), exist_ok=True)
-            os.makedirs(os.path.join(repo, "prompts"))
-            for name in ("HANDOFF.md", "prompts/x.md", "docs/LESSONS.md"):
+            for name in ("HANDOFF.md", check_pr.RELEASES, "docs/LESSONS.md"):
                 with open(os.path.join(repo, name), "w", encoding="utf-8") as handle:
                     handle.write("x\n")
             git("add", "-A")
@@ -344,7 +364,7 @@ class CheckPrTest(unittest.TestCase):
                 self.assertEqual(1, process.returncode, process.stdout + process.stderr)
                 self.assertIn("tools/check_pr.py", process.stderr)
                 self.assertIn("no '## Independent review' section", process.stderr)
-                self.assertIn("prompts/x.md", process.stderr)
+                self.assertIn(check_pr.RELEASES, process.stderr)
                 self.assertIn("no '## Cold read' section", process.stderr)
                 with open(body, "w", encoding="utf-8") as handle:
                     handle.write(BODY)

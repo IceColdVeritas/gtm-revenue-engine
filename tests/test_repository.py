@@ -137,11 +137,14 @@ class RepositoryTest(unittest.TestCase):
     def test_the_pr_check_never_stops_covering_the_checks_and_the_prompts(self):
         # A project may move its code and prompts (AGENTS.md, Layout); the checks themselves, CI,
         # the map that configures the PR check and the rules file stay covered.
-        self.assertLessEqual({"tests/", "tools/", ".github/", ".gitignore", "docs/doc_map.json", "ruff.toml"},
-                             set(check_pr.REVIEWED))
-        # Since 2026-11-23 the cold read covers only the product's own texts (AGENTS.md, "How we
-        # work"; the owner: "dub-ai's rule everywhere"), wherever the design puts them.
-        self.assertTrue(check_pr.COLD_READ)
+        # On the lean track tests/ as a whole waits for the milestone review (below); the acceptance
+        # tests, anchors, keep a review per pull request.
+        self.assertLessEqual({"tests/acceptance/", "tools/", ".github/", ".gitignore", "docs/doc_map.json",
+                              "ruff.toml"}, set(check_pr.REVIEWED))
+        # Lean track (owner, 2026-12-16): the product's code, tests and prompts are reviewed and
+        # cold-read once per milestone, in the pull request that changes RELEASES; none drops out.
+        self.assertLessEqual({"src/", "tests/", "prompts/"}, set(check_pr.MILESTONE) | set(check_pr.REVIEWED))
+        self.assertTrue(check_pr.RELEASES)
 
     @unittest.skipUnless(IS_TEMPLATE, "only the template's documents must stay generic")
     def test_the_template_documents_name_no_model_or_vendor(self):

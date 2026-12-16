@@ -1,20 +1,24 @@
 #!/usr/bin/env python3
 """CI check: a pull request carries what AGENTS.md ("How we work") asks of every change.
 
-1. A PR that changes a file REVIEWED names (code, tests, tools, CI, .gitignore, and the doc map
-   docs/doc_map.json, which configures this check) records its independent review in its body,
-   under ``## Independent review``.
-2. A PR that changes a file COLD_READ names (the product's own prompts; rule texts such as
-   AGENTS.md get none since 2026-11-23) records the cold read of the changed text under
-   ``## Cold read``.
+1. A PR that changes a file REVIEWED names (the checks themselves: tools, CI, .gitignore, ruff.toml,
+   the acceptance tests, which are anchors, and the doc map docs/doc_map.json, which configures
+   this check) records its independent review
+   in its body, under ``## Independent review``.
+2. A PR that changes a file COLD_READ names records the cold read of the changed text under
+   ``## Cold read``. On the lean track (owner, 2026-12-16) COLD_READ is empty: the product's code,
+   tests and prompts (MILESTONE) are reviewed once per milestone instead, in rule 6.
 3. Every PR changes HANDOFF.md, or says why not under ``## Handoff unchanged``.
-4. A PR that needs a review or a cold read changes docs/LESSONS.md: each review and each cold read
-   gets a row there.
+4. A PR that needs a review or a cold read (rules 1, 2 and 6) changes docs/LESSONS.md: each review
+   and each cold read gets a row there.
 5. For each file the PR changes, docs/doc_map.json names the documents that describe it; each of
    them is changed in the PR, or listed under ``## Docs unchanged`` as "- `path`: why".
+6. A milestone release PR, one that changes RELEASES (docs/releases.md), records both: the
+   independent review of everything under MILESTONE the milestone changed, and the cold read of
+   the README and of the milestone's prompts.
 
-In CI and with ``--base``, the base branch's doc map and its REVIEWED and COLD_READ (read from its
-tools/check_pr.py) apply as well, so a PR cannot weaken the rules it is checked against.
+In CI and with ``--base``, the base branch's doc map and its REVIEWED, COLD_READ and RELEASES (read
+from its tools/check_pr.py) apply as well, so a PR cannot weaken the rules it is checked against.
 
 A required section must hold text with a letter or digit, outside headings, HTML comments and code
 blocks (an unclosed comment or code fence hides the rest, as on GitHub). The check cannot tell a
@@ -45,9 +49,12 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Path prefixes. A project changes them when its code or prompts live elsewhere; AGENTS.md ("How
 # we work" and "Opening a pull request") names the same paths, and tests/test_check_pr.py fails
-# when they differ.
-REVIEWED = ("src/", "tests/", "tools/", ".github/", ".gitignore", "docs/doc_map.json", "ruff.toml")
-COLD_READ = ("prompts/",)
+# when they differ. Lean track (owner, 2026-12-16): only the checks get a review per PR; the
+# product's code, tests and prompts get one per milestone, in its release PR.
+REVIEWED = (".github/", ".gitignore", "docs/doc_map.json", "ruff.toml", "tests/acceptance/", "tools/")
+COLD_READ = ()
+MILESTONE = ("prompts/", "src/", "tests/")
+RELEASES = "docs/releases.md"
 HEADING = "## Independent review"
 COLD_HEADING = "## Cold read"
 HANDOFF_HEADING = "## Handoff unchanged"
@@ -70,18 +77,21 @@ def needs_cold_read(files, prefixes=COLD_READ):
 
 
 def prefixes_in(source):
-    """{"REVIEWED": (...), "COLD_READ": (...)} as assigned in the source of a check_pr.py; a name
-    it does not assign as a tuple of strings is left out."""
+    """{"REVIEWED": (...), "COLD_READ": (...), "RELEASES": "..."} as assigned in the source of a
+    check_pr.py; a name it does not assign as a tuple of strings (RELEASES: a string) is left
+    out."""
     found = {}
     for node in ast.parse(source).body:
-        if isinstance(node, ast.Assign) and len(node.targets) == 1 and \
-                isinstance(node.targets[0], ast.Name) and node.targets[0].id in ("REVIEWED", "COLD_READ"):
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name) \
+                and node.targets[0].id in ("REVIEWED", "COLD_READ", "RELEASES"):
             try:
                 value = ast.literal_eval(node.value)
             except ValueError:
                 continue
-            if isinstance(value, tuple) and all(isinstance(item, str) for item in value):
-                found[node.targets[0].id] = value
+            name = node.targets[0].id
+            if name == "RELEASES" and isinstance(value, str) or name != "RELEASES" and \
+                    isinstance(value, tuple) and all(isinstance(item, str) for item in value):
+                found[name] = value
     return found
 
 
@@ -165,10 +175,15 @@ def mapped_docs(files, doc_map):
     return {doc: sorted(sources) for doc, sources in docs.items()}
 
 
-def check(files, body, doc_map=None, reviewed_prefixes=REVIEWED, cold_prefixes=COLD_READ):
+def check(files, body, doc_map=None, reviewed_prefixes=REVIEWED, cold_prefixes=COLD_READ,
+          releases=(RELEASES,)):
     """Problems of one pull request; empty means every rule holds."""
     problems, files = [], list(files)
     reviewed, cold = needs_review(files, reviewed_prefixes), needs_cold_read(files, cold_prefixes)
+    release = sorted(path for path in files if path in releases)
+    if release:
+        # A milestone release (rule 6): both reviews, whatever else the PR changes.
+        reviewed, cold = sorted(set(reviewed) | set(release)), sorted(set(cold) | set(release))
     for paths, heading, why in ((reviewed, HEADING, "independent review"),
                                 (cold, COLD_HEADING, "cold read")):
         if not paths:
@@ -248,7 +263,7 @@ def main(argv=None):
     except (OSError, ValueError) as error:
         print("pr check: error: %s: %s" % (DOC_MAP, error), file=sys.stderr)
         return 2
-    reviewed, cold = set(REVIEWED), set(COLD_READ)
+    reviewed, cold, releases = set(REVIEWED), set(COLD_READ), {RELEASES}
     if base is not None:
         try:
             prefixes = base_prefixes(base)
@@ -257,7 +272,8 @@ def main(argv=None):
             return 2
         reviewed.update(prefixes.get("REVIEWED", ()))
         cold.update(prefixes.get("COLD_READ", ()))
-    problems = check(files, body, doc_map, sorted(reviewed), sorted(cold))
+        releases.update([prefixes["RELEASES"]] if "RELEASES" in prefixes else [])
+    problems = check(files, body, doc_map, sorted(reviewed), sorted(cold), sorted(releases))
     for problem in problems:
         print("pr check: FAILED: %s" % problem, file=sys.stderr)
     if problems:

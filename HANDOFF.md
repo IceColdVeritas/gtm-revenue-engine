@@ -7,14 +7,20 @@ framework's manifest with checksums instead (its checklist, "Orchestration & par
 ## State
 
 The repository was set up from agent-project-template on 2026-12-16. Nothing is built yet; no
-live runs. `docs/architecture.md` (lean track, step 1) has the owner's answers of 2026-12-16 in
-its section 8, none still open, and waits for the owner's merge. The charter
-now points to it.
+live runs. `docs/architecture.md` is approved (merged 2026-12-16) and is an anchor; the charter
+points to it. `AGENTS.md` and `tools/check_pr.py` follow the lean track: a review per pull request
+only for the checks and the acceptance tests, and one milestone review (an independent review and
+a cold read) in the pull request that adds a line to `docs/releases.md`. No milestone is released.
 
 ## Next task
 
-The owner merges the pull request of `docs/architecture.md`. Then, in this order: trim `AGENTS.md` to the lean track (open item below); build v1's modules
-(section 6) in small pull requests.
+Build v1 (`docs/architecture.md`, section 6). First, role C writes v1's acceptance tests from that
+section into `tests/acceptance/` (each such pull request gets its own review). Then the modules in
+order: `lifecycle`, `generator`, `warehouse`, `marts`, `dashboard`, `run`, one small pull request
+each. The first pull request that needs DuckDB or dbt also sets up how they are installed: a
+virtual environment inside the project folder and pinned versions, the same in CI; anything
+installed outside the project folder needs the owner first (`AGENTS.md`; rules.md P4). v1 ends with
+its release pull request (milestone review).
 
 ## Open items
 
@@ -23,9 +29,6 @@ Only what is still to do or verify; an item is removed once nothing in it is lef
 - Two statements in the framework's `current-setup.md` are no longer true, for its improvement
   loop 2: the n8n image is `n8nio/n8n:latest` (2.48.7, kept by the owner), not the pinned 2.47.7;
   DeepSeek, though approved, costs money, which this charter forbids. Agent, since 2026-12-16.
-- Trim `AGENTS.md` and `REVIEWED` in `tools/check_pr.py` to the lean track (one review per
-  milestone instead of per pull request), in its own pull request before the first build;
-  agent, since 2026-12-16.
 
 ## Owner approvals
 
@@ -56,5 +59,5 @@ each exception the owner granted, each change of a role's model, each new tool o
 
 ## Current phase
 
-Lean track, step 1: the architecture document. Load: `rules.md` of agent-build-framework at the
+Lean track, step 2: building v1. Load: `docs/architecture.md`; `rules.md` of agent-build-framework at the
 commit `AGENTS.md` names, and its `current-setup.md` when a model or tool is chosen.

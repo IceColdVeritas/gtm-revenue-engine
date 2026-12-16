@@ -2,8 +2,8 @@
 
 The lean track's one design document (`HANDOFF.md`, "Owner approvals", 2026-12-16): it stands in
 for the framework's Phases 0–3. The owner approves it by merging its pull request. Until then
-every tool, dependency and parameter below is a proposal. Sections 1–7 are the design; section 8
-holds the questions the owner decides.
+every parameter below is a proposal. Section 8 records the owner's answers of 2026-12-16 and the
+questions still open; a tool or dependency is approved only where section 8 says so.
 
 Conventions. "Design parameter" marks a number this document chooses, not a fact; the generator
 reads every one from its config, so changing one is a config change. Every other number names
@@ -33,9 +33,8 @@ where its funnel leaks.
 
 ## 2. The fictional company
 
-**Tallywick** (an invented name, not checked against trademarks; the owner may rename it,
-section 8 Q8) sells a B2B SaaS tool for finance teams,
-billed per seat as annual ARR. Hybrid motion:
+**Tallywick** (an invented name, not checked against trademarks; chosen by the owner, section 8)
+sells a B2B SaaS tool for finance teams, billed per seat as annual ARR. Hybrid motion:
 
 | Segment | Employees (design parameter) | Motion |
 |---|---|---|
@@ -148,17 +147,23 @@ configured size; the fresh reader of measure (a) checks a person finds them.
 ```mermaid
 flowchart LR
   G[Generator<br/>Python, seeded] --> W[(Warehouse<br/>raw → staging → marts)]
-  W --> D[Dashboard<br/>static site + images]
-  W -. milestone 2+ .-> C[CRM]
-  C <--> N[n8n<br/>self-hosted, Docker]
-  N --> A[AI agents<br/>one interface, model by config]
-  A --> C
+  W --> M[Mart CSVs<br/>in git]
+  M --> S[Google Sheet] --> D[Dashboard<br/>Data Studio]
+  W -. milestone 2+ .-> C[CRM<br/>HubSpot free]
+  C <--> N[n8n<br/>self-hosted, Docker<br/>fixed steps]
+  N --> Q[(Work queue<br/>files)]
+  Q --> A[AI agents<br/>Claude Code scheduled tasks]
+  A --> Q
   C -. sync back .-> W
 ```
 
-v1 is the solid line: generator → warehouse → dashboard, run by one command. From milestone 2
-the CRM, n8n and the agents act on the same synthetic records, and their results flow back into
-the warehouse, so the dashboard shows the automated steps too.
+v1 is the solid line: one command regenerates the data, builds the warehouse and writes the mart
+CSVs the dashboard reads; the Google Sheet and the Data Studio report are set up once by the owner
+(section 7). From milestone 2 the CRM, n8n and the agents act on the same synthetic records: n8n
+runs every fixed step, and each step that needs judgment is written to a work queue (files) that
+an agent, run as a Claude Code scheduled task, reads and answers. Results flow back into the
+warehouse as files, because a DuckDB file takes one writer at a time, so the dashboard shows the
+automated steps too.
 
 ### 5.2 Options per component
 
@@ -175,20 +180,24 @@ P5, P3).
 | BigQuery sandbox | 10 GiB storage for the project's lifetime, not refunded on deletion; 1 TiB queries a month; every table expires after 60 days; no DML | Export jobs | A public dashboard would break after 60 days; no billing account allowed (charter) |
 | Supabase free (approved) | 2 active projects, 500 MB database, 5 GB egress; paused after 1 week without use | `pg_dump` | Pausing breaks a public link; hosted copy adds nothing for v1 |
 
-**Recommendation:** DuckDB with dbt Core. Plain SQL files run by Python is the fallback if the
-owner declines dbt.
+**Decision (owner, 2026-12-16):** DuckDB with dbt Core and dbt-duckdb. Postgres.app would let n8n
+write into the warehouse over the network; with DuckDB, n8n and the agents write files that the
+loader reads (5.1).
 
 **Dashboard** (v1)
 
 | Option | Free-tier limits | Data export | Fit |
 |---|---|---|---|
-| Static HTML built by Python with Plotly (MIT, v7.2.0), on GitHub Pages, plus PNGs in the README. **Proposal** (Plotly; GitHub is approved) | Pages: public repositories only on GitHub Free; site at most 1 GB; soft limit 100 GB bandwidth a month | The marts themselves | Opens at once, never sleeps, built in CI from the same command; images show in the README with no click |
+| Data Studio (formerly Looker Studio; Google renamed it on its own pages) reading a Google Sheet. **Owner's choice** | Self-service tier at no charge for creators and viewers; Pro is the paid tier | The Sheet, and the mart CSVs in git | A public link that never sleeps; recruiters know it; the report itself is built in its web editor, not in git |
+| Static HTML with Plotly on GitHub Pages | Pages only for public repositories on GitHub Free; site at most 1 GB; soft limit 100 GB a month | The marts | Fully in git; dropped for the owner's choice |
 | Streamlit Community Cloud | Apps sleep after 12 hours without traffic; about 2.7 GB memory at most (as of February 2024, the page says) | Code in git | A sleeping app at a hiring manager's first click costs the 5 minutes |
-| Metabase OSS (AGPL, enterprise folder commercial), self-hosted | Local only | Its own app database | Good RevOps look, but only screenshots reach GitHub |
+| Metabase OSS (AGPL, enterprise folder commercial), self-hosted | Local only | Its own app database | Only screenshots reach GitHub |
 | Evidence (MIT) | Static build | Markdown and SQL in git | Its current docs lead with the hosted Evidence Studio and list the open-source framework under "Legacy Docs"; last release 2026-02-06 (GitHub). Too uncertain |
 
-**Recommendation:** static Plotly site on GitHub Pages, which needs the repository public
-(section 8 Q3).
+**Decision (owner, 2026-12-16):** Data Studio, with a Google Sheet as its data source (Excel has
+no public web link without OneDrive). Data Studio cannot read a DuckDB file on the Mac, so the run
+writes small aggregated mart CSVs into git (`dashboard/data/`), and the Sheet takes them from
+there (section 8, question 2). The README embeds screenshots of the report and links to it.
 
 **CRM** (milestone 2)
 
@@ -197,10 +206,11 @@ owner declines dbt.
 | HubSpot free CRM. **Proposal** (its connector is installed but unused) | Up to 2 users; 1,000 contacts and 1,000 records "across all other standard object types" (the page does not make clear whether per type or in total); no workflows (Professional and up); API 100 requests per 10 s per private app, 250,000 a day per account | API and CSV export | The CRM hiring managers recognise; workflows run in n8n instead. Only a recent slice of the synthetic data fits |
 | Twenty (AGPLv3; files marked enterprise are commercial), self-hosted in Docker | Local only | Own Postgres | Open source, no record cap; less familiar to recruiters |
 | EspoCRM (AGPL-3.0), self-hosted | Local only | Own database | Mature, older look |
+| Salesforce Developer Edition | 5 MB data storage (Salesforce's storage page); whether it is still offered free, and on what terms, not confirmed: its sign-up page returned 404 on 2026-12-16 | API | Later option, if the owner wants a second CRM |
 | No CRM: CRM tables in the warehouse | None | Yes | Hides the integration work the role is about |
 
-**Recommendation:** HubSpot free, the owner creates the account (red line 1: agents never sign
-up). The sync pushes at most the latest 900 contacts (design parameter: 90 % of the 1,000 cap,
+**Decision (owner, 2026-12-16):** HubSpot free; the owner creates the account (red line 1:
+agents never sign up). Salesforce stays a later option. The sync pushes at most the latest 900 contacts (design parameter: 90 % of the 1,000 cap,
 leaving room for manual tests) and the matching companies and deals.
 
 **Automation** (milestone 2)
@@ -213,28 +223,36 @@ leaving room for manual tests) and the matching companies and deals.
 **Recommendation:** n8n. Note for the owner: the running container uses image
 `n8nio/n8n:latest` and reports version 2.48.7, while `current-setup.md` records the pinned image
 `docker.n8n.io/n8nio/n8n:2.47.7`; the latest release is 3.6.5 (2026-12-16). The project pins one
-version in its own `docker-compose.yml` (section 8 Q6).
+version in its own `docker-compose.yml` if the owner agrees (section 8, question 1).
 
 **Enrichment** (milestone 2). Clay's free plan gives 100 data credits and 500 actions a month,
 but enriching invented companies returns nothing true. Recommendation: an enrichment step that
 looks up a synthetic firmographics table, behind the same interface a real provider would use.
 
-**AI agents** (milestones 2–4). One Python interface, `complete(messages, schema) → JSON`, and one
-adapter per provider; `config/models.toml` names the provider and model per agent, so a swap is a
-config change (rules.md P9). Every agent returns JSON checked against a schema; tests and CI use a
-recorded-response adapter, so they cost nothing and give the same answer every run.
+**AI agents** (milestones 2–4). No model runs on a schedule outside Claude: the owner uses the
+Claude subscription only (owner, 2026-12-16). Each agent is a prompt under `prompts/` that a Claude
+Code scheduled task runs: it reads the open items in the work queue, writes one JSON answer per
+item, checked against a schema, and the loader takes the answers back. Both kinds of scheduled task
+are approved in `current-setup.md`: the desktop app's (run only while the Mac is on and the app is
+open) and Claude Code's cloud scheduled tasks (run on the subscription's usage, research preview,
+not used yet there). n8n never calls a model itself, since a model call from n8n needs an API key
+that costs per token (`current-setup.md`, n8n row).
 
-| Option | Free-tier limits | Data | Fit |
-|---|---|---|---|
-| Claude through the owner's subscription (approved) | Subscription usage limits | Synthetic only | For building and recorded demos. Anthropic's consumer terms forbid automated access by bot or script unless through an API key or where Anthropic explicitly permits it; whether scheduled Claude Code runs on the subscription count as permitted is **open**: not assumed either way |
-| Ollama (MIT, v0.40.6 installed) with `gpt-oss:20b` (13 GB, already pulled). **Proposal** | None; runs on this Mac (M1 Max, 32 GiB: `sysctl hw.memsize` = 34,359,738,368 bytes ÷ 2^30) | Stays on the Mac | Free for anything scheduled; quality on our tasks not measured yet |
-| Gemini API free tier. **Proposal** | Free tier for Gemini 3.8 Flash and others, not for Gemini 4 Carbon or Neon; per-model limits shown only in AI Studio; content used to improve Google's products | Sent to Google | Acceptable for synthetic data only; needs an account and key |
-| Groq free plan. **Proposal** | `openai/gpt-oss-120b`: 10 requests a minute, 100 a day, 8K tokens a minute, 200K a day | Sent to Groq | 100 requests a day fits a demo, not a backfill |
-| DeepSeek API (approved) | Paid per token | | Excluded: the charter allows no spending |
+Anthropic's consumer terms forbid access by bot or script unless through an API key or where
+Anthropic explicitly permits it. A scheduler Anthropic ships in Claude Code reads as such a
+permission; that is this document's reading, not Anthropic's statement. A script or n8n calling
+Claude on the subscription is not done.
 
-Qwen models (one is on this Mac) stay excluded (`current-setup.md`, owner decision).
-**Recommendation:** Ollama `gpt-oss:20b` for anything that runs on a schedule, Claude for building
-and demos, the recorded adapter for tests; Gemini as a second option once evals exist.
+Model swap stays a config change (rules.md P9): `config/models.toml` names the model per agent,
+and the queue format does not depend on it. Tests and CI use recorded answers, so they cost
+nothing and give the same result every run; a visitor who clones the repository sees the agents'
+recorded answers without a subscription.
+
+Options not taken, for the record: Ollama (MIT) with `gpt-oss:20b`, already on this Mac (M1 Max,
+32 GiB: `sysctl hw.memsize` = 34,359,738,368 bytes ÷ 2^30); Gemini API free tier (free for Gemini
+3.8 Flash and others, not for Gemini 4 Carbon or Neon; content used to improve Google's products);
+Groq free plan (`openai/gpt-oss-120b`: 10 requests a minute, 100 a day); DeepSeek (approved, but
+paid per token, which the charter forbids). Qwen models stay excluded (`current-setup.md`).
 
 ### 5.3 Sources (all read 2026-12-16 in the built-in browser or with `gh api`)
 
@@ -246,6 +264,8 @@ and demos, the recorded adapter for tests; Gemini as a second option once evals 
   "GitHub Pages limits"; Actions on public repositories: docs.github.com, "GitHub Actions billing".
 - Streamlit: docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app.
 - Evidence: docs.evidence.dev/self-host (navigation). Clay: clay.com/pricing.
+- Data Studio: cloud.google.com/data-studio ("Pricing"). Salesforce: help.salesforce.com, "Data
+  and File Storage Allocations"; developer.salesforce.com/signup (404).
 - Gemini: aistudio.google.com/docs/pricing and /docs/rate-limits. Groq: console.groq.com/docs/
   rate-limits ("Free Plan Limits"). Anthropic: anthropic.com/legal/consumer-terms ("Use of our
   Services").
@@ -265,7 +285,7 @@ tests green, one fresh-context review (lean track).
 ### v1 RevOps foundation
 
 Lifecycle definitions, data model, generator, warehouse, revenue funnel dashboard. One command:
-`python3 -m engine run` (regenerate → load → models → tests → dashboard). Modules and their
+`python3 -m engine run` (regenerate → load → models → tests → mart CSVs for the dashboard). Modules and their
 acceptance tests (role C writes the tests from this list):
 
 | Module | Acceptance tests |
@@ -274,10 +294,12 @@ acceptance tests (role C writes the tests from this list):
 | `generator` | Same seed and config give byte-identical files; another seed gives different files; every foreign key resolves; every e-mail ends in `@example.com`; every transition is allowed by `lifecycle`; volumes and segment mix within a tolerance of the config (design parameter: ±5 %); each planted problem present at its configured size within that tolerance |
 | `warehouse` (load raw CSV into DuckDB; staging models) | Every raw table loads with the schema of 4.1; primary keys unique and not null; dbt tests pass on every model |
 | `marts` (funnel, hand-offs, ARR bridge) | On a hand-built fixture of about 20 records with known answers: conversion rates, medians, 90th percentiles and SLA shares equal the hand calculation; the ARR bridge balances (start + new + expansion − contraction − churn = end) for every month; every step of 3.2 has a row per cohort |
-| `dashboard` | Builds with no network; shows every step of 3.2 with conversion, time in stage and ARR; flags each SLA breach; both planted problems appear as the largest gap in their view; writes the PNGs the README embeds |
-| `run` (the one command, also in CI) | From a clean clone, one command ends with exit 0 and the dashboard files; a second run gives identical outputs |
+| `dashboard` (the mart CSVs the Sheet reads) | Hold every step of 3.2 with conversion, time in stage and ARR, and an SLA-breach flag per hand-off; both planted problems are the largest gap in their table; the CSVs in git equal what the run writes, so they are never stale |
+| `run` (the one command, also in CI) | From a clean clone, one command ends with exit 0 and the mart CSVs; a second run gives identical outputs |
 
-Plus a cold read of the README at release (measure a).
+The Data Studio report is built by hand, so no automated test sees it. At release the owner
+checks it against a list in the README (every step of 3.2 shown), and the README's cold read
+(measure a) uses the live report.
 
 ### Milestone 2: inbound engine (GTM Engineering)
 
@@ -298,57 +320,57 @@ expansion alerts at H4; the ARR bridge split by cause.
 
 ## 7. Repository layout and secrets
 
-What a hiring manager sees, in order: the README's first screen (one sentence on what this is, the
-funnel image with the leak visible, a "find the leak" link to the dashboard), then the diagram of
+What a hiring manager sees, in order: the README's first screen (one sentence on what this is, a
+screenshot of the funnel report with the leak visible, a "find the leak" link to the Data Studio
+report), then the diagram of
 5.1, then "run it yourself" in three commands, then links to this document.
 
 | Path | What |
 |---|---|
 | `README.md` | the 5-minute page above |
 | `config/` | `engine.toml` (seed, parameters, planted problems), `lifecycle.toml`, `models.toml` |
-| `src/engine/` | generator, loader, dashboard builder, the `run` command, agent interface and adapters |
+| `src/engine/` | generator, loader, mart export, the `run` command, the work queue |
 | `src/warehouse/` | the dbt project: staging, marts, their tests |
 | `src/n8n/` | exported workflow JSON (milestone 2 on) |
 | `prompts/` | agent prompts (milestone 2 on; cold-read as `AGENTS.md` says) |
 | `tests/` | all tests; `tests/acceptance/` from role C |
-| `docs/` | this document, charter, backlog, lessons; `docs/img/` for the README's PNGs |
-| `site/` | the built dashboard: built in CI and published to Pages, not committed |
+| `dashboard/data/` | the mart CSVs the Google Sheet reads, committed |
+| `docs/` | this document, charter, backlog, lessons; `docs/img/` for the report's screenshots |
 
 This keeps code in `src/` and prompts in `prompts/`, so `AGENTS.md`'s layout and checks need no
-change. Generated data (`data/`) and `site/` go in `.gitignore`.
+change. Raw generated data (`data/`) goes in `.gitignore`; only the small mart CSVs are
+committed.
 
-Secrets: the owner creates every account and enters every key, in n8n's credential store or a
-local `.env` (git-ignored); agents never read them (red line 3). Code reads keys from the
+Secrets: the owner creates every account (Google for the Sheet and report, HubSpot) and enters
+every key, in n8n's credential store or a local `.env` (git-ignored); agents never read them (red line 3). Code reads keys from the
 environment only. `tools/precommit_scan.py` runs before every commit and in CI; a test will fail on
 an exported n8n workflow that holds a credential value. Before the repository goes public, the
 scan runs over the whole history.
 
-## 8. Open questions for the owner
+## 8. Decisions and open questions
 
-Each with options and a recommendation (R).
+**Decided by the owner, 2026-12-16** (paraphrased):
 
-1. **Warehouse and modelling.** a) DuckDB + dbt Core + dbt-duckdb; b) Postgres.app + dbt Core;
-   c) plain SQL run by Python, no dbt. R: a), three new dependencies, pinned.
-2. **Language and dependencies.** Python 3.11 and SQL; dependencies DuckDB, dbt Core, dbt-duckdb,
-   Plotly (all with licences in 5.2); the generator stays standard library. R: approve.
-3. **Public repository.** GitHub Pages needs a public repository on GitHub Free. a) public at the
-   v1 release, after the README's cold read and a history scan; b) public now; c) stay private and
-   show only PNGs (the dashboard link is lost). R: a).
-4. **Dashboard.** a) static Plotly site on Pages; b) Streamlit Community Cloud; c) Metabase,
-   screenshots only. R: a).
-5. **CRM (milestone 2).** a) HubSpot free, account created by the owner, sync capped at 900
-   contacts; b) Twenty self-hosted; c) warehouse tables only. R: a).
-6. **n8n version.** a) the project pins one version in its own compose file, and
-   `current-setup.md` is corrected in the framework's next improvement loop; b) keep `latest`.
-   R: a).
-7. **Model for scheduled runs.** a) Ollama `gpt-oss:20b` on the Mac (approve Ollama as a tool);
-   b) Gemini free tier (account and key by the owner; Google may use the content); c) Groq free
-   plan; d) no scheduled model calls, Claude only when the owner runs it. Separately: whether
-   scheduled Claude Code runs on the subscription fit Anthropic's terms stays open until the owner
-   checks with Anthropic; until then none is set up. R: a), with b) as the fallback.
-8. **Company name and planted answer.** a) keep "Tallywick" and put the answer to the
-   planted problems in `docs/answer.md`, linked at the README's end; b) another name, or no
-   published answer. R: a).
-9. **Charter.** Its Goal, Done when, Users, Non-goals, Size and Budget are still placeholders.
-   a) fill them from sections 1 and 6 in the next pull request; b) leave the charter as is and
-   point it to this document. R: a).
+- Warehouse: DuckDB with dbt Core and dbt-duckdb.
+- Language: Python 3.11 and SQL; new dependencies DuckDB, dbt Core and dbt-duckdb, pinned; the
+  generator uses the standard library only. Plotly is not needed (Data Studio instead).
+- The repository goes public at the v1 release, after the README's cold read and a scan of the
+  whole history.
+- Dashboard: Data Studio (the free version of Looker Studio), with a Google Sheet as its source.
+- CRM: HubSpot free for milestone 2; Salesforce asked about, a later option (5.2).
+- No model on a schedule outside the Claude subscription; agents run as Claude Code scheduled
+  tasks (5.2).
+- Company name "Tallywick"; the answer to the planted problems in `docs/answer.md`, linked at the
+  README's end.
+- Charter: kept short, pointing to this document (`docs/charter.md`).
+
+**Still open**, each with options and a recommendation (R):
+
+1. **n8n version.** a) the project pins one version in its own compose file, and the framework's
+   `current-setup.md` is corrected in its next improvement loop; b) keep `latest`. R: a).
+2. **How the Sheet gets the mart CSVs.** a) the Sheet imports them from the public repository's
+   raw file links with Google Sheets' `IMPORTDATA`: no key at all, but only once the repository is
+   public (until then the owner uploads them by hand), and its refresh and size limits are checked
+   on Google's pages before building; b) the run writes to the Sheet through the Google Sheets API
+   with a credential the owner creates (a key or a sign-in that expires, `current-setup.md`, n8n
+   row). R: a).

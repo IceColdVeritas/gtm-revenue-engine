@@ -11,7 +11,7 @@ v1 stays in "Later".
 
 ## Later
 
-- <The idea.>
+- Salesforce (Developer Edition) as a second CRM, if still free (`docs/architecture.md`, 5.2).
 
 ## Rejected
 

@@ -7,27 +7,24 @@ framework's manifest with checksums instead (its checklist, "Orchestration & par
 ## State
 
 The repository was set up from agent-project-template on 2026-12-16. Nothing is built yet; no
-live runs. `docs/architecture.md` (lean track, step 1) is drafted and waits for the owner's
-approval in its pull request, with nine open questions in its section 8.
+live runs. `docs/architecture.md` (lean track, step 1) has the owner's answers of 2026-12-16 in
+its section 8 and waits for the owner's merge, with two questions still open there. The charter
+now points to it.
 
 ## Next task
 
-The owner answers `docs/architecture.md`, section 8, and merges its pull request (or asks for
-changes). Then, in this order: trim `AGENTS.md` to the lean track (open item below); fill the
-charter from the approved architecture if the owner chose that (section 8, question 9); build v1's
-modules (section 6) in small pull requests.
+The owner answers `docs/architecture.md`, section 8, "Still open", and merges its pull request.
+Then, in this order: trim `AGENTS.md` to the lean track (open item below); build v1's modules
+(section 6) in small pull requests.
 
 ## Open items
 
 Only what is still to do or verify; an item is removed once nothing in it is left.
 
-- Record the owner's answers to `docs/architecture.md`, section 8, in that document and as
-  approvals below (tools and dependencies), before any is used. The re-check of
-  `current-setup.md` and of each candidate's free tier was done on 2026-12-16 (its section 5);
-  the role → model map stays (all roles on the subscription, so per-token prices do not
-  apply). Two statements in the framework's `current-setup.md` are no longer
-  true, for its improvement loop 2: the n8n container runs `n8nio/n8n:latest` (2.48.7), not the
-  pinned 2.47.7; DeepSeek, though approved, costs money, which this charter forbids. Agent, since
+- Record the owner's answers to `docs/architecture.md`, section 8, "Still open", there and as
+  approvals below. Two statements in the framework's `current-setup.md` are no longer true, for
+  its improvement loop 2: the n8n container runs `n8nio/n8n:latest` (2.48.7), not the pinned
+  2.47.7; DeepSeek, though approved, costs money, which this charter forbids. Agent, since
   2026-12-16.
 - Trim `AGENTS.md` and `REVIEWED` in `tools/check_pr.py` to the lean track (one review per
   milestone instead of per pull request), in its own pull request before the first build;
@@ -39,6 +36,12 @@ Newest first, only added: each gate the owner approved, each phase the owner let
 each exception the owner granted, each change of a role's model, each new tool or dependency, each
 `ruff.toml` change the owner decided, and each deletion the owner approved.
 
+- 2026-12-16: for `docs/architecture.md` (its section 8): DuckDB, dbt Core and dbt-duckdb as new
+  dependencies, with Python 3.11 and SQL; Data Studio (free) with a Google Sheet as the dashboard;
+  the HubSpot free CRM for milestone 2, its account created by the owner; agents run as Claude Code
+  scheduled tasks on the subscription, no other scheduled model; the repository goes public at the
+  v1 release; the company name Tallywick and a published answer to the planted problems; a short
+  charter that points to the architecture.
 - 2026-12-16: lean track instead of the framework's full track (phases 0–8 and their gates):
   one architecture document the owner approves (`docs/architecture.md`, in place of Phases 0–3),
   then each milestone built in small pull requests with tests alongside, one fresh-context review

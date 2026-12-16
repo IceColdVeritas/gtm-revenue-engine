@@ -156,7 +156,7 @@ class PrecommitScanTests(unittest.TestCase):
             "bearer": "Authorization: Bearer " + pu.redactable_token(30),
             "basic_auth": "Authorization: Basic " + pu.redactable_token(20),
             "pem": "\n".join([BEGIN] + key_lines() + [END]),
-            # Independent review (LESSONS T1, point 7): these passed the scan.
+            # Independent review (template LESSONS T1, point 7): these passed the scan.
             "gitlab": "glpat-" + pu.redactable_token(20),
             "huggingface": "hf_" + pu.redactable_token(34),
             "stripe": "sk_" + "live_" + pu.redactable_token(24),
@@ -357,7 +357,7 @@ class AllowedJsonlTests(ScanRoot, unittest.TestCase):
     FIXTURE = "tests/fixtures/session.jsonl"
 
     def test_an_unlisted_session_log_fails_in_any_case_and_compressed(self):
-        # Independent review (LESSONS T1, point 6): a.JSONL and a compressed log passed.
+        # Independent review (template LESSONS T1, point 6): a.JSONL and a compressed log passed.
         for name in ("tests/fixtures/session.jsonl", "a.JSONL", "logs/b.jsonl.gz", "c.jsonl.zstd"):
             with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
                 root = self.root(tmp, allowed_jsonl=[])
@@ -421,7 +421,7 @@ class AllowedJsonlTests(ScanRoot, unittest.TestCase):
 
 
 class GitIndexTests(ScanRoot, unittest.TestCase):
-    """In a git work tree the scan reads what the next commit holds (LESSONS T1, point 5)."""
+    """In a git work tree the scan reads what the next commit holds (template LESSONS T1, point 5)."""
 
     def repository(self, tmp):
         root = self.root(tmp)

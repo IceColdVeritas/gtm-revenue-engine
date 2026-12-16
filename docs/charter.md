@@ -1,7 +1,7 @@
 # Charter
 
-Written in Phase 0 of the framework's checklist and approved by the owner at G0. After G0 it
-changes only through a pull request the owner merges. Agents read the anchors it names but never
+On the lean track it was filled with `docs/architecture.md` and approved by the owner's merge on
+2026-12-16. It changes only through a pull request the owner merges. Agents read the anchors it names but never
 edit them.
 
 Lean track (`HANDOFF.md`, "Owner approvals", 2026-12-16): `docs/architecture.md` holds the

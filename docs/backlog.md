@@ -1,7 +1,7 @@
 # Backlog
 
 Every idea goes here, marked core v1 (needed for the core feature to work) or later (rules.md P1).
-The owner confirms the split at G0 and decides any later move between the two. "Rejected" holds
+The owner decides any later move between the two. "Rejected" holds
 the owner's refusals, each dated; only the owner moves an idea there. An idea declined only for
 v1 stays in "Later".
 

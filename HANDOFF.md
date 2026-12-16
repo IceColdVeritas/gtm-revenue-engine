@@ -7,14 +7,21 @@ framework's manifest with checksums instead (its checklist, "Orchestration & par
 ## State
 
 The repository was set up from agent-project-template on 2026-12-16. Nothing is built yet; no
-live runs. `docs/architecture.md` (lean track, step 1) has the owner's answers of 2026-12-16 in
-its section 8, none still open, and waits for the owner's merge. The charter
-now points to it.
+live runs. `docs/architecture.md` is approved (merged 2026-12-16) and is an anchor; the charter
+points to it. The template's checks and rules were cut back to a one-page `AGENTS.md`, the secret
+scan, the guard on `main` and Ruff (owner, 2026-12-16); 46 tests guard them. No milestone is
+released (`docs/releases.md`).
 
 ## Next task
 
-The owner merges the pull request of `docs/architecture.md`. Then, in this order: trim `AGENTS.md` to the lean track (open item below); build v1's modules
-(section 6) in small pull requests.
+Build v1 (`docs/architecture.md`, section 6). First, role C writes v1's acceptance tests from that
+section into `tests/acceptance/` (that pull request gets a review). Then the modules in order:
+`lifecycle`, `generator`, `warehouse`, `marts`, `dashboard`, `run`, one small pull request each,
+with the owner writing one piece of each (`AGENTS.md`, "How we work"); `lifecycle` is the first
+owner piece. The first pull request that needs DuckDB or dbt also sets up how they are installed:
+a virtual environment inside the project folder and pinned versions, the same in CI; anything
+installed outside the project folder needs the owner first (rules.md P4). v1 ends with its release
+pull request (milestone review).
 
 ## Open items
 
@@ -23,9 +30,9 @@ Only what is still to do or verify; an item is removed once nothing in it is lef
 - Two statements in the framework's `current-setup.md` are no longer true, for its improvement
   loop 2: the n8n image is `n8nio/n8n:latest` (2.48.7, kept by the owner), not the pinned 2.47.7;
   DeepSeek, though approved, costs money, which this charter forbids. Agent, since 2026-12-16.
-- Trim `AGENTS.md` and `REVIEWED` in `tools/check_pr.py` to the lean track (one review per
-  milestone instead of per pull request), in its own pull request before the first build;
-  agent, since 2026-12-16.
+- No check makes sure a milestone is released (with its milestone review) before the repository
+  goes public or the next milestone starts. The agent that starts the next milestone or prepares
+  the visibility change checks `docs/releases.md` first. Agent, since 2026-12-16.
 
 ## Owner approvals
 
@@ -33,6 +40,13 @@ Newest first, only added: each gate the owner approved, each phase the owner let
 each exception the owner granted, each change of a role's model, each new tool or dependency, each
 `ruff.toml` change the owner decided, and each deletion the owner approved.
 
+- 2026-12-16: remove the template's checks and rules: the PR check (`tools/check_pr.py`) and its
+  tests, the doc map, the tests that guarded the Ruff setup, the CI workflow and the repository rules (kept from
+  them: the pre-push hook, the test runner's hook check and the `.gitignore` test, in
+  `tests/test_guards.py`), the `automerge` job, rows T1–T9 of `docs/LESSONS.md`, the unused `docs/designs/` folder; `AGENTS.md`
+  rewritten to one page. Kept: the secret scan, the guard on `main`, Ruff. Reason: keep the project
+  lean; its own tests come from its design. Also: the owner writes one small piece of each build
+  pull request, to relearn Python and SQL.
 - 2026-12-16: for `docs/architecture.md` (its section 8): DuckDB, dbt Core and dbt-duckdb as new
   dependencies, with Python 3.11 and SQL; Data Studio (free) with a Google Sheet as the dashboard;
   the HubSpot free CRM for milestone 2, its account created by the owner; agents run as Claude Code
@@ -56,5 +70,5 @@ each exception the owner granted, each change of a role's model, each new tool o
 
 ## Current phase
 
-Lean track, step 1: the architecture document. Load: `rules.md` of agent-build-framework at the
+Lean track, step 2: building v1. Load: `docs/architecture.md`; `rules.md` of agent-build-framework at the
 commit `AGENTS.md` names, and its `current-setup.md` when a model or tool is chosen.

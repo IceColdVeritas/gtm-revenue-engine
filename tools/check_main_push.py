@@ -2,7 +2,7 @@
 """CI check of every push to main: main changes only through merged pull requests.
 
 GitHub offers no branch protection for this private repository on its plan, so a commit can reach
-main without a pull request (AGENTS.md, How we work). This check cannot stop that; it fails, and
+main without a pull request (AGENTS.md, Guards). This check cannot stop that; it fails, and
 GitHub emails the owner, when a push to main
 
 - was forced (main was rewound or rewritten), or
@@ -12,8 +12,8 @@ GitHub emails the owner, when a push to main
 One push passes without a pull request: the one that creates main with a root commit (no parent),
 as GitHub does when it makes a project's repository from the template. Nothing was on main yet.
 
-A merge by the automerge job starts no push run; a merge the owner makes in GitHub does, and its
-commits all belong to the merged pull request.
+A merge the owner makes in GitHub starts a push run, and its commits all belong to the merged pull
+request.
 
     BEFORE=<sha> AFTER=<sha> FORCED=true|false REPO=<owner/name> python3 tools/check_main_push.py
 
@@ -73,7 +73,7 @@ def main():
         print("main check: error: %s" % error, file=sys.stderr)
         return 2
     for problem in problems:
-        print("main check: FAILED: %s (AGENTS.md, How we work)" % problem, file=sys.stderr)
+        print("main check: FAILED: %s (AGENTS.md, Guards)" % problem, file=sys.stderr)
     if problems:
         return 1
     print("main check: ok (every commit of the push came through a merged pull request)")

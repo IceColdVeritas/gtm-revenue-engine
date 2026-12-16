@@ -9,7 +9,7 @@ framework's manifest with checksums instead (its checklist, "Orchestration & par
 The repository was set up from agent-project-template on 2026-12-16. Nothing is built yet; no
 live runs. `docs/architecture.md` is approved (merged 2026-12-16) and is an anchor; the charter
 points to it. The template's checks and rules were cut back to a one-page `AGENTS.md`, the secret
-scan, the guard on `main` and Ruff (owner, 2026-12-16); 45 tests guard them. No milestone is
+scan, the guard on `main` and Ruff (owner, 2026-12-16); 46 tests guard them. No milestone is
 released (`docs/releases.md`).
 
 ## Next task
@@ -41,7 +41,7 @@ each exception the owner granted, each change of a role's model, each new tool o
 `ruff.toml` change the owner decided, and each deletion the owner approved.
 
 - 2026-12-16: remove the template's checks and rules: the PR check (`tools/check_pr.py`) and its
-  tests, the doc map, the tests of the Ruff setup, the CI file and the repository rules (kept from
+  tests, the doc map, the tests that guarded the Ruff setup, the CI workflow and the repository rules (kept from
   them: the pre-push hook, the test runner's hook check and the `.gitignore` test, in
   `tests/test_guards.py`), the `automerge` job, rows T1–T9 of `docs/LESSONS.md`; `AGENTS.md`
   rewritten to one page. Kept: the secret scan, the guard on `main`, Ruff. Reason: keep the project

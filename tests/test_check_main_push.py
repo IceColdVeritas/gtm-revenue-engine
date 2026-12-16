@@ -62,7 +62,7 @@ class CheckMainPushTest(unittest.TestCase):
         self.assertTrue(check_main_push.check("", B, False, REPO, api({}, set())))
 
     def test_the_root_commit_of_a_new_repository_passes(self):
-        # Independent review (the template's LESSONS T1, now in git history, point 1): GitHub makes a project's repository from the
+        # Independent review (template LESSONS T1, point 1): GitHub makes a project's repository from the
         # template with one root commit on main and no pull request; the guard failed on it.
         self.assertEqual([], check_main_push.check(check_main_push.ZERO, B, False, REPO, api({}, set(), {B})))
         self.assertEqual([], check_main_push.check("", B, False, REPO, api({}, set(), {B})))

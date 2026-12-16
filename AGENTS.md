@@ -25,6 +25,8 @@ from another vendor (`docs/charter.md`, "Principles"). A change of model adds a 
 | B reviewers | independent reviews and cold reads; read only | Claude Opus 5.5, fresh context | 2026-12-16 |
 | C test author | acceptance tests, from the design only | Claude Opus 5.5 | 2026-12-16 |
 | D builder | builds each module against its tests | Claude Opus 5.5 | 2026-12-16 |
+| E specialist | the modules the design marks | none yet | 2026-12-16 |
+| Runtime | the product's own model (the agents of milestones 2–4) | none yet | 2026-12-16 |
 
 ## Layout
 
@@ -37,6 +39,7 @@ The product's layout is `docs/architecture.md`, section 7. Besides it:
 | `.github/workflows/tests.yml` | CI: secret scan, Ruff and all tests on every pull request and push to `main`; main-guard on every push to `main` |
 | `docs/` | `architecture.md`, `charter.md`, `backlog.md`, `LESSONS.md`, `releases.md` |
 | `HANDOFF.md` | state, next task, open items, owner approvals |
+| `.claude/settings.json` | `allowedMcpServers`: the connectors the charter names, the only ones a session here loads; changing it is the owner's decision |
 
 ## Commands
 
@@ -50,7 +53,8 @@ There is no `python` command on the owner's Mac; use `python3`. Ruff's settings 
 `ruff.toml`; CI installs the version it requires. Fix every finding in the code, never with
 `# noqa`, and never run `ruff format`. A Ruff missing or too old: ask the owner to run
 `brew install ruff` (or `brew upgrade ruff`). Changing `ruff.toml` beyond adding a rule that finds
-bugs is the owner's decision.
+bugs is the owner's decision. No test checks the three rules above (one settings file, no
+`# noqa`, CI's version equal to `ruff.toml`'s): a reviewer looks for them.
 
 ## Guards
 
@@ -64,7 +68,8 @@ bugs is the owner's decision.
 ## How we work
 
 - One branch per task, from an updated `main` (`git switch main && git pull`). The owner merges
-  every pull request; an agent never merges its own.
+  every pull request; an agent never merges its own. Two agents never edit the same files on
+  parallel branches.
 - A change that alters behaviour comes with a test, written by the agent that makes it. The
   acceptance tests are written by role C from `docs/architecture.md` only; once written they are
   anchors that no other role edits unless the owner asks.
@@ -90,24 +95,31 @@ and `docs/LESSONS.md` gets one row per review.
   each new or changed check, find an input it should fail but passes, or should pass but fails.
 - **Per milestone** (lean track, `HANDOFF.md`, "Owner approvals"): the pull request that releases
   a milestone adds its line to `docs/releases.md` and gets an independent review of the whole diff
-  since the last release (code, tests, config, committed data and dependency pins), and a cold
-  read of `README.md` and of every prompt the milestone added or changed, which lists every
-  decision the text leaves to its reader. A milestone is released before the repository goes
+  since the last release (for v1: since the repository's first commit), covering code, tests,
+  config, committed data and dependency pins, plus a read of every current document (`AGENTS.md`,
+  `HANDOFF.md`, `docs/`) against the code for statements no longer true; and a cold read of
+  `README.md` and of every prompt the milestone added or changed, which lists every decision the
+  text leaves to its reader. The release pull request also proposes, from `docs/LESSONS.md`, at
+  most three changes to how the project works, for the owner to decide. A milestone is released before the repository goes
   public or the next milestone starts. No automated check holds this rule.
 - A task file for a role session gets a cold read before it goes out.
 
 ## Pull requests
 
-Before `gh pr create`: commit everything; `./tools/run_all.sh` and the secret scan pass. Write the
-body to a file outside the repository (the session's scratch folder, otherwise `$TMPDIR`): a
-summary, the review's points and outcomes when there was one, what was checked in changed
-documents, and the tests run.
+Before `gh pr create`: commit everything; `./tools/run_all.sh` and the secret scan pass. Check
+every document that describes a changed file (`AGENTS.md`, `HANDOFF.md`, `README.md`, the files
+under `docs/`) and change each statement the change made untrue. Write the body to a file outside
+the repository (the session's scratch folder, otherwise `$TMPDIR`): a summary, the review's points
+and outcomes when there was one, which documents were checked and still hold, and the tests run.
 
 ## Lessons
 
 `docs/LESSONS.md` gets a row for each review, each correction by the owner of work that was wrong
-against what was agreed, and each mistake that reached a pushed branch or `main`: what happened,
-its cause, the fix and the check that would now catch it. A decision of the owner is no lesson: it
+against what was agreed, each wrong or failed live run caused by the project, each CI failure the
+local checks had passed (a flaky check included), and each mistake that reached a pushed branch or
+`main`: what happened, its cause, the fix and the check that would now catch it. Fix the cause
+where it lives (code plus a test, a prompt, a text); a fix is done only when a check would have
+failed on the incident, and where none is possible yet, `HANDOFF.md` keeps it as an open item. A decision of the owner is no lesson: it
 goes into `HANDOFF.md`, "Owner approvals", the charter or the document it changes.
 
 ## Talking to the owner

@@ -1,5 +1,5 @@
 """The guards this project keeps besides the secret scan and main-guard (AGENTS.md, "Guards"):
-the pre-push hook that refuses a push to main, the test runner that refuses a clone without that
+CLAUDE.md as the symlink to AGENTS.md, the pre-push hook that refuses a push to main, the test runner that refuses a clone without that
 hook, and the .gitignore lines that keep secrets and session logs out of git.
 
 Kept from agent-project-template's tests/test_repository.py when the project dropped the rest of
@@ -25,6 +25,10 @@ def ignored(paths):
 
 
 class GuardTest(unittest.TestCase):
+    def test_claude_md_is_the_symlink_to_agents_md(self):
+        # A saved copy would drift from AGENTS.md, and agents would read two different rule texts.
+        self.assertEqual("AGENTS.md", os.readlink(os.path.join(ROOT, "CLAUDE.md")))
+
     def test_the_pre_push_hook_refuses_main_only(self):
         hook = os.path.join(ROOT, "tools", "githooks", "pre-push")
         self.assertTrue(os.access(hook, os.X_OK), "the hook is executable")

@@ -7,22 +7,28 @@ framework's manifest with checksums instead (its checklist, "Orchestration & par
 ## State
 
 The repository was set up from agent-project-template on 2026-12-16. Nothing is built yet; no
-live runs.
+live runs. `docs/architecture.md` (lean track, step 1) is drafted and waits for the owner's
+approval in its pull request, with nine open questions in its section 8.
 
 ## Next task
 
-Write `docs/architecture.md` (lean track, below): goal and the two success measures, lifecycle
-stage definitions, data model, tool stack with each free tier's limits checked, milestones
-(v1 RevOps foundation; then inbound engine, scoring and nurture, retention) and non-goals. Done
-when the owner approves it in a merged pull request.
+The owner answers `docs/architecture.md`, section 8, and merges its pull request (or asks for
+changes). Then, in this order: trim `AGENTS.md` to the lean track (open item below); fill the
+charter from the approved architecture if the owner chose that (section 8, question 9); build v1's
+modules (section 6) in small pull requests.
 
 ## Open items
 
 Only what is still to do or verify; an item is removed once nothing in it is left.
 
-- Re-check the framework's `current-setup.md` (models checked 2026-11-05, tools 2026-11-09)
-  while writing `docs/architecture.md`, before any tool is chosen, and confirm the role → model
-  map chosen from it at setup; agent, since 2026-12-16.
+- Record the owner's answers to `docs/architecture.md`, section 8, in that document and as
+  approvals below (tools and dependencies), before any is used. The re-check of
+  `current-setup.md` and of each candidate's free tier was done on 2026-12-16 (its section 5);
+  the role → model map stays (all roles on the subscription, so per-token prices do not
+  apply). Two statements in the framework's `current-setup.md` are no longer
+  true, for its improvement loop 2: the n8n container runs `n8nio/n8n:latest` (2.48.7), not the
+  pinned 2.47.7; DeepSeek, though approved, costs money, which this charter forbids. Agent, since
+  2026-12-16.
 - Trim `AGENTS.md` and `REVIEWED` in `tools/check_pr.py` to the lean track (one review per
   milestone instead of per pull request), in its own pull request before the first build;
   agent, since 2026-12-16.

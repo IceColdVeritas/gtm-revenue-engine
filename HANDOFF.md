@@ -14,8 +14,9 @@ released (`docs/releases.md`).
 
 ## Next task
 
-Build v1 (`docs/architecture.md`, section 6). First, role C writes v1's acceptance tests from that
-section into `tests/acceptance/` (that pull request gets a review). Then the modules in order:
+Build v1 (`docs/architecture.md`, section 6). First, role C's acceptance tests for v1 go into
+`tests/acceptance/` (written and reviewed on branch `v1-acceptance-tests`, not yet committed; they
+are updated to the design changes of 2026-12-16 before their pull request). Then the modules in order:
 `lifecycle`, `generator`, `warehouse`, `marts`, `dashboard`, `run`, one small pull request each,
 with the owner writing one piece of each (`AGENTS.md`, "How we work"); `lifecycle` is the first
 owner piece. The first pull request that needs DuckDB or dbt also sets up how they are installed:
@@ -40,6 +41,11 @@ Newest first, only added: each gate the owner approved, each phase the owner let
 each exception the owner granted, each change of a role's model, each new tool or dependency, each
 `ruff.toml` change the owner decided, and each deletion the owner approved.
 
+- 2026-12-16: design changes to `docs/architecture.md` after the acceptance tests' review: the
+  "won but not activated" risk on the dashboard, tolerances, the renewal deadline R1 in place of
+  hand-off H4 with tiered renewal workflows, two signal-driven expansion paths, planted problem 2
+  as trial → paid, the README's "Limits and what broke" and a demo video per release, and v1.1
+  with one public synthetic dataset as an outside check (section 8 lists them).
 - 2026-12-16: remove the template's checks and rules: the PR check (`tools/check_pr.py`) and its
   tests, the doc map, the tests that guarded the Ruff setup, the CI workflow and the repository rules (kept from
   them: the pre-push hook, the test runner's hook check and the `.gitignore` test, in

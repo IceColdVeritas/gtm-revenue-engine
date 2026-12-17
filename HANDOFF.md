@@ -45,6 +45,15 @@ Newest first, only added: each gate the owner approved, each phase the owner let
 each exception the owner granted, each change of a role's model, each new tool or dependency, each
 `ruff.toml` change the owner decided, and each deletion the owner approved.
 
+- 2026-12-17: the agent writes all the code; the owner no longer writes a piece of each build
+  pull request. Reports to the owner stay brief.
+- 2026-12-17: the builder picks the generator's seed once and records it here; changing it later
+  to make a failing check pass is not allowed, and a failing check goes to the owner.
+- 2026-12-17: every MQL from a free account's usage signal counts in C2 and H1, also after an
+  earlier MQL, so SDR work on the free-to-paid path stays visible.
+- 2026-12-17: edit the acceptance test `tests/acceptance/test_generator.py` (an anchor): its
+  activation test read a missing account with a lookup that left an empty entry, which crashed a
+  later test against a correct generator.
 - 2026-12-16: design changes to `docs/architecture.md` after the acceptance tests' review: the
   "won but not activated" risk on the dashboard, tolerances, the renewal deadline R1 in place of
   hand-off H4 with tiered renewal workflows, two signal-driven expansion paths, planted problem 2
@@ -57,12 +66,6 @@ each exception the owner granted, each change of a role's model, each new tool o
   rewritten to one page. Kept: the secret scan, the guard on `main`, Ruff. Reason: keep the project
   lean; its own tests come from its design. Also: the owner writes one small piece of each build
   pull request, to relearn Python and SQL.
-- 2026-12-17: the agent writes all the code; the owner no longer writes a piece of each build
-  pull request. Reports to the owner stay brief.
-- 2026-12-17: the builder picks the generator's seed once and records it here; changing it later
-  to make a failing check pass is not allowed, and a failing check goes to the owner.
-- 2026-12-17: every MQL from a free account's usage signal counts in C2 and H1, also after an
-  earlier MQL, so SDR work on the free-to-paid path stays visible.
 - 2026-12-16: dbt Core 1.12.8 (the latest v1) in place of v2.0.15, which dbt-duckdb cannot use;
   the simulation covers at least 24 months; R1 and the SLA medians count a missing event as
   late; the ARR bridge shows expansion and contraction unnetted; the acceptance tests share one

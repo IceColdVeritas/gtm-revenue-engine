@@ -15,6 +15,7 @@ import datetime
 import math
 import os
 import random
+import sys
 
 from . import lifecycle
 from .dates import add_business_days, add_years
@@ -208,6 +209,13 @@ class Generator:
             else:
                 self.sales_lead(account, segment, region, entered)
         self.pad_contacts()
+        most = self.volumes["contacts"] * (1 + self.key["tolerance_relative"])
+        if len(self.rows["contacts"]) > most:
+            # Any positive volume is accepted (CONTRACT.md 3.1), so this warns instead of failing.
+            print("generate: warning: the funnel made %d contacts, more than [volumes] contacts = %d "
+                  "plus %d %%; raise it (about 4 contacts per account)"
+                  % (len(self.rows["contacts"]), self.volumes["contacts"], round(100 * self.key["tolerance_relative"])),
+                  file=sys.stderr)
 
     def pad_contacts(self):
         """Users added to accounts without any stage, up to [volumes] contacts (CONTRACT.md 5)."""
@@ -405,8 +413,8 @@ class Generator:
         rng = self.rng
         if delay == 0:
             midnight = datetime.datetime.combine(mql_at.date() + DAY, datetime.time())
-            room = min(3 * 3600, int((midnight - mql_at).total_seconds()) - 60)
-            touch = mql_at + datetime.timedelta(seconds=rng.randint(60, max(60, room)))
+            room = max(1, min(3 * 3600, int((midnight - mql_at).total_seconds()) - 1))
+            touch = mql_at + datetime.timedelta(seconds=rng.randint(1, room))
         else:
             touch = self.moment_on(add_business_days(mql_at.date(), delay))
             if touch < mql_at:

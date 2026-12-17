@@ -15,7 +15,9 @@ cohort_window_days = 90
 
 [volumes]
 accounts = 14000
-contacts = 56000               # leads, free accounts' new MQLs and users added to accounts
+contacts = 56000               # leads, free accounts' new MQLs and users added to accounts; the
+                               # funnel makes about 4 per account, and generate warns when it
+                               # makes more than this plus 5 %
 
 [segment_mix]
 smb = 0.66

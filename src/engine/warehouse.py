@@ -93,7 +93,7 @@ def run_dbt(out, db_path, variables):
             "--vars", variables]
     process = subprocess.run(args, env=env, capture_output=True, text=True, check=False)
     if process.returncode != 0:
-        raise BuildError("dbt build failed:\n%s" % process.stdout[-3000:])
+        raise BuildError("dbt build failed:\n%s%s" % (process.stdout[-3000:], process.stderr[-3000:]))
 
 
 def export_marts(db_path, folder):
@@ -134,6 +134,9 @@ def build(raw_folder, config, out):
     db_path = os.path.join(data, "warehouse.duckdb")
     load(raw_folder, db_path)
     sim, metrics = config["simulation"], config["metrics"]
+    window = metrics["cohort_window_days"]
+    if isinstance(window, bool) or not isinstance(window, int) or window < 1:
+        raise BuildError("config: [metrics] cohort_window_days must be a positive whole number, not %r" % (window,))
     variables = "{start_date: '%s', as_of: '%s', cohort_window_days: %d}" % (
         sim["start_date"], sim["as_of"], metrics["cohort_window_days"])
     run_dbt(out, db_path, variables)

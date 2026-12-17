@@ -30,6 +30,12 @@ review).
 
 Only what is still to do or verify; an item is removed once nothing in it is left.
 
+- The `marts` pull request: `export_marts` (`src/engine/warehouse.py`) reads `select * from marts.<table>`
+  with no `order by`; CONTRACT.md 9 fixes the row order of `arr_bridge` and `activation_risk`, so the
+  marts models or the export must order explicitly (review of the warehouse pull request, M2).
+- `requirements.txt` pins only DuckDB, dbt Core and dbt-duckdb; their own dependencies (57 more) are
+  resolved again on each install, so CI and the Mac can drift. A full constraints file is the owner's
+  decision (review of the warehouse pull request, M3).
 - Two statements in the framework's `current-setup.md` are no longer true, for its improvement
   loop 2: the n8n image is `n8nio/n8n:latest` (2.48.7, kept by the owner), not the pinned 2.47.7;
   DeepSeek, though approved, costs money, which this charter forbids. Agent, since 2026-12-16.

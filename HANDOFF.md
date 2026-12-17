@@ -22,17 +22,17 @@ is released (`docs/releases.md`).
 
 ## Next task
 
-The v1 release pull request (`AGENTS.md`, "Reviews", per milestone): the root `README.md` (what
-the engine does, `python3 -m engine run`, the two findings, the report's link and screenshots, the
-release check list of `docs/architecture.md` section 6, "Limits and what broke"), its line in
-`docs/releases.md`, an independent review of the whole diff since the repository's first commit,
-a read of every current document against the code, a cold read of `README.md`, and at most three
-process changes from `docs/LESSONS.md` for the owner. Before it, the owner sets up the Google Sheet
-and the Data Studio report (`dashboard/README.md`). The agent writes all the code (`AGENTS.md`,
-"How we work"). DuckDB, dbt Core and dbt-duckdb are pinned in `requirements.txt` and installed in
-`.venv/`; CI installs the same file. The generator's seed is 4721, picked once before the first
-full test run (CONTRACT.md, section 11, approved by the owner); never change it to make a check
-pass.
+The v1 release pull request is open (branch `v1-release`): README, `docs/answer.md`, the line in
+`docs/releases.md`, the milestone review and the cold read. It waits for the owner's Data Studio
+report: its link replaces `<REPORT-LINK>` in `README.md`, its screenshot goes to
+`docs/img/funnel.png`, the demo video's link replaces `<DEMO-VIDEO-LINK>`, and the release line
+gets its date and commit. A scan of every blob in git history found no secret (2026-12-17; 328
+blobs). The repository goes public after the merge (`docs/architecture.md`, section 8); then the
+Sheet switches to `IMPORTDATA` (`dashboard/README.md`). After v1: v1.1, the outside-data check
+(`docs/architecture.md`, section 6). The agent writes all the code (`AGENTS.md`, "How we work").
+DuckDB, dbt Core and dbt-duckdb are pinned in `requirements.txt` and installed in `.venv/`; CI
+installs the same file. The generator's seed is 4721 (CONTRACT.md, section 11, approved by the
+owner); never change it to make a check pass.
 
 ## Open items
 

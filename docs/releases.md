@@ -4,4 +4,5 @@ One line per milestone release, newest last: the milestone, the date (YYYY-MM-DD
 of `main` its milestone review covers up to. The pull request that adds a line carries that
 review and cold read (`AGENTS.md`, "Reviews"). No automated check holds this.
 
-None yet.
+- v1 RevOps foundation, <RELEASE-DATE>, review covers `main` up to <COMMIT> (the release pull request
+  fills both in when the owner merges it).

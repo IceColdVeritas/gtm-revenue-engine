@@ -36,3 +36,6 @@ venv/
 .DS_Store
 Thumbs.db
 node_modules/
+
+# Raw generated data (docs/architecture.md, section 7); only dashboard/data/ is committed.
+/data/

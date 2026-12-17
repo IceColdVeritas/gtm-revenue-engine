@@ -1,0 +1,9 @@
+rep_id,role,team,region
+rep_000001,sdr,mid_market,emea
+rep_000002,sdr,enterprise,na
+rep_000003,ae,mid_market,emea
+rep_000004,ae,enterprise,na
+rep_000005,csm,mid_market,emea
+rep_000006,sdr,enterprise,apac
+rep_000007,csm,smb,na
+rep_000008,ae,enterprise,apac

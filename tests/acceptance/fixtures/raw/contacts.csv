@@ -1,0 +1,26 @@
+contact_id,account_id,first_name,last_name,persona,email,channel,created_at
+con_000001,acc_000001,Mirelo,Dastan,controller,mirelo.dastan@example.com,paid_search,2025-01-06 09:00:00
+con_000002,acc_000002,Tavi,Orlune,cfo,tavi.orlune@example.com,events,2025-01-08 11:00:00
+con_000003,acc_000003,Senna,Kolvar,accountant,senna.kolvar@example.com,paid_social,2025-01-10 00:00:00
+con_000004,acc_000004,Juro,Pelvane,finance_manager,juro.pelvane@example.com,paid_social,2025-01-20 09:00:00
+con_000005,acc_000005,Alvie,Brenstok,finance_manager,alvie.brenstok@example.com,referral,2025-01-14 10:00:00
+con_000006,acc_000006,Oriel,Mascado,accountant,oriel.mascado@example.com,organic_search,2025-01-27 09:00:00
+con_000007,acc_000007,Pell,Varasko,controller,pell.varasko@example.com,organic_search,2025-02-03 09:00:00
+con_000008,acc_000008,Dunra,Selvik,cfo,dunra.selvik@example.com,outbound,2026-04-06 09:00:00
+con_000009,acc_000002,Ivo,Trelmand,controller,ivo.trelmand@example.com,events,2025-09-02 09:00:00
+con_000010,acc_000009,Selka,Undarro,controller,selka.undarro@example.com,events,2025-05-14 09:00:00
+con_000011,acc_000004,Hessa,Morlind,accountant,hessa.morlind@example.com,product,2025-06-16 10:00:00
+con_000012,acc_000004,Tamsel,Overy,accountant,tamsel.overy@example.com,product,2025-03-01 09:00:00
+con_000013,acc_000004,Brini,Achleva,accountant,brini.achleva@example.com,product,2025-03-01 09:00:00
+con_000014,acc_000007,Doreth,Silvane,accountant,doreth.silvane@example.com,product,2025-06-01 09:00:00
+con_000015,acc_000007,Quillo,Marvesk,accountant,quillo.marvesk@example.com,product,2025-06-01 09:00:00
+con_000016,acc_000007,Ennis,Paldora,accountant,ennis.paldora@example.com,product,2025-06-01 09:00:00
+con_000017,acc_000007,Varra,Tolquin,accountant,varra.tolquin@example.com,product,2025-06-01 09:00:00
+con_000018,acc_000001,Hollin,Ferask,accountant,hollin.ferask@example.com,product,2025-10-01 09:00:00
+con_000019,acc_000001,Mavi,Draskol,accountant,mavi.draskol@example.com,product,2025-10-01 09:00:00
+con_000020,acc_000001,Pernel,Usko,accountant,pernel.usko@example.com,product,2025-10-01 09:00:00
+con_000021,acc_000001,Talva,Rendemir,accountant,talva.rendemir@example.com,product,2025-10-01 09:00:00
+con_000022,acc_000005,Oskel,Varnhild,accountant,oskel.varnhild@example.com,product,2026-01-15 09:00:00
+con_000023,acc_000005,Ruma,Celtrano,accountant,ruma.celtrano@example.com,product,2026-01-15 09:00:00
+con_000024,acc_000005,Fendra,Kolm,accountant,fendra.kolm@example.com,product,2026-01-15 09:00:00
+con_000025,acc_000005,Ilvo,Brastane,accountant,ilvo.brastane@example.com,product,2026-01-15 09:00:00

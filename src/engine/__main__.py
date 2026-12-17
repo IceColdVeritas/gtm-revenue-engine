@@ -24,6 +24,11 @@ def parser():
     generate.add_argument("--lifecycle", default="config/lifecycle.toml")
     generate.add_argument("--seed", type=int, default=None, help="default: the config's seed")
     generate.add_argument("--out", default=".")
+    build = commands.add_parser("build", help="load RAW into DuckDB, run dbt, export the mart CSVs")
+    build.add_argument("--raw", required=True)
+    build.add_argument("--config", default="config/engine.toml")
+    build.add_argument("--lifecycle", default="config/lifecycle.toml")
+    build.add_argument("--out", default=".")
     return main
 
 
@@ -34,11 +39,26 @@ def run_generate(args):
     print("generate: " + ", ".join("%s %d" % item for item in counts.items()))
 
 
+def run_build(args):
+    from . import warehouse  # needs duckdb and dbt; generate does not
+
+    problems = lifecycle.validate(lifecycle.load(args.lifecycle))
+    if problems:
+        raise generator.ConfigError("lifecycle: " + "; ".join(problems))
+    try:
+        warehouse.build(args.raw, read_toml(args.config), args.out)
+    except warehouse.BuildError as error:
+        raise generator.ConfigError(str(error))
+    print("build: done, output in %s" % args.out)
+
+
 def main(argv=None):
     args = parser().parse_args(argv)
     try:
         if args.command == "generate":
             run_generate(args)
+        elif args.command == "build":
+            run_build(args)
     except (OSError, KeyError, ValueError, tomllib.TOMLDecodeError, generator.ConfigError) as error:
         print("engine %s: %s" % (args.command, error), file=sys.stderr)
         return 1

@@ -33,6 +33,9 @@ jobs:
         # The version ruff.toml requires at least; change both together.
         run: python3 -m pip install ruff==0.17.4
 
+      - name: Install the engine's pinned dependencies
+        run: python3 -m pip install -r requirements.txt
+
       - name: Secret scan
         run: python3 tools/precommit_scan.py
 

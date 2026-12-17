@@ -1,0 +1,21 @@
+# The dbt project of the warehouse (docs/architecture.md, section 5.2; CONTRACT.md, section 6).
+# `python3 -m engine build` runs it; every path dbt writes is under --out.
+name: tallywick
+version: "1.0.0"
+config-version: 2
+profile: tallywick
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+
+flags:
+  send_anonymous_usage_stats: false   # no network (CONTRACT.md 2)
+
+models:
+  tallywick:
+    staging:
+      +schema: staging
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table

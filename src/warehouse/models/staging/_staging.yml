@@ -1,0 +1,57 @@
+version: 2
+
+models:
+  - name: stg_accounts
+    columns:
+      - name: account_id
+        data_tests:
+          - unique
+          - not_null
+  - name: stg_contacts
+    columns:
+      - name: contact_id
+        data_tests:
+          - unique
+          - not_null
+  - name: stg_reps
+    columns:
+      - name: rep_id
+        data_tests:
+          - unique
+          - not_null
+  - name: stg_stage_transitions
+    columns:
+      - name: transition_id
+        data_tests:
+          - unique
+          - not_null
+  - name: stg_product_events
+    columns:
+      - name: event_id
+        data_tests:
+          - unique
+          - not_null
+  - name: stg_opportunities
+    columns:
+      - name: opportunity_id
+        data_tests:
+          - unique
+          - not_null
+  - name: stg_subscriptions
+    columns:
+      - name: subscription_id
+        data_tests:
+          - unique
+          - not_null
+  - name: stg_invoices
+    columns:
+      - name: invoice_id
+        data_tests:
+          - unique
+          - not_null
+  - name: stg_activities
+    columns:
+      - name: activity_id
+        data_tests:
+          - unique
+          - not_null

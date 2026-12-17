@@ -1,0 +1,16 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: The raw CSV files as `python3 -m engine build` loads them (CONTRACT.md 5).
+    tables:
+      - name: accounts
+      - name: contacts
+      - name: reps
+      - name: stage_transitions
+      - name: product_events
+      - name: opportunities
+      - name: subscriptions
+      - name: invoices
+      - name: activities

@@ -44,10 +44,15 @@ The product's layout is `docs/architecture.md`, section 7. Besides it:
 ## Commands
 
 ```bash
-./tools/run_all.sh                         # Ruff, then all tests; before every commit
+PYTHON=.venv/bin/python ./tools/run_all.sh # Ruff, then all tests; before every commit
 python3 tools/precommit_scan.py            # secret scan; before every commit
 git config core.hooksPath tools/githooks   # once per clone; run_all.sh refuses to run without it
+python3.11 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt  # once per clone
 ```
+
+The engine's pinned dependencies (DuckDB, dbt Core, dbt-duckdb) live in `requirements.txt` and
+in the project's `.venv/` (git-ignored); the tests run with that interpreter, CI installs the same
+file. On the owner's Mac `python3.11` is `/opt/homebrew/opt/python@3.11/bin/python3.11`.
 
 There is no `python` command on the owner's Mac; use `python3`. Ruff's settings live only in
 `ruff.toml`; CI installs the version it requires. Fix every finding in the code, never with

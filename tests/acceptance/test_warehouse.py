@@ -84,7 +84,7 @@ class WarehouseTest(unittest.TestCase):
             self.assertEqual(len(rows), count, table)
             for column, _ in columns:
                 empty = sum(1 for row in rows if row[column] == "")
-                nulls = self.db.execute("select count(*) from raw.%s where %s is null" % (table, column)).fetchone()[0]
+                nulls = self.db.execute('select count(*) from raw.%s where "%s" is null' % (table, column)).fetchone()[0]
                 self.assertEqual(empty, nulls, "%s.%s" % (table, column))
 
     def test_primary_keys_are_unique_and_not_null(self):
@@ -93,7 +93,7 @@ class WarehouseTest(unittest.TestCase):
                 key = columns[0][0]
                 relation = "%s.%s" % (schema, name % table)
                 total, distinct, nulls = self.db.execute(
-                    "select count(*), count(distinct %s), count(*) - count(%s) from %s" % (key, key, relation)).fetchone()
+                    'select count(*), count(distinct "%s"), count(*) - count("%s") from %s' % (key, key, relation)).fetchone()
                 self.assertEqual(0, nulls, relation)
                 self.assertEqual(total, distinct, relation)
                 expected = len(S.read_csv(os.path.join(RAW, table + ".csv"))[1])

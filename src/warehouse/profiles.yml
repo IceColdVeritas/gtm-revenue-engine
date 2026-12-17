@@ -1,0 +1,11 @@
+# The DuckDB connection; the engine sets ENGINE_DUCKDB_PATH to <out>/data/warehouse.duckdb.
+tallywick:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('ENGINE_DUCKDB_PATH') }}"
+      threads: 1
+      settings:
+        autoinstall_known_extensions: false
+        autoload_known_extensions: false

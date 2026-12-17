@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: funnel
+    columns:
+      - name: step
+        data_tests: [not_null]
+      - name: entered
+        data_tests: [not_null]
+  - name: handoffs
+    columns:
+      - name: sla
+        data_tests: [not_null]
+      - name: population
+        data_tests: [not_null]
+  - name: renewal_timing
+    columns:
+      - name: renewals_due
+        data_tests: [not_null]
+  - name: arr_bridge
+    columns:
+      - name: month
+        data_tests: [unique, not_null]
+  - name: activation_risk
+    columns:
+      - name: account_id
+        data_tests: [unique, not_null]

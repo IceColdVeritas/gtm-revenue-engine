@@ -16,6 +16,9 @@ models:
     staging:
       +schema: staging
       +materialized: view
+    intermediate:  # shared steps of the marts; kept in schema staging (CONTRACT.md 6 names three schemas)
+      +schema: staging
+      +materialized: table
     marts:
       +schema: marts
       +materialized: table

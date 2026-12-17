@@ -7,12 +7,13 @@ else is on PATH.
 """
 
 import csv
-import datetime
 import os
 import subprocess
 import sys
 
 import duckdb
+
+from . import marts
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PROJECT = os.path.join(ROOT, "src", "warehouse")
@@ -97,34 +98,12 @@ def run_dbt(out, db_path, variables):
 
 
 def export_marts(db_path, folder):
-    """Write each table of schema `marts` to ``folder``/<table>.csv (CONTRACT.md 9)."""
+    """Write the marts to ``folder`` (src/engine/marts.py)."""
     db = connect(db_path, read_only=True)
     try:
-        tables = [row[0] for row in db.execute(
-            "select table_name from information_schema.tables where table_schema = 'marts' order by table_name"
-        ).fetchall()]
-        if tables:
-            os.makedirs(folder, exist_ok=True)
-        for table in tables:
-            cursor = db.execute("select * from marts.%s" % table)
-            names = [d[0] for d in cursor.description]
-            with open(os.path.join(folder, table + ".csv"), "w", newline="", encoding="utf-8") as handle:
-                writer = csv.writer(handle, lineterminator="\n")
-                writer.writerow(names)
-                for row in cursor.fetchall():
-                    writer.writerow([cell(value) for value in row])
+        marts.export(db, folder)
     finally:
         db.close()
-
-
-def cell(value):
-    if value is None:
-        return ""
-    if isinstance(value, datetime.datetime):
-        return value.strftime("%Y-%m-%d %H:%M:%S")
-    if isinstance(value, datetime.date):
-        return value.isoformat()
-    return str(value)
 
 
 def build(raw_folder, config, out):

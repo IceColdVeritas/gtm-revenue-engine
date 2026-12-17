@@ -22,12 +22,13 @@ is released (`docs/releases.md`).
 
 ## Next task
 
-The v1 release pull request is open (branch `v1-release`): README, `docs/answer.md`, the line in
+The v1 release pull request (branch `v1-release`) is open: README, `docs/answer.md`, the line in
 `docs/releases.md`, the milestone review and the cold read. It waits for the owner's Data Studio
 report: its link replaces `<REPORT-LINK>` in `README.md`, its screenshot goes to
 `docs/img/funnel.png`, the demo video's link replaces `<DEMO-VIDEO-LINK>`, and the release line
 gets its date and commit. A scan of every blob in git history found no secret (2026-12-17; 328
-blobs). The repository goes public after the merge (`docs/architecture.md`, section 8); then the
+blobs); one old blob, dbt's `run_results.json` from PR 12, holds the owner's home folder path, so
+the history keeps it unless the owner decides to rewrite `main`'s history. The repository goes public after the merge (`docs/architecture.md`, section 8); then the
 Sheet switches to `IMPORTDATA` (`dashboard/README.md`). After v1: v1.1, the outside-data check
 (`docs/architecture.md`, section 6). The agent writes all the code (`AGENTS.md`, "How we work").
 DuckDB, dbt Core and dbt-duckdb are pinned in `requirements.txt` and installed in `.venv/`; CI
@@ -44,10 +45,10 @@ Only what is still to do or verify; an item is removed once nothing in it is lef
   90 days while maturity uses `cohort_window_days`, so a window below 90 would mark TP cohorts mature
   too early. Two literal readings kept: one SDR touch can be the H1 event of two C2 entries, and a
   mid_market contact's Lead re-entry after an edge-2 MQL adds a C2 entry; neither occurs in the data.
-- 125 dbt build files sit in git under `src/warehouse/data/` (added by mistake in PR 12, LESSONS
-  C16); removing them from git needs the owner's approval. Agent, since 2026-12-17.
 - The owner sets up the Google Sheet and the Data Studio report (`dashboard/README.md`); the v1
   release needs its link and screenshots.
+- For the owner: `tests/acceptance/README.md` (an anchor) still says most acceptance tests skip;
+  none does since v1 (review C19). Its fix needs the owner's OK.
 - `requirements.txt` pins only DuckDB, dbt Core and dbt-duckdb; their own dependencies (57 more) are
   resolved again on each install, so CI and the Mac can drift. A full constraints file is the owner's
   decision (review of the warehouse pull request, M3).
@@ -64,6 +65,8 @@ Newest first, only added: each gate the owner approved, each phase the owner let
 each exception the owner granted, each change of a role's model, each new tool or dependency, each
 `ruff.toml` change the owner decided, and each deletion the owner approved.
 
+- 2026-12-17: delete the 125 dbt build files under `src/warehouse/data/` that PR 12 added by
+  mistake (LESSONS C16, C18).
 - 2026-12-17: edit the acceptance test `tests/acceptance/test_warehouse.py` (an anchor): its
   queries name contract columns unquoted, and DuckDB 2.0.1 reads the column `at` as a keyword.
 - 2026-12-17: the agent writes all the code; the owner no longer writes a piece of each build

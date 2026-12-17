@@ -27,6 +27,12 @@ def snapshot(folder):
 
 @unittest.skipUnless(os.path.exists(os.path.join(ROOT, "src", "engine", "warehouse.py")), "no warehouse module")
 class RelativeOutTest(unittest.TestCase):
+    def test_git_tracks_no_dbt_output_in_the_project(self):
+        # LESSONS C16, C18: dbt output under src/warehouse/ once reached main.
+        listing = subprocess.run(["git", "-C", ROOT, "ls-files", "--", "src/warehouse/data", "*dbt_target*"],
+                                 capture_output=True, text=True, check=True)
+        self.assertEqual("", listing.stdout)
+
     def test_a_relative_out_writes_nothing_into_the_dbt_project(self):
         temp = tempfile.mkdtemp()
         try:

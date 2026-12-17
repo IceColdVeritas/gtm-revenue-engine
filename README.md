@@ -5,7 +5,7 @@ of a fictional company, builds a warehouse with tested SQL models, and feeds a d
 where the funnel leaks. Built to show GTM Engineering, RevOps and Marketing Automation work.
 
 **[Find the leak: open the dashboard](<REPORT-LINK>)**. Two problems are planted in the data. Can
-you spot them in under 5 minutes? The answer is at the end of this page.
+you spot them in under 5 minutes? The answer is linked at the end of this page.
 
 ![The funnel report](docs/img/funnel.png)
 
@@ -13,11 +13,33 @@ you spot them in under 5 minutes? The answer is at the end of this page.
 
 **Tallywick** (invented) sells a finance tool, billed per seat as annual recurring revenue (ARR),
 to three segments: SMB buys on its own after a 14-day trial; Mid-market and Enterprise buy through
-sales. Every lead moves through 11 stages, from Lead to Renewed, Expanded or Churned, and every
-hand-off between teams has a deadline (an SLA). Expansion comes on two paths: usage growth during a
-term, and usage at renewal. The rules live in
+sales. The lifecycle has 11 stages, from Lead to Renewed, Expanded or Churned; each lead follows one
+path through them, and every hand-off between teams has a deadline (an SLA). Expansion comes on two
+paths: usage growth during a term (path 1), and usage at renewal (path 2). The rules live in
 [`docs/architecture.md`](docs/architecture.md), section 3, and as data in
 [`config/lifecycle.toml`](config/lifecycle.toml).
+
+The dashboard names each step and deadline by a short code:
+
+| Code | Step | Owner of the next stage |
+|---|---|---|
+| C1 | Lead → MQL (marketing-qualified lead) | Marketing |
+| C2 | MQL → SQL (sales-qualified lead), Mid-market and Enterprise | SDR (sales development rep) |
+| C3 | MQL → Closed-won, SMB self-serve | none: the buyer pays online |
+| C4 | SQL → Opportunity | AE (account executive) |
+| C5 | Opportunity → Closed-won | AE |
+| C6 | Closed-won → Onboarded (3 key actions, the product's core tasks, within 30 days) | CSM (customer success manager) |
+| C7 | Renewal due → Renewed or Expanded (Churned counts as lost) | CSM |
+| TP | Trial sign-up → paid within 90 days, SMB | none |
+| H1 | Marketing → SDR: first SDR touch on an MQL within 1 business day | SDR |
+| H2 | SDR → AE: opportunity opened within 3 business days of the SQL | AE |
+| H3 | AE → CSM: kickoff meeting within 5 business days of the close | CSM |
+| R1 | Renewal opportunity opened on the day of Renewal due, 90 days before the term end | CSM |
+
+A cohort is the month an entity entered a step; `cohort_month = all` pools the months that have
+had their full 90 days to convert. Channels: five bring leads and trials (organic and paid search,
+paid social, referral, events); `outbound` reaches Mid-market and Enterprise; `product` marks people who join
+through the product (users added to an account, a free account's signal).
 
 ## How it works
 
@@ -39,30 +61,35 @@ flowchart LR
 
 ## Run it yourself
 
-Python 3.11 on macOS or Linux; everything is free and runs offline.
+Python 3.11 on macOS or Linux; everything is free and runs offline after the install.
 
 ```bash
 python3.11 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
 PYTHONPATH=src .venv/bin/python -m engine run
-PYTHON=.venv/bin/python ./tools/run_all.sh
 ```
 
 The first command installs the pinned DuckDB and dbt; the second regenerates the data and
-rebuilds every mart (about 5 seconds); the third runs the linter and all tests, among them 70
-acceptance tests written from the design before the code.
+rebuilds every mart into `dashboard/data/` (about 5 seconds). To run the linter and all tests,
+among them 70 acceptance tests written from the design before the code:
+
+```bash
+.venv/bin/python -m pip install ruff==0.17.4
+git config core.hooksPath tools/githooks
+PYTHON=.venv/bin/python RUFF=.venv/bin/ruff ./tools/run_all.sh
+```
 
 ## What the dashboard shows
 
-The owner checks the report against this list at each release:
+In this order (each release is checked against this list):
 
-- [ ] At the top: the accounts won but not activated (no 3 key actions in their first 30 days),
-      their count and current ARR, and the list of those still not activated.
-- [ ] Every funnel step C1–C7 with conversion, time in stage and ARR, by segment, channel and
-      region.
-- [ ] Every hand-off H1–H3 and the renewal deadline R1 with its SLA, median delay and breach flag.
-- [ ] Trial → paid by channel, next to steps C1 and C3.
-- [ ] The ARR bridge by month: new, expansion, contraction, churn, NRR and GRR.
-- [ ] Renewal timing: renewals opened 90, 60 and 30 days before the term end.
+- At the top: the accounts won but not activated (fewer than 3 key actions in their first 30
+  days), their count and current ARR, and the list of those still not activated.
+- Every funnel step C1–C7 with conversion, time in stage and ARR, by segment, channel and region.
+- Every hand-off H1–H3 and the renewal deadline R1 with its SLA, median delay and breach flag.
+- Trial → paid by channel, next to steps C1 and C3.
+- The ARR bridge by month: new, expansion, contraction, churn, NRR (net revenue retention) and
+  GRR (gross revenue retention).
+- Renewal timing: renewals opened 90, 60 and 30 days before the term end.
 
 ## Limits and what broke
 
@@ -77,13 +104,13 @@ Limits:
 - The report's design lives in Data Studio, not in git, so no automated test sees it.
 
 What broke while building v1, each with the check that now catches it
-([`docs/LESSONS.md`](docs/LESSONS.md)):
+(rows of [`docs/LESSONS.md`](docs/LESSONS.md)):
 
 - Two acceptance tests were wrong, not the code: one reused data an earlier test had changed
-  (C11), one put a column named `at` into SQL unquoted, a keyword in DuckDB 2.0.1 (C13).
-- A build with a relative output folder made dbt write 125 files into the source tree, and they
-  were committed (C16).
-- The lessons file itself was emptied three times by a faulty append (C17).
+  (row C11), one put a column named `at` into SQL unquoted, a keyword in DuckDB 2.0.1 (row C13).
+- A build with a relative output folder made dbt write 125 files into the source tree; they were
+  committed, and their removal first missed `main` (rows C16, C18).
+- The lessons file itself was emptied three times by a faulty append (row C17).
 
 ## Demo
 

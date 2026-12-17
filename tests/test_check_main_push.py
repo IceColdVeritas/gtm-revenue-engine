@@ -14,7 +14,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
-import check_main_push  # noqa: E402
+import check_main_push
 
 REPO = "owner/repo"
 A, B, C, D = ("a" * 40, "b" * 40, "c" * 40, "d" * 40)

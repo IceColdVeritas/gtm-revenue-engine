@@ -108,6 +108,10 @@ def export_marts(db_path, folder):
 
 def build(raw_folder, config, out):
     """Load ``raw_folder``, run dbt with the config's [simulation] and [metrics], export the marts."""
+    # dbt reads a relative --target-path or --log-path from its project folder, so every path it
+    # gets is absolute: a relative --out such as `.` must never write into src/warehouse/.
+    out = os.path.abspath(out)
+    raw_folder = os.path.abspath(raw_folder)
     data = os.path.join(out, "data")
     os.makedirs(data, exist_ok=True)
     db_path = os.path.join(data, "warehouse.duckdb")

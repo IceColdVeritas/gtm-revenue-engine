@@ -1,4 +1,4 @@
-"""Command line of the engine: python3 -m engine <command> (tests/acceptance/CONTRACT.md, section 2).
+"""Command line of the engine: python3 -m engine generate | build | run (tests/acceptance/CONTRACT.md, section 2).
 
 Run from the repository root with PYTHONPATH=src. Exit codes: 0 success, 1 a step failed, 2 a usage
 error (argparse's own).
@@ -29,6 +29,11 @@ def parser():
     build.add_argument("--config", default="config/engine.toml")
     build.add_argument("--lifecycle", default="config/lifecycle.toml")
     build.add_argument("--out", default=".")
+    run = commands.add_parser("run", help="generate, then build on the generated data (the one command)")
+    run.add_argument("--config", default="config/engine.toml")
+    run.add_argument("--lifecycle", default="config/lifecycle.toml")
+    run.add_argument("--seed", type=int, default=None, help="default: the config's seed")
+    run.add_argument("--out", default=".")
     return main
 
 
@@ -59,6 +64,10 @@ def main(argv=None):
             run_generate(args)
         elif args.command == "build":
             run_build(args)
+        elif args.command == "run":
+            from .run import run
+
+            run(args, run_generate, run_build)
     except (OSError, KeyError, ValueError, tomllib.TOMLDecodeError, generator.ConfigError) as error:
         print("engine %s: %s" % (args.command, error), file=sys.stderr)
         return 1

@@ -11,8 +11,9 @@ The repository was set up from agent-project-template on 2026-12-16. Built: `lif
 `src/engine/generator.py`, `python3 -m engine generate`) and `warehouse` (`src/engine/warehouse.py`,
 the dbt project in `src/warehouse/`, `python3 -m engine build`) and `marts` (`src/engine/marts.py`,
 the dbt models in `src/warehouse/models/intermediate/` and `models/marts/`) and `dashboard` (the mart
-CSVs in `dashboard/data/`, set-up steps for the Sheet and Data Studio in `dashboard/README.md`); no
-live runs. `docs/architecture.md` is approved (merged 2026-12-16) and is an anchor; the charter
+CSVs in `dashboard/data/`, set-up steps for the Sheet and Data Studio in `dashboard/README.md`) and
+`run` (`src/engine/run.py`, `python3 -m engine run`: generate, then build); every v1 module is
+built and all acceptance tests pass. No live runs. `docs/architecture.md` is approved (merged 2026-12-16) and is an anchor; the charter
 points to it. The template's checks and rules were cut back to a one-page `AGENTS.md`, the secret
 scan, the guard on `main` and Ruff (owner, 2026-12-16); 46 tests guard them. Role C's 70
 acceptance tests for v1 are in `tests/acceptance/` (anchors; `CONTRACT.md` is their contract,
@@ -21,13 +22,17 @@ is released (`docs/releases.md`).
 
 ## Next task
 
-Build v1 (`docs/architecture.md`, section 6) against the acceptance tests in `tests/acceptance/`.
-The modules in order (`lifecycle`, `generator`, `warehouse`, `marts`, `dashboard` done): `run`,
-one small pull request each; the agent writes all the code (`AGENTS.md`, "How we work"). DuckDB,
-dbt Core and dbt-duckdb are pinned in `requirements.txt` and installed in `.venv/` (`AGENTS.md`,
-"Commands"); CI installs the same file. The generator's seed is 4721, picked once before the first full test run (CONTRACT.md, section 11,
-approved by the owner); never change it to make a check pass. v1 ends with its release pull request (milestone
-review).
+The v1 release pull request (`AGENTS.md`, "Reviews", per milestone): the root `README.md` (what
+the engine does, `python3 -m engine run`, the two findings, the report's link and screenshots, the
+release check list of `docs/architecture.md` section 6, "Limits and what broke"), its line in
+`docs/releases.md`, an independent review of the whole diff since the repository's first commit,
+a read of every current document against the code, a cold read of `README.md`, and at most three
+process changes from `docs/LESSONS.md` for the owner. Before it, the owner sets up the Google Sheet
+and the Data Studio report (`dashboard/README.md`). The agent writes all the code (`AGENTS.md`,
+"How we work"). DuckDB, dbt Core and dbt-duckdb are pinned in `requirements.txt` and installed in
+`.venv/`; CI installs the same file. The generator's seed is 4721, picked once before the first
+full test run (CONTRACT.md, section 11, approved by the owner); never change it to make a check
+pass.
 
 ## Open items
 
@@ -41,7 +46,8 @@ Only what is still to do or verify; an item is removed once nothing in it is lef
   mid_market contact's Lead re-entry after an edge-2 MQL adds a C2 entry; neither occurs in the data.
 - 125 dbt build files sit in git under `src/warehouse/data/` (added by mistake in PR 12, LESSONS
   C16); removing them from git needs the owner's approval. Agent, since 2026-12-17.
-- The owner sets up the Google Sheet and the Data Studio report (`dashboard/README.md`).
+- The owner sets up the Google Sheet and the Data Studio report (`dashboard/README.md`); the v1
+  release needs its link and screenshots.
 - `requirements.txt` pins only DuckDB, dbt Core and dbt-duckdb; their own dependencies (57 more) are
   resolved again on each install, so CI and the Mac can drift. A full constraints file is the owner's
   decision (review of the warehouse pull request, M3).

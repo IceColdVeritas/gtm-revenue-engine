@@ -3,7 +3,8 @@
 For the owner, once per report. It takes about 60–90 minutes. Data Studio was called Looker Studio
 until Google renamed it, and some menu names may differ slightly from what you see. Where a
 menu differs, look for the same word nearby. Every file mentioned is in
-`/Users/fideltewolde/Documents/claude-ds/gtm-revenue-engine/dashboard/data/`.
+the repository's `dashboard/data/` folder (on the owner's Mac,
+`~/Documents/claude-ds/gtm-revenue-engine/dashboard/data/`).
 
 ## Phase 1: the Google Sheet (about 10 minutes)
 

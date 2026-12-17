@@ -1,0 +1,250 @@
+# The revenue lifecycle of docs/architecture.md, sections 3.1 and 3.2: stages, steps with their
+# SLAs, and the allowed transitions. src/engine/lifecycle.py reads it; the generator, the
+# warehouse and the marts take their stages and rules from here. Layout:
+# tests/acceptance/CONTRACT.md, section 3.2.
+
+# Stages, in the order of section 3.1. Stage 8 "Renewed / Expanded / Churned" is three stages.
+
+[[stages]]
+id = "lead"
+number = 1
+name = "Lead"
+entity = "contact"
+entry = "A known contact: form fill, demo request or trial sign-up"
+exit = "Qualifies as MQL, or disqualified, or 90 days without qualifying"
+owner = "marketing"
+
+[[stages]]
+id = "mql"
+number = 2
+name = "MQL"
+entity = "contact"
+entry = "Marketing path: fit and behaviour rules met. Product path (PQL): trial reached the activation event (3 key actions in 7 days), or a free account's usage-growth signal"
+exit = "Sales path: SDR accepts (SQL) or rejects. Self-serve path: buys (stage 5) or trial ends"
+owner = "marketing"
+
+[[stages]]
+id = "sql"
+number = 3
+name = "SQL"
+entity = "contact"
+entry = "SDR accepted and a discovery meeting is booked"
+exit = "AE opens an opportunity, or SDR disqualifies"
+owner = "sdr"
+
+[[stages]]
+id = "opportunity"
+number = 4
+name = "Opportunity"
+entity = "opportunity"
+entry = "AE created it after discovery, with an ARR amount"
+exit = "Closed-won or closed-lost"
+owner = "ae"
+
+[[stages]]
+id = "closed_won"
+number = 5
+name = "Closed-won"
+entity = "opportunity"
+entry = "Contract signed (sales) or first paid invoice (self-serve)"
+exit = "The account starts its term: Onboarded once activated, or Renewal due without activation"
+owner = "ae"
+self_serve_owner = "none"
+
+[[stages]]
+id = "closed_lost"
+number = 5
+name = "Closed-lost"
+entity = "opportunity"
+entry = "AE marks it lost, with a reason from a fixed list"
+exit = "Terminal; a contact of the account may enter again as a new Lead"
+owner = "ae"
+
+[[stages]]
+id = "onboarded"
+number = 6
+name = "Onboarded"
+entity = "account"
+entry = "Activation met within 30 days of term start; or the next term of a renewed or expanded account starts"
+exit = "90 days before term end (Renewal due)"
+owner = "csm"
+self_serve_owner = "automated"
+
+[[stages]]
+id = "renewal_due"
+number = 7
+name = "Renewal due"
+entity = "account"
+entry = "90 days before term end, every segment"
+exit = "Renewed, expanded or churned"
+owner = "csm"
+self_serve_owner = "automated"
+
+[[stages]]
+id = "renewed"
+number = 8
+name = "Renewed"
+entity = "account"
+entry = "Term end with the same ARR or a contraction"
+exit = "Next term starts: Onboarded"
+owner = "csm"
+self_serve_owner = "automated"
+
+[[stages]]
+id = "expanded"
+number = 8
+name = "Expanded"
+entity = "account"
+entry = "Term end with a higher ARR"
+exit = "Next term starts: Onboarded"
+owner = "csm"
+self_serve_owner = "automated"
+
+[[stages]]
+id = "churned"
+number = 8
+name = "Churned"
+entity = "account"
+entry = "Term end with no renewal"
+exit = "Terminal"
+owner = "csm"
+self_serve_owner = "automated"
+
+# Steps C1-C7 of section 3.2. A step with an SLA carries six more keys: H1-H3 are hand-offs in
+# business days; R1 is the CSM's own deadline in calendar days (0 = on the day of Renewal due).
+
+[[steps]]
+id = "C1"
+from = "lead"
+to = ["mql"]
+path = "all"
+
+[[steps]]
+id = "C2"
+from = "mql"
+to = ["sql"]
+path = "sales"
+sla = "H1"
+sla_kind = "handoff"
+owner_from = "marketing"
+owner_to = "sdr"
+sla_days = 1
+day_unit = "business"
+
+[[steps]]
+id = "C3"
+from = "mql"
+to = ["closed_won"]
+path = "self_serve"
+
+[[steps]]
+id = "C4"
+from = "sql"
+to = ["opportunity"]
+path = "all"
+sla = "H2"
+sla_kind = "handoff"
+owner_from = "sdr"
+owner_to = "ae"
+sla_days = 3
+day_unit = "business"
+
+[[steps]]
+id = "C5"
+from = "opportunity"
+to = ["closed_won"]
+path = "all"
+
+[[steps]]
+id = "C6"
+from = "closed_won"
+to = ["onboarded"]
+path = "all"
+sla = "H3"
+sla_kind = "handoff"
+owner_from = "ae"
+owner_to = "csm"
+sla_days = 5
+day_unit = "business"
+
+[[steps]]
+id = "C7"
+from = "renewal_due"
+to = ["renewed", "expanded"]
+path = "all"
+sla = "R1"
+sla_kind = "deadline"
+owner_from = "csm"
+owner_to = "csm"
+sla_days = 0
+day_unit = "calendar"
+
+# The allowed transitions of section 3.1, the only ones. "" is the entry edge.
+
+[[transitions]]
+from = ""
+to = "lead"
+
+[[transitions]]
+from = ""
+to = "mql"
+
+[[transitions]]
+from = "lead"
+to = "mql"
+
+[[transitions]]
+from = "mql"
+to = "sql"
+
+[[transitions]]
+from = "mql"
+to = "closed_won"
+
+[[transitions]]
+from = "sql"
+to = "opportunity"
+
+[[transitions]]
+from = ""
+to = "opportunity"
+
+[[transitions]]
+from = "opportunity"
+to = "closed_won"
+
+[[transitions]]
+from = "opportunity"
+to = "closed_lost"
+
+[[transitions]]
+from = "closed_won"
+to = "onboarded"
+
+[[transitions]]
+from = "closed_won"
+to = "renewal_due"
+
+[[transitions]]
+from = "onboarded"
+to = "renewal_due"
+
+[[transitions]]
+from = "renewal_due"
+to = "renewed"
+
+[[transitions]]
+from = "renewal_due"
+to = "expanded"
+
+[[transitions]]
+from = "renewal_due"
+to = "churned"
+
+[[transitions]]
+from = "renewed"
+to = "onboarded"
+
+[[transitions]]
+from = "expanded"
+to = "onboarded"

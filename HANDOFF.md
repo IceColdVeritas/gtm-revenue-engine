@@ -6,8 +6,8 @@ framework's manifest with checksums instead (its checklist, "Orchestration & par
 
 ## State
 
-The repository was set up from agent-project-template on 2026-12-16. Nothing is built yet; no
-live runs. `docs/architecture.md` is approved (merged 2026-12-16) and is an anchor; the charter
+The repository was set up from agent-project-template on 2026-12-16. Built: the `lifecycle`
+module (`config/lifecycle.toml`, `src/engine/lifecycle.py`); no live runs. `docs/architecture.md` is approved (merged 2026-12-16) and is an anchor; the charter
 points to it. The template's checks and rules were cut back to a one-page `AGENTS.md`, the secret
 scan, the guard on `main` and Ruff (owner, 2026-12-16); 46 tests guard them. Role C's 70
 acceptance tests for v1 are in `tests/acceptance/` (anchors; `CONTRACT.md` is their contract,
@@ -17,9 +17,10 @@ is released (`docs/releases.md`).
 ## Next task
 
 Build v1 (`docs/architecture.md`, section 6) against the acceptance tests in `tests/acceptance/`.
-The modules in order: `lifecycle`, `generator`, `warehouse`, `marts`, `dashboard`, `run`, one
+The modules in order (`lifecycle` done): `generator`, `warehouse`, `marts`, `dashboard`, `run`, one
 small pull request each, with the owner writing one piece of each (`AGENTS.md`, "How we work");
-`lifecycle` is the first owner piece. The first pull request that needs DuckDB or dbt also sets up
+the owner could not finish the `lifecycle` piece (`validate()`), so the agent wrote it; the next
+pieces are smaller. The first pull request that needs DuckDB or dbt also sets up
 how they are installed: a virtual environment inside the project folder with the versions
 `tests/acceptance/CONTRACT.md` pins (DuckDB 2.0.1, dbt Core 1.12.8, dbt-duckdb 1.12.0), the same
 in CI; anything installed outside the project folder needs the owner first (rules.md P4). The

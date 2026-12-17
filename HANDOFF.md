@@ -53,6 +53,10 @@ each exception the owner granted, each change of a role's model, each new tool o
   rewritten to one page. Kept: the secret scan, the guard on `main`, Ruff. Reason: keep the project
   lean; its own tests come from its design. Also: the owner writes one small piece of each build
   pull request, to relearn Python and SQL.
+- 2026-12-16: dbt Core 1.12.8 (the latest v1) in place of v2.0.15, which dbt-duckdb cannot use;
+  the simulation covers at least 24 months; R1 and the SLA medians count a missing event as
+  late; the ARR bridge shows expansion and contraction unnetted; the acceptance tests share one
+  generated dataset and drop fixed minimum volumes.
 - 2026-12-16: for `docs/architecture.md` (its section 8): DuckDB, dbt Core and dbt-duckdb as new
   dependencies, with Python 3.11 and SQL; Data Studio (free) with a Google Sheet as the dashboard;
   the HubSpot free CRM for milestone 2, its account created by the owner; agents run as Claude Code

@@ -186,7 +186,8 @@ Milestone 3 adds `campaigns` and `touches` (for attribution); milestone 4 adds h
 - Python, standard library only (`random.Random(seed)`, `tomllib`, `csv`): no dependency, so
   nothing outside the code changes the output.
 - One seed and one config file (`config/engine.toml`) hold every design parameter: volumes,
-  months simulated, segment mix, baseline rates per step, delays, SLAs and the planted problems.
+  months simulated (at least 24, owner 2026-12-16), segment mix, baseline rates per step,
+  delays, SLAs and the planted problems.
   The baseline rates are invented for the story, not industry benchmarks, and the README says so.
 - Same seed and config → byte-identical CSV files (test). Fully artificial: names are built from
   invented syllables, e-mails use `example.com`, and a test fails on any other e-mail domain.
@@ -248,7 +249,7 @@ P5, P3).
 
 | Option | Free-tier limits | Data export | Fit |
 |---|---|---|---|
-| DuckDB (MIT, v2.0.1) + dbt Core (Apache-2.0, v2.0.15) with dbt-duckdb (Apache-2.0, v1.12.0). **Proposal** | None: a local file, no server | The file and plain CSV/Parquet | Runs the same on the Mac and in CI; dbt adds tested, documented SQL models |
+| DuckDB (MIT, v2.0.1) + dbt Core (Apache-2.0, v1.12.8, the latest v1) with dbt-duckdb (Apache-2.0, v1.12.0). **Proposal**. Not dbt Core v2.0.15: a rewrite that dbt-duckdb 1.12.0 cannot use (it requires `dbt-adapters>=1,<2`, its PyPI page) | None: a local file, no server | The file and plain CSV/Parquet | Runs the same on the Mac and in CI; dbt adds tested, documented SQL models |
 | Postgres.app (approved) + dbt Core | Local only | `pg_dump` | Needs a running server; CI needs a service container |
 | BigQuery sandbox | 10 GiB storage for the project's lifetime, not refunded on deletion; 1 TiB queries a month; every table expires after 60 days; no DML | Export jobs | A public dashboard would break after 60 days; no billing account allowed (charter) |
 | Supabase free (approved) | 2 active projects, 500 MB database, 5 GB egress; paused after 1 week without use | `pg_dump` | Pausing breaks a public link; hosted copy adds nothing for v1 |

@@ -39,8 +39,6 @@ Only what is still to do or verify; an item is removed once nothing in it is lef
   90 days while maturity uses `cohort_window_days`, so a window below 90 would mark TP cohorts mature
   too early. Two literal readings kept: one SDR touch can be the H1 event of two C2 entries, and a
   mid_market contact's Lead re-entry after an edge-2 MQL adds a C2 entry; neither occurs in the data.
-- 125 dbt build files sit in git under `src/warehouse/data/` (added by mistake in PR 12, LESSONS
-  C16); removing them from git needs the owner's approval. Agent, since 2026-12-17.
 - The owner sets up the Google Sheet and the Data Studio report (`dashboard/README.md`).
 - `requirements.txt` pins only DuckDB, dbt Core and dbt-duckdb; their own dependencies (57 more) are
   resolved again on each install, so CI and the Mac can drift. A full constraints file is the owner's
@@ -58,6 +56,8 @@ Newest first, only added: each gate the owner approved, each phase the owner let
 each exception the owner granted, each change of a role's model, each new tool or dependency, each
 `ruff.toml` change the owner decided, and each deletion the owner approved.
 
+- 2026-12-17: delete the 125 dbt build files under `src/warehouse/data/` that PR 12 added by
+  mistake (LESSONS C16).
 - 2026-12-17: edit the acceptance test `tests/acceptance/test_warehouse.py` (an anchor): its
   queries name contract columns unquoted, and DuckDB 2.0.1 reads the column `at` as a keyword.
 - 2026-12-17: the agent writes all the code; the owner no longer writes a piece of each build

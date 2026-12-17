@@ -25,14 +25,20 @@ def snapshot(folder):
     return found
 
 
-@unittest.skipUnless(os.path.exists(os.path.join(ROOT, "src", "engine", "warehouse.py")), "no warehouse module")
-class RelativeOutTest(unittest.TestCase):
-    def test_git_tracks_no_dbt_output_in_the_project(self):
-        # LESSONS C16, C18: dbt output under src/warehouse/ once reached main.
-        listing = subprocess.run(["git", "-C", ROOT, "ls-files", "--", "src/warehouse/data", "*dbt_target*"],
-                                 capture_output=True, text=True, check=True)
+class TrackedOutputTest(unittest.TestCase):
+    """Git tracks no build output: dbt's target and logs (the engine's names and dbt's defaults)
+    and no DuckDB file (LESSONS C16, C18: dbt output under src/warehouse/ once reached main)."""
+
+    def test_git_tracks_no_build_output(self):
+        listing = subprocess.run(
+            ["git", "-C", ROOT, "ls-files", "--", "src/warehouse/data", "src/warehouse/target",
+             "src/warehouse/logs", "*dbt_target*", "*dbt_logs*", "*.duckdb"],
+            capture_output=True, text=True, check=True)
         self.assertEqual("", listing.stdout)
 
+
+@unittest.skipUnless(os.path.exists(os.path.join(ROOT, "src", "engine", "warehouse.py")), "no warehouse module")
+class RelativeOutTest(unittest.TestCase):
     def test_a_relative_out_writes_nothing_into_the_dbt_project(self):
         temp = tempfile.mkdtemp()
         try:

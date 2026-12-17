@@ -9,20 +9,23 @@ framework's manifest with checksums instead (its checklist, "Orchestration & par
 The repository was set up from agent-project-template on 2026-12-16. Nothing is built yet; no
 live runs. `docs/architecture.md` is approved (merged 2026-12-16) and is an anchor; the charter
 points to it. The template's checks and rules were cut back to a one-page `AGENTS.md`, the secret
-scan, the guard on `main` and Ruff (owner, 2026-12-16); 46 tests guard them. No milestone is
-released (`docs/releases.md`).
+scan, the guard on `main` and Ruff (owner, 2026-12-16); 46 tests guard them. Role C's 70
+acceptance tests for v1 are in `tests/acceptance/` (anchors; `CONTRACT.md` is their contract,
+`README.md` explains each in plain words); they skip until each module's file exists. No milestone
+is released (`docs/releases.md`).
 
 ## Next task
 
-Build v1 (`docs/architecture.md`, section 6). First, role C's acceptance tests for v1 go into
-`tests/acceptance/` (written and reviewed on branch `v1-acceptance-tests`, not yet committed; they
-are updated to the design changes of 2026-12-16 before their pull request). Then the modules in order:
-`lifecycle`, `generator`, `warehouse`, `marts`, `dashboard`, `run`, one small pull request each,
-with the owner writing one piece of each (`AGENTS.md`, "How we work"); `lifecycle` is the first
-owner piece. The first pull request that needs DuckDB or dbt also sets up how they are installed:
-a virtual environment inside the project folder and pinned versions, the same in CI; anything
-installed outside the project folder needs the owner first (rules.md P4). v1 ends with its release
-pull request (milestone review).
+Build v1 (`docs/architecture.md`, section 6) against the acceptance tests in `tests/acceptance/`.
+The modules in order: `lifecycle`, `generator`, `warehouse`, `marts`, `dashboard`, `run`, one
+small pull request each, with the owner writing one piece of each (`AGENTS.md`, "How we work");
+`lifecycle` is the first owner piece. The first pull request that needs DuckDB or dbt also sets up
+how they are installed: a virtual environment inside the project folder with the versions
+`tests/acceptance/CONTRACT.md` pins (DuckDB 2.0.1, dbt Core 1.12.8, dbt-duckdb 1.12.0), the same
+in CI; anything installed outside the project folder needs the owner first (rules.md P4). The
+builder picks the generator's seed once and records it here (CONTRACT.md, section 11; the owner
+decides this rule in the test pull request). v1 ends with its release pull request (milestone
+review).
 
 ## Open items
 
@@ -53,6 +56,8 @@ each exception the owner granted, each change of a role's model, each new tool o
   rewritten to one page. Kept: the secret scan, the guard on `main`, Ruff. Reason: keep the project
   lean; its own tests come from its design. Also: the owner writes one small piece of each build
   pull request, to relearn Python and SQL.
+- 2026-12-17: every MQL from a free account's usage signal counts in C2 and H1, also after an
+  earlier MQL, so SDR work on the free-to-paid path stays visible.
 - 2026-12-16: dbt Core 1.12.8 (the latest v1) in place of v2.0.15, which dbt-duckdb cannot use;
   the simulation covers at least 24 months; R1 and the SLA medians count a missing event as
   late; the ARR bridge shows expansion and contraction unnetted; the acceptance tests share one

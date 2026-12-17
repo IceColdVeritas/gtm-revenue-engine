@@ -1,0 +1,10 @@
+# The marts fixture's config (tests/acceptance/CONTRACT.md, "Config"). `build` reads only these
+# keys from the file it gets with --config; everything else in config/engine.toml is for the
+# generator.
+
+[simulation]
+start_date = "2025-01-01"
+as_of = "2026-07-01"
+
+[metrics]
+cohort_window_days = 90

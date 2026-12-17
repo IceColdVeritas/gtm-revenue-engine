@@ -621,7 +621,7 @@ class GeneratorTest(unittest.TestCase):
             activated = len(actions) >= 3
             counted += 1
             flagged += not activated
-            rows = self.by_entity[("account", account)]
+            rows = self.by_entity.get(("account", account), [])
             if activated:
                 self.assertTrue(rows, "%s activated but has no account row" % account)
                 self.assertEqual(("closed_won", "onboarded"), (rows[0]["from_stage"], rows[0]["to_stage"]), account)

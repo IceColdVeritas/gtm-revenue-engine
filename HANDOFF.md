@@ -6,8 +6,9 @@ framework's manifest with checksums instead (its checklist, "Orchestration & par
 
 ## State
 
-The repository was set up from agent-project-template on 2026-12-16. Built: the `lifecycle`
-module (`config/lifecycle.toml`, `src/engine/lifecycle.py`); no live runs. `docs/architecture.md` is approved (merged 2026-12-16) and is an anchor; the charter
+The repository was set up from agent-project-template on 2026-12-16. Built: `lifecycle`
+(`config/lifecycle.toml`, `src/engine/lifecycle.py`) and `generator` (`config/engine.toml`,
+`src/engine/generator.py`, `python3 -m engine generate`); no live runs. `docs/architecture.md` is approved (merged 2026-12-16) and is an anchor; the charter
 points to it. The template's checks and rules were cut back to a one-page `AGENTS.md`, the secret
 scan, the guard on `main` and Ruff (owner, 2026-12-16); 46 tests guard them. Role C's 70
 acceptance tests for v1 are in `tests/acceptance/` (anchors; `CONTRACT.md` is their contract,
@@ -17,15 +18,14 @@ is released (`docs/releases.md`).
 ## Next task
 
 Build v1 (`docs/architecture.md`, section 6) against the acceptance tests in `tests/acceptance/`.
-The modules in order (`lifecycle` done): `generator`, `warehouse`, `marts`, `dashboard`, `run`, one
-small pull request each, with the owner writing one piece of each (`AGENTS.md`, "How we work");
-the owner could not finish the `lifecycle` piece (`validate()`), so the agent wrote it; the next
-pieces are smaller. The first pull request that needs DuckDB or dbt also sets up
+The modules in order (`lifecycle` and `generator` done): `warehouse`, `marts`, `dashboard`, `run`,
+one small pull request each; the agent writes all the code (`AGENTS.md`, "How we work").
+The first pull request that needs DuckDB or dbt also sets up
 how they are installed: a virtual environment inside the project folder with the versions
 `tests/acceptance/CONTRACT.md` pins (DuckDB 2.0.1, dbt Core 1.12.8, dbt-duckdb 1.12.0), the same
 in CI; anything installed outside the project folder needs the owner first (rules.md P4). The
-builder picks the generator's seed once and records it here (CONTRACT.md, section 11,
-approved by the owner). v1 ends with its release pull request (milestone
+generator's seed is 4721, picked once before the first full test run (CONTRACT.md, section 11,
+approved by the owner); never change it to make a check pass. v1 ends with its release pull request (milestone
 review).
 
 ## Open items
@@ -57,6 +57,8 @@ each exception the owner granted, each change of a role's model, each new tool o
   rewritten to one page. Kept: the secret scan, the guard on `main`, Ruff. Reason: keep the project
   lean; its own tests come from its design. Also: the owner writes one small piece of each build
   pull request, to relearn Python and SQL.
+- 2026-12-17: the agent writes all the code; the owner no longer writes a piece of each build
+  pull request. Reports to the owner stay brief.
 - 2026-12-17: the builder picks the generator's seed once and records it here; changing it later
   to make a failing check pass is not allowed, and a failing check goes to the owner.
 - 2026-12-17: every MQL from a free account's usage signal counts in C2 and H1, also after an

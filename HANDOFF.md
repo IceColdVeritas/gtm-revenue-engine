@@ -23,8 +23,8 @@ small pull request each, with the owner writing one piece of each (`AGENTS.md`, 
 how they are installed: a virtual environment inside the project folder with the versions
 `tests/acceptance/CONTRACT.md` pins (DuckDB 2.0.1, dbt Core 1.12.8, dbt-duckdb 1.12.0), the same
 in CI; anything installed outside the project folder needs the owner first (rules.md P4). The
-builder picks the generator's seed once and records it here (CONTRACT.md, section 11; the owner
-decides this rule in the test pull request). v1 ends with its release pull request (milestone
+builder picks the generator's seed once and records it here (CONTRACT.md, section 11,
+approved by the owner). v1 ends with its release pull request (milestone
 review).
 
 ## Open items
@@ -56,6 +56,8 @@ each exception the owner granted, each change of a role's model, each new tool o
   rewritten to one page. Kept: the secret scan, the guard on `main`, Ruff. Reason: keep the project
   lean; its own tests come from its design. Also: the owner writes one small piece of each build
   pull request, to relearn Python and SQL.
+- 2026-12-17: the builder picks the generator's seed once and records it here; changing it later
+  to make a failing check pass is not allowed, and a failing check goes to the owner.
 - 2026-12-17: every MQL from a free account's usage signal counts in C2 and H1, also after an
   earlier MQL, so SDR work on the free-to-paid path stays visible.
 - 2026-12-16: dbt Core 1.12.8 (the latest v1) in place of v2.0.15, which dbt-duckdb cannot use;

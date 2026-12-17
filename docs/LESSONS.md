@@ -1,7 +1,7 @@
 # LESSONS.md
 
 Every finding and what now stops it (`AGENTS.md`, "Lessons"): L1, L2, … for findings, C1, C2, …
-for reviews and cold reads, in the order they are added. Rows are only added. The template's own
+for reviews and cold reads, in the order they are added. The template's own
 rows T1–T9 were removed with its checks (owner, 2026-12-16); they stay in git history.
 
 | ID | Date | What happened | Cause | Fix and where it lives | Check that catches it |

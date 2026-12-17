@@ -79,7 +79,7 @@ bugs is the owner's decision. No test checks the three rules above (one settings
   acceptance tests are written by role C from `docs/architecture.md` only; once written they are
   anchors that no other role edits unless the owner asks.
 - `HANDOFF.md` changes in the same commit as the change it describes, and holds only what the next
-  agent needs. "Owner approvals" lines are only added.
+  agent needs.
 - No new dependency or tool without the owner's decision. Approved: Python 3.11 and SQL; DuckDB,
   dbt Core and dbt-duckdb, pinned; TypeScript from milestone 2 (`docs/architecture.md`, section 8).
 - The agent writes all the code (owner, 2026-12-17; this replaces the owner writing a piece of each

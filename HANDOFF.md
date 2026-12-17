@@ -61,7 +61,7 @@ Only what is still to do or verify; an item is removed once nothing in it is lef
 
 ## Owner approvals
 
-Newest first, only added: each gate the owner approved, each phase the owner let the project skip,
+Newest first: each gate the owner approved, each phase the owner let the project skip,
 each exception the owner granted, each change of a role's model, each new tool or dependency, each
 `ruff.toml` change the owner decided, and each deletion the owner approved.
 

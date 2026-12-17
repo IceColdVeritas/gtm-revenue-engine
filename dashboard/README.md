@@ -19,8 +19,7 @@ mature months only; a cohort month is mature once its last entrant had its full 
 
 ## Set up the Sheet and the report
 
-The step-by-step guide, with the expected figures for each page, is in
-[`docs/report-guide.md`](../docs/report-guide.md). In short: a Google Sheet with one tab per CSV
+A Google Sheet with one tab per CSV
 (uploaded by hand while the repository is private), and a Data Studio report with six pages, the
 risk page first. The report's design lives in Data Studio, not in git, so no automated test sees
 it; each release checks it against the list in the root `README.md`.

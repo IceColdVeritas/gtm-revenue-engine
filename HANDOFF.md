@@ -31,6 +31,12 @@ review).
 
 Only what is still to do or verify; an item is removed once nothing in it is left.
 
+- For the owner (review of the marts pull request; CONTRACT.md is an anchor): C7 counts every
+  `renewal_due` entry of an account, as R1's population says, although section 8's general rule
+  counts an entity once per step (the exception sentence could name C7); TP converts within a fixed
+  90 days while maturity uses `cohort_window_days`, so a window below 90 would mark TP cohorts mature
+  too early. Two literal readings kept: one SDR touch can be the H1 event of two C2 entries, and a
+  mid_market contact's Lead re-entry after an edge-2 MQL adds a C2 entry; neither occurs in the data.
 - `requirements.txt` pins only DuckDB, dbt Core and dbt-duckdb; their own dependencies (57 more) are
   resolved again on each install, so CI and the Mac can drift. A full constraints file is the owner's
   decision (review of the warehouse pull request, M3).

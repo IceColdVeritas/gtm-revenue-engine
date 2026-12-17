@@ -16,7 +16,8 @@ groups as (
     select
         sla, cohort, dimension, dimension_value,
         count(*) as population,
-        count_if(delay_days <= sla_days) as met,
+        -- R1 is met only on the day itself (CONTRACT.md 8: "delay = 0", not earlier).
+        count_if(case when sla = 'R1' then delay_days = 0 else delay_days <= sla_days end) as met,
         list_sort(list(delay_days)) as delays
     from {{ ref('int_entry_groups') }}
     where sla is not null
@@ -52,4 +53,3 @@ select
     case when mature then {{ finite('p90_delay', 2) }} end as p90_delay_days,
     case when mature and n_population > 0 then (median_delay > sla_days)::integer end as sla_breach
 from measured
-order by sla_rank, sort_key, dimension_rank, value_rank

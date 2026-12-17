@@ -77,4 +77,3 @@ select
     path1_signals::bigint as path1_signals,
     path2_signals::bigint as path2_signals
 from bridge
-order by month

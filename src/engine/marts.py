@@ -7,9 +7,9 @@ import csv
 import datetime
 import os
 
-# CONTRACT.md 9: each mart and the row order of its CSV. arr_bridge is in month order and
-# activation_risk in account order (their first columns); funnel, handoffs and renewal_timing
-# need a fixed order, which `order by all` gives.
+# CONTRACT.md 9: each mart and the row order of its CSV, given by the export's `order by all` (a
+# table keeps no row order): arr_bridge in month order and activation_risk in account order
+# (their first columns); funnel, handoffs and renewal_timing in a fixed order of their key columns.
 MARTS = ["funnel", "handoffs", "renewal_timing", "arr_bridge", "activation_risk"]
 
 

@@ -44,4 +44,3 @@ select
     (f.activated_at is null)::integer as still_not_activated
 from flagged as f
 inner join channels as c on f.account_id = c.account_id
-order by f.account_id

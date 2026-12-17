@@ -50,4 +50,3 @@ select
     case when mature and n_due > 0 then round(n_30 / n_due, 4) end as share_30,
     case when mature then round({{ percentile('days', 0.5) }}, 2) end as median_days_before_end
 from joined
-order by sort_key, dimension_rank, value_rank

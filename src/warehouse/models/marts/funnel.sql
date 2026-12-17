@@ -50,4 +50,3 @@ select
     n_won_arr::bigint as won_arr,
     n_lost_arr::bigint as lost_arr
 from joined
-order by step_rank, sort_key, dimension_rank, value_rank

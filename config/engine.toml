@@ -1,0 +1,110 @@
+# Every design parameter of the generator (docs/architecture.md, section 4.2). The rates are
+# invented for the story of Tallywick, not industry benchmarks. Names the tests read:
+# tests/acceptance/CONTRACT.md, sections 3.1 and 11. Keys the tests edit as text (accounts,
+# contacts, h1_region, trial_channel) stay `key = value` at the start of a line.
+
+# Picked once, before the first full test run, and recorded in HANDOFF.md (CONTRACT.md 11).
+seed = 4721
+
+[simulation]
+start_date = "2024-12-01"
+as_of = "2026-12-01"           # the day after the last simulated day: 24 months
+
+[metrics]
+cohort_window_days = 90
+
+[volumes]
+accounts = 14000
+contacts = 56000               # leads, free accounts' new MQLs and users added to accounts; the
+                               # funnel makes about 4 per account, and generate warns when it
+                               # makes more than this plus 5 %
+
+[segment_mix]
+smb = 0.66
+mid_market = 0.26
+enterprise = 0.08
+
+[answer_key]
+tolerance_relative = 0.05
+tolerance_points = 0.05
+tolerance_days = 0.5
+trial_ratio_tolerance_relative = 0.2
+h1_segment = "mid_market"
+h1_region = "emea"
+h1_median_business_days = 4
+h1_sla_business_days = 1
+trial_channel = "paid_social"
+trial_rate_ratio = 0.3333333333333333
+not_activated_share = 0.15
+path1_buy_share = 0.25
+path2_expanded_share = 0.5
+
+# --- Lead sources -----------------------------------------------------------------------------
+
+[channels]
+# Weights of the first contact's channel. Every SMB lead is a trial sign-up; the planted trial
+# channel gets trial_channel_weight instead of 1, so its volume is above the others' mean.
+smb = { organic_search = 1.0, paid_search = 1.0, paid_social = 1.0, referral = 1.0, events = 1.0 }
+mid_market = { organic_search = 0.25, paid_search = 0.2, paid_social = 0.15, referral = 0.15, events = 0.15, outbound = 0.1 }
+enterprise = { organic_search = 0.1, paid_search = 0.1, paid_social = 0.1, referral = 0.15, events = 0.2, outbound = 0.35 }
+trial_channel_weight = 1.5
+
+# --- Self-serve trials (SMB) ------------------------------------------------------------------
+
+[trials]
+days = 14                      # a trial lasts 14 days (section 4.3)
+mql_share = 0.65               # trials reaching the activation event (3 key actions in 7 days)
+mql_share_planted = 0.25       # the planted channel: its trials rarely reach activation
+buy_share_of_mql = 0.6154      # 0.65 x 0.6154 = 0.40 trial -> paid
+# The planted channel's purchase share follows from [answer_key] trial_rate_ratio:
+# ratio x 0.40 / 0.25 = 0.5333 of its MQLs, so 0.25 x 0.5333 = 0.1333, one third of 0.40.
+invites_max = 2                # a free account holds up to 3 users (section 2)
+
+# --- Sales path (Mid-market and Enterprise) ---------------------------------------------------
+
+[sales]
+lead_to_mql = { mid_market = 0.85, enterprise = 0.75 }
+mql_days = [1, 60]             # Lead -> MQL after this many days
+# H1, first SDR touch in business days: share of MQLs per delay.
+h1_delay_normal = { 0 = 0.45, 1 = 0.35, 2 = 0.12, 3 = 0.08 }
+# The planted slice ([answer_key] h1_segment in h1_region): delays as offsets from
+# h1_median_business_days (4), so 40 % lie below it, 20 % on it and 40 % above it.
+h1_delay_planted_offsets = { -3 = 0.10, -2 = 0.15, -1 = 0.15, 0 = 0.20, 1 = 0.12, 2 = 0.10, 3 = 0.08, 4 = 0.06, 5 = 0.04 }
+# MQL -> SQL within the window, by H1 delay: slow follow-up converts worse (section 4.3).
+sql_share_by_delay = { 0 = 0.75, 1 = 0.75, 2 = 0.65, 3 = 0.65, 4 = 0.35 }
+sql_share_slow = 0.08          # a longer delay
+sql_to_opportunity = 0.75
+h2_delay = { 0 = 0.3, 1 = 0.3, 2 = 0.2, 3 = 0.1, 4 = 0.1 }
+win_share = { smb = 0.5, mid_market = 0.35, enterprise = 0.3 }
+close_days = [20, 90]
+
+# --- Plans, seats and ARR (whole US dollars a year) -------------------------------------------
+
+[plans]
+smb = { plan = "starter", seats = [5, 10], price_per_seat = 480 }
+mid_market = { plan = "growth", seats = [10, 30], price_per_seat = 900 }
+enterprise = { plan = "enterprise", seats = [25, 60], price_per_seat = 1500 }
+
+# --- After the sale ---------------------------------------------------------------------------
+
+[customers]
+h3_delay = { 0 = 0.2, 1 = 0.25, 2 = 0.2, 3 = 0.15, 4 = 0.1, 5 = 0.05, 6 = 0.03, 8 = 0.02 }
+renewal_due_days = 90          # Renewal due, 90 days before term end
+renewal_on_time_share = 0.8    # R1: renewal opened on the day of Renewal due
+renewal_late_days = [1, 30]
+renewal_close_days_before_end = [1, 45]
+churn_share = 0.2              # renewals without the path-2 signal
+contraction_share = 0.15       # renewed at a lower ARR
+contraction_factor = [0.7, 0.95]
+churn_share_signalled = 0.05
+expansion_factor = [1.1, 1.5]
+
+[signals]
+free_signal_share = 0.15       # free accounts that reach the user cap with more people joining
+free_signal_days = [60, 400]   # after the free plan starts
+free_mql_share_no_buy = 0.45   # signalled free accounts that do not buy: share still made an MQL
+paid_signal_share = 0.1        # paid terms with a usage-growth signal mid-term
+paid_signal_days = [60, 180]   # after the term starts
+expansion_lost_share = 0.15    # signalled paid accounts that open an expansion and lose it
+expansion_factor = [0.2, 0.5]  # added ARR and seats against the base term
+renewal_signal_share = 0.75    # at Renewal due, active users above 90 % of the seats

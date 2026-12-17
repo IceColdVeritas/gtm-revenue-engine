@@ -77,10 +77,9 @@ bugs is the owner's decision. No test checks the three rules above (one settings
   agent needs. "Owner approvals" lines are only added.
 - No new dependency or tool without the owner's decision. Approved: Python 3.11 and SQL; DuckDB,
   dbt Core and dbt-duckdb, pinned; TypeScript from milestone 2 (`docs/architecture.md`, section 8).
-- The owner takes part in the building, to relearn Python and SQL (owner, 2026-12-16): in each
-  build pull request the owner writes one small piece (a function, a SQL model or a test, about
-  30 minutes or less) from a task, a file and hints the agent gives; the agent writes the rest,
-  explains its 3–5 key lines in the pull request, and lets the owner run the commands.
+- The agent writes all the code (owner, 2026-12-17; this replaces the owner writing a piece of each
+  build pull request). Each build pull request explains its 3–5 key lines in plain words, and the
+  owner can run its commands to see the result.
 
 ## Reviews
 

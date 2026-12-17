@@ -65,6 +65,8 @@ Newest first, only added: each gate the owner approved, each phase the owner let
 each exception the owner granted, each change of a role's model, each new tool or dependency, each
 `ruff.toml` change the owner decided, and each deletion the owner approved.
 
+- 2026-12-17: two process changes from the v1 release in `AGENTS.md`, "Pull requests": stage files
+  by name, and check a pull request is open before pushing to its branch.
 - 2026-12-17: delete the 125 dbt build files under `src/warehouse/data/` that PR 12 added by
   mistake (LESSONS C16, C18).
 - 2026-12-17: edit the acceptance test `tests/acceptance/test_warehouse.py` (an anchor): its

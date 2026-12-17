@@ -116,6 +116,11 @@ under `docs/`) and change each statement the change made untrue. Write the body 
 the repository (the session's scratch folder, otherwise `$TMPDIR`): a summary, the review's points
 and outcomes when there was one, which documents were checked and still hold, and the tests run.
 
+- Stage files by name after reading `git status`; never add a whole folder (`git add -A src`
+  committed dbt output, LESSONS C16).
+- Before pushing to a branch, check that its pull request is still open (`gh pr view --json
+  state`); after a merge, new work goes on a new branch from `main` (LESSONS C18).
+
 ## Lessons
 
 `docs/LESSONS.md` gets a row for each review, each correction by the owner of work that was wrong

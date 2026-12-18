@@ -188,7 +188,14 @@ Milestone 3 adds `campaigns` and `touches` (for attribution); milestone 4 adds h
 - One seed and one config file (`config/engine.toml`) hold every design parameter: volumes,
   months simulated (at least 24, owner 2026-12-16), segment mix, baseline rates per step,
   delays, SLAs and the planted problems.
-  The baseline rates are invented for the story, not industry benchmarks, and the README says so.
+  Lead → MQL and MQL → SQL lie inside published B2B SaaS ranges, and trial → paid and the win
+  rates are set at published figures (owner, 2026-12-18); the README says so. Enterprise deals
+  ($37,500–90,000 a year) use the $50k–100k median. Sources, all vendor or agency data, read 2026-12-18: Lead → MQL 36–44 % and MQL → SQL
+  26–51 % across five channels (First Page Sage, "B2B SaaS Funnel Conversion Benchmarks", updated
+  2025-06-11, data from 50+ client companies); trial → paid 18.2 % for opt-in trials without a card
+  (the same source, as quoted by Flint, "B2B SaaS Free Trial Conversion Rate Statistics",
+  2026-04-29); win rate medians 31 % below $10k ACV, 24 % at $10k–50k, 18 % at $50k–100k (Optifai's
+  study of 939 B2B SaaS companies, as published by Prospeo, "SaaS Win Rate Benchmarks 2026").
 - Same seed and config → byte-identical CSV files (test). Fully artificial: names are built from
   invented syllables, e-mails use `example.com`, and a test fails on any other e-mail domain.
 - It simulates forward in time: each entity's next step and delay is drawn from the config, so
@@ -503,5 +510,22 @@ scan runs over the whole history.
 - The README's "Limits and what broke" and a short demo video per release (6).
 - v1.1: an adapter for one public synthetic dataset as an outside check (6); synthetic data stays
   the engine's own source.
+
+**Decided by the owner, 2026-12-18** (paraphrased):
+
+- Baseline rates from published ranges and figures (4.2); the generator makes 25,000 accounts so every
+  acceptance check keeps its sample size at the lower rates.
+- Two years of simulated history stay the baseline. Each later milestone builds the fix for a
+  broken part, and the simulation runs on into a third year, once with the fix and once without
+  (same seed), so the ARR the fix adds is measured.
+- Market: Tallywick automates the month-end close for finance teams (reconciliations, close
+  checklist, reporting), with PLG for SMB, sales-assisted mid-market and account-based enterprise.
+  A strategy document (market, ICP, personas, pricing, each motion's goal and hand-offs), built on
+  public data such as US Census business counts and BLS occupation data, comes after the v1
+  release and before milestone 2.
+- Then, before milestone 2, a step for retention and unit economics: churn, upsell and downsell by
+  segment, channel and region; the share of customers lost; churn reasons; NRR by segment; LTV and
+  CAC (which need a cost table and a gross-margin assumption). No cross-sell: Tallywick sells one
+  product.
 
 **Still open:** where the demo videos are hosted (the owner decides at the v1 release).

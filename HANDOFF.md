@@ -62,6 +62,9 @@ Newest first: each gate the owner approved, each phase the owner let the project
 each exception the owner granted, each change of a role's model, each new tool or dependency, each
 `ruff.toml` change the owner decided, and each deletion the owner approved.
 
+- 2026-12-18: baseline rates from published ranges and figures, 25,000 accounts; history plus a third
+  simulated year per fix; the month-end-close market; a strategy step and a retention and
+  unit-economics step before milestone 2; no cross-sell (`docs/architecture.md`, section 8).
 - 2026-12-18: keep git history as it is: the old blob with the owner's home folder path stays (it
   holds no secret; rewriting `main` would need a force-push).
 - 2026-12-18: edit `tests/acceptance/README.md` (an anchor): it said most tests skip; none does

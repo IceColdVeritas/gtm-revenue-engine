@@ -188,8 +188,9 @@ Milestone 3 adds `campaigns` and `touches` (for attribution); milestone 4 adds h
 - One seed and one config file (`config/engine.toml`) hold every design parameter: volumes,
   months simulated (at least 24, owner 2026-12-16), segment mix, baseline rates per step,
   delays, SLAs and the planted problems.
-  The baseline rates lie inside published B2B SaaS ranges (owner, 2026-12-18), and the README says
-  so. Sources, all vendor or agency data, read 2026-12-18: Lead → MQL 36–44 % and MQL → SQL
+  Lead → MQL and MQL → SQL lie inside published B2B SaaS ranges, and trial → paid and the win
+  rates are set at published figures (owner, 2026-12-18); the README says so. Enterprise deals
+  ($37,500–90,000 a year) use the $50k–100k median. Sources, all vendor or agency data, read 2026-12-18: Lead → MQL 36–44 % and MQL → SQL
   26–51 % across five channels (First Page Sage, "B2B SaaS Funnel Conversion Benchmarks", updated
   2025-06-11, data from 50+ client companies); trial → paid 18.2 % for opt-in trials without a card
   (the same source, as quoted by Flint, "B2B SaaS Free Trial Conversion Rate Statistics",
@@ -512,7 +513,7 @@ scan runs over the whole history.
 
 **Decided by the owner, 2026-12-18** (paraphrased):
 
-- Baseline rates inside published ranges (4.2); the generator makes 25,000 accounts so every
+- Baseline rates from published ranges and figures (4.2); the generator makes 25,000 accounts so every
   acceptance check keeps its sample size at the lower rates.
 - Two years of simulated history stay the baseline. Each later milestone builds the fix for a
   broken part, and the simulation runs on into a third year, once with the fix and once without

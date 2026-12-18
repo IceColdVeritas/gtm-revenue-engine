@@ -64,7 +64,7 @@ Newest first, only added: each gate the owner approved, each phase the owner let
 each exception the owner granted, each change of a role's model, each new tool or dependency, each
 `ruff.toml` change the owner decided, and each deletion the owner approved.
 
-- 2026-12-18: baseline rates inside published ranges, 25,000 accounts; history plus a third
+- 2026-12-18: baseline rates from published ranges and figures, 25,000 accounts; history plus a third
   simulated year per fix; the month-end-close market; a strategy step and a retention and
   unit-economics step before milestone 2; no cross-sell (`docs/architecture.md`, section 8).
 - 2026-12-17: edit the acceptance test `tests/acceptance/test_warehouse.py` (an anchor): its

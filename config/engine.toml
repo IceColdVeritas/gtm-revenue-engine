@@ -1,5 +1,6 @@
-# Every design parameter of the generator (docs/architecture.md, section 4.2). The baseline
-# rates lie inside published B2B SaaS ranges (sources in section 4.2). Names the tests read:
+# Every design parameter of the generator (docs/architecture.md, section 4.2). Lead -> MQL and
+# MQL -> SQL lie inside published B2B SaaS ranges; trial -> paid and win rates are set at
+# published figures (sources in section 4.2). Names the tests read:
 # tests/acceptance/CONTRACT.md, sections 3.1 and 11. Keys the tests edit as text (accounts,
 # contacts, h1_region, trial_channel) stay `key = value` at the start of a line.
 
@@ -63,7 +64,7 @@ invites_max = 2                # a free account holds up to 3 users (section 2)
 # --- Sales path (Mid-market and Enterprise) ---------------------------------------------------
 
 [sales]
-lead_to_mql = { mid_market = 0.45, enterprise = 0.40 }
+lead_to_mql = { mid_market = 0.42, enterprise = 0.40 }
 mql_days = [1, 60]             # Lead -> MQL after this many days
 # H1, first SDR touch in business days: share of MQLs per delay.
 h1_delay_normal = { 0 = 0.45, 1 = 0.35, 2 = 0.12, 3 = 0.08 }

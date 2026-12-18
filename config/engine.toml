@@ -1,5 +1,6 @@
-# Every design parameter of the generator (docs/architecture.md, section 4.2). The rates are
-# invented for the story of Tallywick, not industry benchmarks. Names the tests read:
+# Every design parameter of the generator (docs/architecture.md, section 4.2). Lead -> MQL and
+# MQL -> SQL lie inside published B2B SaaS ranges; trial -> paid and win rates are set at
+# published figures (sources in section 4.2). Names the tests read:
 # tests/acceptance/CONTRACT.md, sections 3.1 and 11. Keys the tests edit as text (accounts,
 # contacts, h1_region, trial_channel) stay `key = value` at the start of a line.
 
@@ -14,8 +15,8 @@ as_of = "2026-12-01"           # the day after the last simulated day: 24 months
 cohort_window_days = 90
 
 [volumes]
-accounts = 14000
-contacts = 56000               # leads, free accounts' new MQLs and users added to accounts; the
+accounts = 25000
+contacts = 100000              # leads, free accounts' new MQLs and users added to accounts; the
                                # funnel makes about 4 per account, and generate warns when it
                                # makes more than this plus 5 %
 
@@ -53,17 +54,17 @@ trial_channel_weight = 1.5
 
 [trials]
 days = 14                      # a trial lasts 14 days (section 4.3)
-mql_share = 0.65               # trials reaching the activation event (3 key actions in 7 days)
-mql_share_planted = 0.25       # the planted channel: its trials rarely reach activation
-buy_share_of_mql = 0.6154      # 0.65 x 0.6154 = 0.40 trial -> paid
+mql_share = 0.45               # trials reaching the activation event (3 key actions in 7 days)
+mql_share_planted = 0.15       # the planted channel: its trials rarely reach activation
+buy_share_of_mql = 0.4444      # 0.45 x 0.4444 = 0.20 trial -> paid
 # The planted channel's purchase share follows from [answer_key] trial_rate_ratio:
-# ratio x 0.40 / 0.25 = 0.5333 of its MQLs, so 0.25 x 0.5333 = 0.1333, one third of 0.40.
+# ratio x 0.20 / 0.15 = 0.4444 of its MQLs, so 0.15 x 0.4444 = 0.0667, one third of 0.20.
 invites_max = 2                # a free account holds up to 3 users (section 2)
 
 # --- Sales path (Mid-market and Enterprise) ---------------------------------------------------
 
 [sales]
-lead_to_mql = { mid_market = 0.85, enterprise = 0.75 }
+lead_to_mql = { mid_market = 0.42, enterprise = 0.40 }
 mql_days = [1, 60]             # Lead -> MQL after this many days
 # H1, first SDR touch in business days: share of MQLs per delay.
 h1_delay_normal = { 0 = 0.45, 1 = 0.35, 2 = 0.12, 3 = 0.08 }
@@ -71,11 +72,11 @@ h1_delay_normal = { 0 = 0.45, 1 = 0.35, 2 = 0.12, 3 = 0.08 }
 # h1_median_business_days (4), so 40 % lie below it, 20 % on it and 40 % above it.
 h1_delay_planted_offsets = { -3 = 0.10, -2 = 0.15, -1 = 0.15, 0 = 0.20, 1 = 0.12, 2 = 0.10, 3 = 0.08, 4 = 0.06, 5 = 0.04 }
 # MQL -> SQL within the window, by H1 delay: slow follow-up converts worse (section 4.3).
-sql_share_by_delay = { 0 = 0.75, 1 = 0.75, 2 = 0.65, 3 = 0.65, 4 = 0.35 }
-sql_share_slow = 0.08          # a longer delay
+sql_share_by_delay = { 0 = 0.42, 1 = 0.42, 2 = 0.32, 3 = 0.32, 4 = 0.18 }
+sql_share_slow = 0.05          # a longer delay
 sql_to_opportunity = 0.75
 h2_delay = { 0 = 0.3, 1 = 0.3, 2 = 0.2, 3 = 0.1, 4 = 0.1 }
-win_share = { smb = 0.5, mid_market = 0.35, enterprise = 0.3 }
+win_share = { smb = 0.31, mid_market = 0.24, enterprise = 0.18 }
 close_days = [20, 90]
 
 # --- Plans, seats and ARR (whole US dollars a year) -------------------------------------------

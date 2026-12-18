@@ -97,6 +97,8 @@ Limits:
 
 - The data is synthetic. The engine has not yet met data it did not generate; v1.1 adds a public
   synthetic dataset as an outside check.
+- The baseline conversion rates come from published B2B SaaS figures (vendor and agency data,
+  cited in `docs/architecture.md`, section 4.2), not from a real company.
 - Business days count Monday to Friday with no holidays, in UTC.
 - In the generated data no account activates after its first 30 days, so every "won but not
   activated" account is still not activated; the marts handle a late activation (a test covers

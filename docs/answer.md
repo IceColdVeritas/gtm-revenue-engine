@@ -13,12 +13,12 @@ development rep). The SLA is 1 business day (H1).
 
 | Mid-market | MQLs | Met the SLA | Median delay (business days) | MQL → SQL | Pipeline ARR per MQL |
 |---|---|---|---|---|---|
-| APAC | 843 | 79.2 % (668) | 1.0 | 74.1 % | $9,509 |
-| **EMEA** | **910** | **10.1 % (92)** | **4.0** | **39.2 %** | **$5,351** |
-| NA | 857 | 78.9 % (676) | 1.0 | 69.4 % | $9,282 |
+| APAC | 712 | 77.8 % (554) | 1.0 | 37.9 % | $5,323 |
+| **EMEA** | **740** | **8.6 % (64)** | **4.0** | **20.8 %** | **$2,764** |
+| NA | 763 | 80.2 % (612) | 1.0 | 42.7 % | $5,556 |
 
 Source: `handoffs.csv` (H1, dimension `segment_region`) and `funnel.csv` (C2). Pipeline ARR per
-MQL = (open + won + lost ARR) ÷ MQLs; EMEA: 4,869,000 ÷ 910 = 5,351. Where to see it: the
+MQL = (open + won + lost ARR) ÷ MQLs; EMEA: 2,045,700 ÷ 740 = 2,764. Where to see it: the
 Hand-offs page (breach flag set), then the Funnel page filtered to C2 by segment and region.
 
 ## 2. A leaky trial in paid social
@@ -27,9 +27,9 @@ Self-serve trials from paid social rarely buy, though the channel brings the mos
 
 | Channel | Trial sign-ups | Paid within 90 days | Trial → paid |
 |---|---|---|---|
-| **paid_social** | **2,207** | **292** | **13.2 %** |
-| the other four with trials, pooled (`outbound` and `product` bring none) | 5,874 | 2,407 | 41.0 % |
+| **paid_social** | **3,897** | **306** | **7.9 %** |
+| the other four with trials, pooled (`outbound` and `product` bring none) | 10,613 | 2,175 | 20.5 % |
 
-Source: `funnel.csv` (step TP, dimension `channel`). Ratio: 13.2 % ÷ 41.0 % = 0.32, against the
-configured one third. Paid social's 2,207 sign-ups are above the others' mean of 1,468.5
-(5,874 ÷ 4). Where to see it: the Trial → paid page, next to steps C1 and C3.
+Source: `funnel.csv` (step TP, dimension `channel`). Ratio: 7.85 % ÷ 20.49 % = 0.38, against the
+configured one third. Paid social's 3,897 sign-ups are above the others' mean of 2,653.25
+(10,613 ÷ 4). Where to see it: the Trial → paid page, next to steps C1 and C3.

@@ -17,16 +17,16 @@ built and all acceptance tests pass. No live runs. `docs/architecture.md` is app
 points to it. The template's checks and rules were cut back to a one-page `AGENTS.md`, the secret
 scan, the guard on `main` and Ruff (owner, 2026-12-16); 46 tests guard them. Role C's 70
 acceptance tests for v1 are in `tests/acceptance/` (anchors; `CONTRACT.md` is their contract,
-`README.md` explains each in plain words); they skip until each module's file exists. No milestone
+`README.md` explains each in plain words); none skips since v1. No milestone
 is released (`docs/releases.md`).
 
 ## Next task
 
 The v1 release pull request (branch `v1-release`) is open: README, `docs/answer.md`, the line in
-`docs/releases.md`, the milestone review and the cold read. It waits for the owner's Data Studio
-report: its link replaces `<REPORT-LINK>` in `README.md`, its screenshot goes to
-`docs/img/funnel.png`, the demo video's link replaces `<DEMO-VIDEO-LINK>`, and the release line
-gets its date and commit. A scan of every blob in git history found no secret (2026-12-17; 328
+`docs/releases.md`, the milestone review and the cold read. The Data Studio report is built and
+shared (anyone with the link can view) and linked in `README.md`. Still to come from the owner: the
+screenshot for `docs/img/funnel.png` and the demo video, whose link replaces `<DEMO-VIDEO-LINK>`;
+then the release line gets its date and commit. A scan of every blob in git history found no secret (2026-12-17; 328
 blobs); one old blob, dbt's `run_results.json` from PR 12, holds the owner's home folder path, so
 the history keeps it unless the owner decides to rewrite `main`'s history. The repository goes public after the merge (`docs/architecture.md`, section 8); then the
 Sheet switches to `IMPORTDATA` (`dashboard/README.md`). After v1: v1.1, the outside-data check
@@ -45,10 +45,7 @@ Only what is still to do or verify; an item is removed once nothing in it is lef
   90 days while maturity uses `cohort_window_days`, so a window below 90 would mark TP cohorts mature
   too early. Two literal readings kept: one SDR touch can be the H1 event of two C2 entries, and a
   mid_market contact's Lead re-entry after an edge-2 MQL adds a C2 entry; neither occurs in the data.
-- The owner sets up the Google Sheet and the Data Studio report (`dashboard/README.md`); the v1
-  release needs its link and screenshots.
-- For the owner: `tests/acceptance/README.md` (an anchor) still says most acceptance tests skip;
-  none does since v1 (review C19). Its fix needs the owner's OK.
+- The v1 release needs the owner's funnel screenshot (`docs/img/funnel.png`) and demo video link.
 - `requirements.txt` pins only DuckDB, dbt Core and dbt-duckdb; their own dependencies (57 more) are
   resolved again on each install, so CI and the Mac can drift. A full constraints file is the owner's
   decision (review of the warehouse pull request, M3).
@@ -65,6 +62,9 @@ Newest first: each gate the owner approved, each phase the owner let the project
 each exception the owner granted, each change of a role's model, each new tool or dependency, each
 `ruff.toml` change the owner decided, and each deletion the owner approved.
 
+- 2026-12-18: edit `tests/acceptance/README.md` (an anchor): it said most tests skip; none does
+  since v1 (review C19). Share the report as "anyone with the link can view"; remove its unused
+  filter "Trials only (step TP)".
 - 2026-12-17: two process changes from the v1 release in `AGENTS.md`, "Pull requests": stage files
   by name, and check a pull request is open before pushing to its branch.
 - 2026-12-17: delete the 125 dbt build files under `src/warehouse/data/` that PR 12 added by

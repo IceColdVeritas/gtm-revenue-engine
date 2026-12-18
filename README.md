@@ -4,7 +4,7 @@ A working B2B SaaS revenue engine, from lead to renewal, on synthetic data: it g
 of a fictional company, builds a warehouse with tested SQL models, and feeds a dashboard that shows
 where the funnel leaks. Built to show GTM Engineering, RevOps and Marketing Automation work.
 
-**[Find the leak: open the dashboard](<REPORT-LINK>)**. Two problems are planted in the data. Can
+**[Find the leak: open the dashboard](https://datastudio.google.com/reporting/43cd1c59-3afe-40b5-b3c3-c6cc7f5805c3)**. Two problems are planted in the data. Can
 you spot them in under 5 minutes? The answer is linked at the end of this page.
 
 ![The funnel report](docs/img/funnel.png)

@@ -5,8 +5,8 @@ These tests say when v1 of the revenue engine is done. They were written from th
 and rule the tests rely on; `_support.py` holds the shared helpers (paths, how to start the
 engine, the calculation rules).
 
-A test class "skips" (does not run) until the file of its part of the engine exists, so today
-almost all of them skip. Once a part exists, its tests run and must pass. Run them all with
+A test class "skips" (does not run) until the file of its part of the engine exists. Every
+part exists since v1, so none skips and all must pass. Run them all with
 `./tools/run_all.sh` from the repository root. DuckDB 2.0.1, dbt Core 1.12.8 and dbt-duckdb
 1.12.0 must be installed in the `python3` that `run_all.sh` uses: the first `python3` on `PATH`
 (for example an activated virtual environment), or the one you name with

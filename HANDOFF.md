@@ -27,8 +27,8 @@ The v1 release pull request (branch `v1-release`) is open: README, `docs/answer.
 shared (anyone with the link can view) and linked in `README.md`. Still to come from the owner: the
 screenshot for `docs/img/funnel.png` and the demo video, whose link replaces `<DEMO-VIDEO-LINK>`;
 then the release line gets its date and commit. A scan of every blob in git history found no secret (2026-12-17; 328
-blobs); one old blob, dbt's `run_results.json` from PR 12, holds the owner's home folder path, so
-the history keeps it unless the owner decides to rewrite `main`'s history. The repository goes public after the merge (`docs/architecture.md`, section 8); then the
+blobs); one old blob, dbt's `run_results.json` from PR 12, holds the owner's home folder path; the
+history keeps it (owner, 2026-12-18). The repository goes public after the merge (`docs/architecture.md`, section 8); then the
 Sheet switches to `IMPORTDATA` (`dashboard/README.md`). After v1: v1.1, the outside-data check
 (`docs/architecture.md`, section 6). The agent writes all the code (`AGENTS.md`, "How we work").
 DuckDB, dbt Core and dbt-duckdb are pinned in `requirements.txt` and installed in `.venv/`; CI
@@ -62,6 +62,8 @@ Newest first: each gate the owner approved, each phase the owner let the project
 each exception the owner granted, each change of a role's model, each new tool or dependency, each
 `ruff.toml` change the owner decided, and each deletion the owner approved.
 
+- 2026-12-18: keep git history as it is: the old blob with the owner's home folder path stays (it
+  holds no secret; rewriting `main` would need a force-push).
 - 2026-12-18: edit `tests/acceptance/README.md` (an anchor): it said most tests skip; none does
   since v1 (review C19). Share the report as "anyone with the link can view"; remove its unused
   filter "Trials only (step TP)".

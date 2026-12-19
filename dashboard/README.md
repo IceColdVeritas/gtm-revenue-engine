@@ -49,8 +49,10 @@ its full 90-day window. Rows of months that are not mature show only what has en
    3. **Risk and renewals:** the list of `activation_risk` accounts still not activated, and
       `renewal_timing`, the shares opened 90, 60 and 30 days ahead.
    4. **Definitions and method:** each metric's definition, the cohort rule, the benchmarks and
-      their sources (MQLs and the other volumes count step entries, so a contact that enters a
-      step twice counts twice). The metrics carry the same text as field descriptions.
+      their sources (the volumes count step entries: a contact counts once per step, at its first
+      entry, except that each MQL from a free account's signal is a new MQL entry,
+      `tests/acceptance/CONTRACT.md` section 8). The metrics carry the same text as field
+      descriptions.
 3. Share the report as "anyone with the link can view", and add its link to the root `README.md`.
 
 At release the owner checks the report against the list in `README.md`. No automated test sees it.

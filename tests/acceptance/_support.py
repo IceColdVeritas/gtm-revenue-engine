@@ -163,6 +163,12 @@ MART_COLUMNS = {
                            "median_days_before_end"],
     "activation_risk.csv": ["account_id", "segment", "channel", "region", "term_start",
                             "current_arr", "activated_at", "still_not_activated"],
+    # Added by the owner's decision of 2026-12-19 (CONTRACT.md 9).
+    "revenue_performance.csv": ["quarter", "motion", "complete", "mature", "leads", "lead_mql_rate", "mqls",
+                                "mql_sql_rate", "sqls", "sql_opp_rate", "opportunities", "win_rate", "trials",
+                                "trial_paid_rate", "won", "won_self_serve", "won_sales", "new_arr",
+                                "avg_deal_arr", "start_arr", "expansion_midterm_arr", "expansion_renewal_arr",
+                                "contraction_arr", "churn_arr", "end_arr", "nrr", "grr", "flags"],
 }
 
 # Any e-mail address in a field; its domain is group 1.

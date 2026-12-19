@@ -13,7 +13,8 @@ the dbt project in `src/warehouse/`, `python3 -m engine build`) and `marts` (`sr
 the dbt models in `src/warehouse/models/intermediate/` and `models/marts/`) and `dashboard` (the mart
 CSVs in `dashboard/data/`, set-up steps for the Sheet and Data Studio in `dashboard/README.md`) and
 `run` (`src/engine/run.py`, `python3 -m engine run`: generate, then build); every v1 module is
-built and all acceptance tests pass. No live runs. `docs/architecture.md` is approved (merged 2026-12-16) and is an anchor; the charter
+built and all acceptance tests pass. The sixth mart, `revenue_performance` (2026-12-19), has its contract in
+`CONTRACT.md` section 9 and is tested by `tests/test_revenue_performance.py` and a dbt unit test. No live runs. `docs/architecture.md` is approved (merged 2026-12-16) and is an anchor; the charter
 points to it. The template's checks and rules were cut back to a one-page `AGENTS.md`, the secret
 scan, the guard on `main` and Ruff (owner, 2026-12-16); 46 tests guard them. Role C's 70
 acceptance tests for v1 are in `tests/acceptance/` (anchors; `CONTRACT.md` is their contract,
@@ -46,8 +47,11 @@ Only what is still to do or verify; an item is removed once nothing in it is lef
   mid_market contact's Lead re-entry after an edge-2 MQL adds a C2 entry; neither occurs in the data.
 - 125 dbt build files sit in git under `src/warehouse/data/` (added by mistake in PR 12, LESSONS
   C16); removing them from git needs the owner's approval. Agent, since 2026-12-17.
-- The owner sets up the Google Sheet and the Data Studio report (`dashboard/README.md`); the v1
-  release needs its link and screenshots.
+- The Data Studio report moves to the four pages of `dashboard/README.md` (agent, in the report's
+  editor; the Sheet needs a `revenue_performance` tab); the v1 release needs its link and
+  screenshots.
+- `docs/LESSONS.md` lost its header and rows before C16 in commit f25c678 (rows are only added);
+  restoring them from git history is for the owner to decide. Agent, since 2026-12-19.
 - `requirements.txt` pins only DuckDB, dbt Core and dbt-duckdb; their own dependencies (57 more) are
   resolved again on each install, so CI and the Mac can drift. A full constraints file is the owner's
   decision (review of the warehouse pull request, M3).
@@ -64,6 +68,12 @@ Newest first, only added: each gate the owner approved, each phase the owner let
 each exception the owner granted, each change of a role's model, each new tool or dependency, each
 `ruff.toml` change the owner decided, and each deletion the owner approved.
 
+- 2026-12-19: the report's funnel shows new customers only, expansion goes to the flywheel; a
+  quarterly revenue performance table per motion (sales; self-serve, with SMB accounts sales
+  converts), funnel columns then flywheel columns, expansion split mid-term and at renewal; a
+  headline row and a "Net new ARR by quarter" chart; four report pages, the ARR bridge page and
+  the notes text box removed; Data Studio stays. An additive edit of the acceptance anchors
+  (`CONTRACT.md`, `_support.py`, `README.md`) registers the sixth mart CSV.
 - 2026-12-18: baseline rates from published ranges and figures, 25,000 accounts; history plus a third
   simulated year per fix; the month-end-close market; a strategy step and a retention and
   unit-economics step before milestone 2; no cross-sell (`docs/architecture.md`, section 8).

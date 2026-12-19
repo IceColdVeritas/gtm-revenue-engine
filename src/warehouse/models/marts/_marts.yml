@@ -25,3 +25,79 @@ models:
     columns:
       - name: account_id
         data_tests: [unique, not_null]
+  - name: revenue_performance
+    columns:
+      - name: quarter
+        data_tests: [not_null]
+      - name: motion
+        data_tests: [not_null, {accepted_values: {arguments: {values: [sales, self_serve]}}}]
+
+unit_tests:
+  # A hand-built quarter (2025-Q1, three mature months) with known answers: each flag fires once
+  # (sales Lead -> MQL 20 % of 100 is below 36 % - 3 x 4.8 %; sales MQL -> SQL 80 % of 50 is above
+  # 51 % + 3 x 7.07 %; self-serve Lead -> MQL 50 % of 1,000 is above 44 % + 3 x 1.57 %; trial ->
+  # paid 10 % of 1,000 is below 18.2 % - 3 x 1.22 %), an expansion opportunity stays out of the
+  # funnel but adds mid-term expansion, a larger renewal adds expansion at renewal and a term
+  # without a renewal is churn: self-serve start 3,000 + 500 - 2,000 = end 1,500, NRR 0.5,
+  # GRR 1,000 / 3,000.
+  - name: revenue_performance_flags_and_flywheel
+    model: revenue_performance
+    given:
+      - input: ref('int_months')
+        format: sql
+        rows: |
+          select * from (values
+            ('2025-01', date '2025-01-01', date '2025-02-01', true),
+            ('2025-02', date '2025-02-01', date '2025-03-01', true),
+            ('2025-03', date '2025-03-01', date '2025-04-01', true)
+          ) as t(cohort_month, month_start, next_month_start, mature)
+      - input: ref('int_entries')
+        format: sql
+        rows: |
+          with e as (
+            select 'C1' as step, 'mid_market' as segment, i < 20 as converted, 'con_s' || i as entity_id from range(100) as r(i)
+            union all select 'C2', 'enterprise', i < 40, 'con_t' || i from range(50) as r(i)
+            union all select 'C1', 'smb', i < 500, 'con_u' || i from range(1000) as r(i)
+            union all select 'TP', 'smb', i < 100, 'con_u' || i from range(1000) as r(i)
+            union all select 'C5', 'mid_market', true, 'opp_1'
+            union all select 'C5', 'mid_market', true, 'opp_2'
+          )
+          select step, entity_id, timestamp '2025-01-15 10:00:00' as entry_at, '2025-01' as cohort_month,
+                 segment, 'na' as region, 'organic' as channel, converted, null::double as days_in_stage,
+                 0::bigint as open_arr, 0::bigint as won_arr, 0::bigint as lost_arr, null::varchar as sla,
+                 null::integer as sla_days, null::double as delay_days, null::date as term_end,
+                 null::timestamp as renewal_created_at
+          from e
+      - input: ref('stg_accounts')
+        format: sql
+        rows: |
+          select * from (values
+            ('acc_1', 'A', 'mid_market', 100::bigint, 'software', 'na', timestamp '2024-01-01 00:00:00'),
+            ('acc_2', 'B', 'smb', 10::bigint, 'software', 'na', timestamp '2024-01-01 00:00:00'),
+            ('acc_3', 'C', 'smb', 10::bigint, 'software', 'na', timestamp '2024-01-01 00:00:00')
+          ) as t(account_id, name, segment, employees, industry, region, created_at)
+      - input: ref('stg_opportunities')
+        format: sql
+        rows: |
+          select * from (values
+            ('opp_1', 'acc_1', null, null, 'new', 'sales_assisted', 12000::bigint, timestamp '2025-01-15 10:00:00', timestamp '2025-02-01 00:00:00', 'won', null, null),
+            ('opp_2', 'acc_1', null, null, 'expansion', 'sales_assisted', 3000::bigint, timestamp '2025-01-15 10:00:00', timestamp '2025-03-01 00:00:00', 'won', null, null),
+            ('opp_3', 'acc_2', null, null, 'new', 'self_serve', 1000::bigint, timestamp '2024-06-01 00:00:00', timestamp '2024-06-01 00:00:00', 'won', null, null),
+            ('opp_4', 'acc_2', null, null, 'renewal', 'self_serve', 1500::bigint, timestamp '2024-11-17 00:00:00', timestamp '2025-02-15 00:00:00', 'won', null, null),
+            ('opp_5', 'acc_3', null, null, 'new', 'self_serve', 2000::bigint, timestamp '2024-07-01 00:00:00', timestamp '2024-07-01 00:00:00', 'won', null, null)
+          ) as t(opportunity_id, account_id, contact_id, subscription_id, opportunity_type, motion, arr,
+                 created_at, closed_at, outcome, lost_reason, owner_rep_id)
+      - input: ref('stg_subscriptions')
+        format: sql
+        rows: |
+          select * from (values
+            ('sub_1', 'acc_1', 'opp_1', 'team', 10::bigint, 12000::bigint, date '2025-02-01', date '2026-02-01', 'active'),
+            ('sub_2', 'acc_1', 'opp_2', 'team', 3::bigint, 3000::bigint, date '2025-03-01', date '2026-02-01', 'active'),
+            ('sub_3', 'acc_2', 'opp_3', 'starter', 2::bigint, 1000::bigint, date '2024-06-01', date '2025-02-15', 'ended'),
+            ('sub_4', 'acc_2', 'opp_4', 'starter', 3::bigint, 1500::bigint, date '2025-02-15', date '2026-02-15', 'active'),
+            ('sub_5', 'acc_3', 'opp_5', 'starter', 2::bigint, 2000::bigint, date '2024-07-01', date '2025-03-10', 'ended')
+          ) as t(subscription_id, account_id, opportunity_id, plan, seats, arr, term_start, term_end, status)
+    expect:
+      rows:
+        - {quarter: '2025-Q1', motion: sales, complete: 1, mature: 1, leads: 100, lead_mql_rate: 0.2, mqls: 50, mql_sql_rate: 0.8, sqls: 0, sql_opp_rate: null, opportunities: 1, win_rate: 1.0, trials: 0, trial_paid_rate: null, won: 1, won_self_serve: 0, won_sales: 1, new_arr: 12000, avg_deal_arr: 12000, start_arr: 0, expansion_midterm_arr: 3000, expansion_renewal_arr: 0, contraction_arr: 0, churn_arr: 0, end_arr: 15000, nrr: null, grr: null, flags: 'lead_mql_low mql_sql_high'}
+        - {quarter: '2025-Q1', motion: self_serve, complete: 1, mature: 1, leads: 1000, lead_mql_rate: 0.5, mqls: 0, mql_sql_rate: null, sqls: 0, sql_opp_rate: null, opportunities: 0, win_rate: null, trials: 1000, trial_paid_rate: 0.1, won: 0, won_self_serve: 0, won_sales: 0, new_arr: 0, avg_deal_arr: null, start_arr: 3000, expansion_midterm_arr: 0, expansion_renewal_arr: 500, contraction_arr: 0, churn_arr: 2000, end_arr: 1500, nrr: 0.5, grr: 0.3333, flags: 'lead_mql_high trial_paid_low'}

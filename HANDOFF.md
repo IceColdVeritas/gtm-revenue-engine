@@ -73,7 +73,9 @@ each exception the owner granted, each change of a role's model, each new tool o
   converts), funnel columns then flywheel columns, expansion split mid-term and at renewal; a
   headline row and a "Net new ARR by quarter" chart; four report pages, the ARR bridge page and
   the notes text box removed; Data Studio stays. An additive edit of the acceptance anchors
-  (`CONTRACT.md`, `_support.py`, `README.md`) registers the sixth mart CSV.
+  (`CONTRACT.md`, `_support.py`, `README.md`) registers the sixth mart CSV, and
+  `docs/architecture.md` section 3.3 and its section 6 marts row describe the new table and the
+  four pages (the owner asked for both).
 - 2026-12-18: baseline rates from published ranges and figures, 25,000 accounts; history plus a third
   simulated year per fix; the month-end-close market; a strategy step and a retention and
   unit-economics step before milestone 2; no cross-sell (`docs/architecture.md`, section 8).

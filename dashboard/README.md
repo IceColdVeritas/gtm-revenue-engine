@@ -1,6 +1,6 @@
 # The dashboard
 
-`dashboard/data/` holds the five mart CSVs that `python3 -m engine build` writes from the committed
+`dashboard/data/` holds the six mart CSVs that `python3 -m engine build` writes from the committed
 config (`config/engine.toml`, seed 4721). A test (`tests/acceptance/test_dashboard.py`) fails
 when they differ from a fresh run, so the files in git are never stale. A Google Sheet imports
 them, and a Data Studio report shows the Sheet (`docs/architecture.md`, section 5.2). The owner
@@ -35,7 +35,7 @@ its full 90-day window. Rows of months that are not mature show only what has en
 1. Create a report with the Sheet as its data source, one source per tab.
 2. Put these four pages in this order (owner, 2026-12-19):
    1. **Revenue performance:** a headline row from `revenue_performance` (new ARR, new customers,
-      win rate, average deal and sales cycle, each against the same quarter a year earlier) with
+      win rate, average deal and sales cycle (`median_cycle_days`), each against the same quarter a year earlier) with
       the count and current ARR of `activation_risk` (won but not activated; the risk stays at the
       top, `docs/architecture.md`, section 3.3); a chart "Net new ARR by quarter" (new and both
       expansions above zero, contraction and churn below, ending ARR as a line); then one table
@@ -49,7 +49,8 @@ its full 90-day window. Rows of months that are not mature show only what has en
    3. **Risk and renewals:** the list of `activation_risk` accounts still not activated, and
       `renewal_timing`, the shares opened 90, 60 and 30 days ahead.
    4. **Definitions and method:** each metric's definition, the cohort rule, the benchmarks and
-      their sources. The metrics carry the same text as field descriptions.
+      their sources (MQLs and the other volumes count step entries, so a contact that enters a
+      step twice counts twice). The metrics carry the same text as field descriptions.
 3. Share the report as "anyone with the link can view", and add its link to the root `README.md`.
 
 At release the owner checks the report against the list in `README.md`. No automated test sees it.

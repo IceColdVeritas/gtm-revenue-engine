@@ -7,7 +7,7 @@
 -- quarter; a rate is the step's cohort conversion (converted / entered), filled only when every
 -- month of the quarter is mature. Opportunities and their win rate count `new` opportunities
 -- only: expansion belongs to the flywheel. Won, the self-serve / sales split, new ARR and the
--- average deal count the won `new` terms that start in the quarter (a new term starts on its
+-- average deal and the median sales cycle (created to closed, in days) count the won `new` terms that start in the quarter (a new term starts on its
 -- close date), so new ARR equals arr_bridge's new_arr summed over the quarter.
 --
 -- Flywheel part. arr_bridge's definitions (CONTRACT.md 9) per motion over the quarter: start ARR
@@ -72,6 +72,7 @@ steps as (
 paid as (
     select
         s.account_id, s.arr, s.term_start, s.term_end, o.opportunity_type, o.motion as opportunity_motion,
+        date_diff('day', o.created_at::date, o.closed_at::date) as cycle_days,
         case when a.segment = 'smb' then 'self_serve' else 'sales' end as motion
     from {{ ref('stg_subscriptions') }} as s
     inner join {{ ref('stg_opportunities') }} as o on s.opportunity_id = o.opportunity_id
@@ -104,6 +105,9 @@ flywheel as (
         (select coalesce(sum(arr), 0) from paid as p
          where p.motion = g.motion and p.opportunity_type = 'new'
            and p.term_start >= g.first_day and p.term_start < g.next_day) as new_arr,
+        (select quantile_cont(cycle_days, 0.5) from paid as p
+         where p.motion = g.motion and p.opportunity_type = 'new'
+           and p.term_start >= g.first_day and p.term_start < g.next_day) as median_cycle_days,
         (select coalesce(sum(arr), 0) from paid as p
          where p.motion = g.motion and p.term_start < g.first_day and g.first_day - interval 1 day < p.term_end) as start_arr,
         (select coalesce(sum(arr), 0) from paid as p
@@ -129,7 +133,7 @@ joined as (
         coalesce(s.sqls, 0) as sqls, coalesce(s.c4_converted, 0) as c4_converted,
         coalesce(s.opportunities, 0) as opportunities, coalesce(s.c5_converted, 0) as c5_converted,
         coalesce(s.trials, 0) as trials, coalesce(s.tp_converted, 0) as tp_converted,
-        f.won, f.won_self_serve, f.new_arr, f.start_arr, f.expansion_midterm_arr, f.expansion_renewal_arr,
+        f.won, f.won_self_serve, f.new_arr, f.median_cycle_days, f.start_arr, f.expansion_midterm_arr, f.expansion_renewal_arr,
         f.contraction_arr, f.churn_arr, f.end_arr
     from grid as g
     inner join flywheel as f on g.quarter = f.quarter and g.motion = f.motion
@@ -178,6 +182,7 @@ select
     (won - won_self_serve)::bigint as won_sales,
     new_arr::bigint as new_arr,
     case when won > 0 then round(new_arr / won)::bigint end as avg_deal_arr,
+    round(median_cycle_days, 2) as median_cycle_days,
     start_arr::bigint as start_arr,
     expansion_midterm_arr::bigint as expansion_midterm_arr,
     expansion_renewal_arr::bigint as expansion_renewal_arr,

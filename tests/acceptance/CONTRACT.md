@@ -577,7 +577,7 @@ activated"; columns chosen here).
 `revenue_performance.csv` columns: `quarter`, `motion`, `complete`, `mature`, `leads`,
 `lead_mql_rate`, `mqls`, `mql_sql_rate`, `sqls`, `sql_opp_rate`, `opportunities`, `win_rate`,
 `trials`, `trial_paid_rate`, `won`, `won_self_serve`, `won_sales`, `new_arr`, `avg_deal_arr`,
-`start_arr`, `expansion_midterm_arr`, `expansion_renewal_arr`, `contraction_arr`, `churn_arr`,
+`median_cycle_days`, `start_arr`, `expansion_midterm_arr`, `expansion_renewal_arr`, `contraction_arr`, `churn_arr`,
 `end_arr`, `nrr`, `grr`, `flags` (§3.3, the owner's decision of 2026-12-19: the funnel of new
 customers next to the flywheel of the customer base, per quarter; added after the other marts,
 so this section is its contract and `tests/test_revenue_performance.py` and the dbt unit test in
@@ -595,7 +595,8 @@ so this section is its contract and `tests/test_revenue_performance.py` and the 
 - `won`: the won `new` opportunities whose paid term starts in the quarter (a new term starts on
   its close date); `won_self_serve` those with motion `self_serve`, `won_sales` the rest;
   `new_arr` their `arr`; `avg_deal_arr` = `new_arr` ÷ `won`, rounded half up, empty when `won`
-  is 0.
+  is 0; `median_cycle_days` the median of their `closed_at` date − `created_at` date in days
+  (the sales cycle; 0 for a self-serve purchase), empty when `won` is 0.
 - `start_arr` … `churn_arr` and `end_arr`: the definitions of `arr_bridge.csv` per motion over
   the quarter (start on the day before its first month, end on its last day);
   `expansion_midterm_arr` is path 1, `expansion_renewal_arr` path 2. So start + new + expansion −

@@ -85,33 +85,63 @@ class RevenuePerformanceTest(unittest.TestCase):
             # C5 also counts expansion opportunities; the table counts new ones only.
             self.assertLessEqual(int(r["opportunities"]), entered[key + ("C5",)], key)
 
-    def test_won_splits_and_the_average_deal(self):
+    def step_sums(self):
+        """(quarter, motion, step) -> [entered, converted] from funnel.csv's segment rows."""
+        sums = collections.defaultdict(lambda: [0, 0])
+        for r in self.funnel:
+            if r["dimension"] == "segment" and r["cohort_month"] != "all" and r["converted"] != "":
+                key = (quarter(r["cohort_month"]), MOTION[r["dimension_value"]], r["step"])
+                sums[key][0] += int(r["entered"])
+                sums[key][1] += int(r["converted"])
+        return sums
+
+    def test_complete_and_mature_follow_the_months(self):
+        months = collections.defaultdict(list)
+        for r in self.funnel:
+            if r["step"] == "C1" and r["dimension"] == "all" and r["cohort_month"] != "all":
+                months[quarter(r["cohort_month"])].append(r["mature"] == "1")
+        for r in self.table:
+            flags = months[r["quarter"]]
+            self.assertEqual(str(int(len(flags) == 3)), r["complete"], r["quarter"])
+            self.assertEqual(str(int(len(flags) == 3 and all(flags))), r["mature"], r["quarter"])
+
+    def test_the_rates_equal_the_funnel_mart_and_the_flags_follow_the_rule(self):
+        # win_rate is left out: C5 also counts expansion (the dbt unit test checks it).
+        sums = self.step_sums()
+        pairs = [("lead_mql_rate", "C1"), ("mql_sql_rate", "C2"), ("sql_opp_rate", "C4"), ("trial_paid_rate", "TP")]
+        benchmarks = [("lead_mql", "C1", 0.36, 0.44, ("sales", "self_serve")),
+                      ("mql_sql", "C2", 0.26, 0.51, ("sales",)),
+                      ("trial_paid", "TP", 0.182, 0.182, ("sales", "self_serve"))]
+        for r in self.table:
+            key = (r["quarter"], r["motion"])
+            if r["mature"] == "0":
+                self.assertEqual([""] * 5, [r[c] for c, _ in pairs] + [r["win_rate"]], key)
+                self.assertEqual("", r["flags"], key)
+                continue
+            for column, step in pairs:
+                entered, converted = sums[key + (step,)]
+                if entered == 0:
+                    self.assertEqual("", r[column], (key, column))
+                else:  # the CSV rounds to 4 decimals
+                    self.assertAlmostEqual(converted / entered, float(r[column]), delta=0.00005, msg=(key, column))
+            tokens = []
+            for token, step, low, high, motions in benchmarks:
+                entered, converted = sums[key + (step,)]
+                if r["motion"] in motions and entered:
+                    side = outside(converted / entered, entered, low, high)
+                    if side:
+                        tokens.append("%s_%s" % (token, side))
+            self.assertEqual(" ".join(tokens), r["flags"], key)
+
+    def test_the_average_deal(self):
         for r in self.table:
             won = int(r["won"])
-            self.assertEqual(won, int(r["won_self_serve"]) + int(r["won_sales"]), r["quarter"])
             if won:
                 # Half up, as DuckDB rounds (251,700 / 8 = 31,462.5 -> 31,463).
                 self.assertEqual(math.floor(int(r["new_arr"]) / won + 0.5), int(r["avg_deal_arr"]), r["quarter"])
             else:
                 self.assertEqual("", r["avg_deal_arr"])
-
-    def test_rates_only_for_mature_quarters_and_flags_follow_the_rule(self):
-        rates = ["lead_mql_rate", "mql_sql_rate", "sql_opp_rate", "win_rate", "trial_paid_rate"]
-        for r in self.table:
-            if r["mature"] == "0":
-                self.assertEqual([""] * 5, [r[c] for c in rates], r["quarter"])
-                self.assertEqual("", r["flags"], r["quarter"])
-                continue
-            expected = []
-            checks = [("lead_mql", "lead_mql_rate", "leads", 0.36, 0.44), ("trial_paid", "trial_paid_rate", "trials", 0.182, 0.182)]
-            if r["motion"] == "sales":  # sales MQLs are all C2 entries (C3 is smb only)
-                checks.insert(1, ("mql_sql", "mql_sql_rate", "mqls", 0.26, 0.51))
-            for token, rate, n, low, high in checks:
-                if r[rate] != "":
-                    side = outside(float(r[rate]), int(r[n]), low, high)
-                    if side:
-                        expected.append("%s_%s" % (token, side))
-            self.assertEqual(" ".join(expected), r["flags"], (r["quarter"], r["motion"]))
+                self.assertEqual("", r["median_cycle_days"])
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 # The dashboard
 
-`dashboard/data/` holds the five mart CSVs that `PYTHONPATH=src .venv/bin/python -m engine run`
+`dashboard/data/` holds the six mart CSVs that `PYTHONPATH=src .venv/bin/python -m engine run`
 (generate, then build) writes from the committed config (`config/engine.toml`, seed 4721). A test (`tests/acceptance/test_dashboard.py`) fails
 when they differ from a fresh run, so the files in git are never stale. A Google Sheet imports
 them, and a Data Studio report shows the Sheet (`docs/architecture.md`, section 5.2). The owner
@@ -13,15 +13,16 @@ sets up both once.
 | `arr_bridge.csv` | month | start ARR; new ARR (`new_path1_arr`: from accounts that had a free plan); expansion (`expansion_path1_arr`: add-ons bought during a term after a usage signal; `expansion_path2_arr`: renewals above the old ARR); contraction; churn; end ARR; NRR = (start + expansion − contraction − churn) ÷ start; GRR = (start − contraction − churn) ÷ start; `path1_signals`, `path2_signals`: usage signals that month |
 | `renewal_timing.csv` | Renewal due cohort × dimension value | renewals opened 90, 60 and 30 days before the term end |
 | `activation_risk.csv` | account won but not activated | segment, channel, region, current ARR, activated later or not |
+| `revenue_performance.csv` | quarter × motion (`sales` = mid-market and enterprise, `self_serve` = SMB) | the funnel of new customers (leads, MQLs, SQLs, new opportunities, won, trials and the rates between them, new ARR, average deal) next to the flywheel (start ARR, expansion mid-term and at renewal, contraction, churn, end ARR, NRR, GRR), and benchmark flags |
 
 Codes (C1–C7, H1–H3, R1, TP): the table in the root `README.md`. `cohort_month = all` pools the
 mature months only; a cohort month is mature once its last entrant had its full 90 days to convert. Rows of months that are not mature show only what has entered so far.
 
-## Set up the Sheet and the report
+## The Sheet and the report
 
 A Google Sheet with one tab per CSV
-(uploaded by hand while the repository is private), and a Data Studio report with six pages, the
-risk page first. The report's design lives in Data Studio, not in git, so no automated test sees
+(uploaded by hand while the repository is private), and a Data Studio report with the four
+pages below. The report's design lives in Data Studio, not in git, so no automated test sees
 it; each release checks it against the list in the root `README.md`.
 
 Once the repository is public, each tab can import its CSV live with this formula in cell A1:
@@ -29,3 +30,28 @@ Once the repository is public, each tab can import its CSV live with this formul
 (one per file). `IMPORTDATA` converts values as the upload's ticked box would, so check after the
 switch that the `cohort_month` filters still match `all` and the months. Note how long a pushed
 change takes to reach the Sheet: the design asks the first build to measure it.
+
+## The report's pages (owner, 2026-12-19)
+
+1. **Revenue performance:** a headline row from `revenue_performance` (new ARR, new customers,
+   win rate, average deal and sales cycle (`median_cycle_days`), each against the same quarter a year earlier) with
+   the count and current ARR of `activation_risk` (won but not activated; the risk stays at the
+   top, `docs/architecture.md`, section 3.3); a chart "Net new ARR by quarter" (new and both
+   expansions above zero, contraction and churn below, ending ARR as a line); then one table
+   per motion, one row per quarter, the funnel columns followed by the flywheel columns, each
+   rate in an untitled column between the two counts it links. The two `activation_risk` cards
+   have a red figure and a thin red border. The chart and both tables carry the filter
+   "Exclude 2024-Q4" (owner, 2026-12-19 and 2026-12-22): the data starts in December 2024, so
+   that quarter is one month without rates.
+2. **Funnel diagnostics:** `funnel` by step, all groups together: conversion, median and
+   90th-percentile days, won ARR; trial → paid by channel next
+   to steps C1 and C3, where the planted leaky channel shows; `handoffs` with the median delay
+   against `sla_days` and the breach flag for H1–H3 and R1 by segment and region, where the planted slow hand-off
+   shows.
+3. **Risk and renewals:** the list of `activation_risk` accounts still not activated, and
+   `renewal_timing`, the share opened 90 or more days ahead and the median days before the
+   term end, with a dropdown for the breakdown, the report's only one.
+4. **Definitions and method:** each metric's definition, the cohort rule, the benchmarks and
+   their sources (the volumes count step entries: a contact counts once per step, at its first
+   entry, except that each MQL from a free account's signal is a new MQL entry,
+   `tests/acceptance/CONTRACT.md` section 8).

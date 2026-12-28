@@ -11,7 +11,7 @@ So that no class can skip for ever, `test_run.py` fails once `src/engine/run.py`
 other file of this table is missing (chosen here: `run` is built last). Its class `ReleaseTest`
 never skips: once `docs/releases.md` names `v1` as a word, also written `v1.0` or `v1.0.0`, any
 case (not `v1.1`, `v1.0.1` or `v10`; AGENTS.md: the release adds its line there), every file of this table must exist and `dashboard/data/` must
-hold the five mart CSVs.
+hold the six mart CSVs.
 
 | Module (§6) | Test file | Runs once this file exists | Source |
 |---|---|---|---|
@@ -27,10 +27,11 @@ hold the five mart CSVs.
 - Config: `config/engine.toml` and `config/lifecycle.toml` (§4.2, §6, §7).
 - Mart CSVs in git: `dashboard/data/funnel.csv`, `dashboard/data/handoffs.csv`,
   `dashboard/data/arr_bridge.csv`, `dashboard/data/renewal_timing.csv`,
-  `dashboard/data/activation_risk.csv` (§5.2 names the folder; the file names are chosen here:
-  one per mart of §6 "funnel, hand-offs, ARR bridge", one for §3.3 "Renewal timing", one for §6's
-  "the 'won but not activated' accounts with their count and ARR"). `dashboard/data/` holds
-  exactly these five CSV files, and git tracks all five (`test_run.py` checks with
+  `dashboard/data/activation_risk.csv`, `dashboard/data/revenue_performance.csv` (§5.2 names the
+  folder; the file names are chosen here: one per mart of §6 "funnel, hand-offs, ARR bridge", one
+  for §3.3 "Renewal timing", one for §6's "the 'won but not activated' accounts with their count
+  and ARR", one for §3.3's quarterly revenue performance, added by the owner's decision of
+  2026-12-19). `dashboard/data/` holds exactly these six CSV files, and git tracks all six (`test_run.py` checks with
   `git ls-files`). Git ignores `data/` (§7 "Raw generated data (`data/`) goes in `.gitignore`";
   `test_run.py` checks with `git check-ignore`).
 - Tests need, besides Python 3.11's standard library: `duckdb` (DuckDB 2.0.1) importable, and dbt
@@ -72,7 +73,7 @@ All subcommands run from the folder that holds `config/` and `src/`, with `PYTHO
   files included) and needs no file outside the repository (no `~/.dbt/profiles.yml`: the profile
   lives in `src/warehouse/`), no network and no dbt package. Chosen here: tests run from a
   temporary clean clone and offline. `test_run.py` lists every file of a clean clone before and
-  after `python3 -m engine run`: no file is deleted, and only files under `data/` and the five
+  after `python3 -m engine run`: no file is deleted, and only files under `data/` and the six
   mart CSVs are new or changed.
 - No network (chosen here): `src/warehouse/dbt_project.yml` turns dbt's anonymous usage stats off
   with `send_anonymous_usage_stats: false` under its top-level `flags:` key, and
@@ -313,7 +314,7 @@ dbt-duckdb 1.12.0 and DuckDB 2.0.1, pinned.
 DuckDB schemas (chosen here): `raw` (the loaded CSVs), `staging` (one dbt model per raw table,
 named `stg_<entity>`, same primary key column), `marts` (one dbt model per mart CSV, named as the
 file without `.csv`: `marts.funnel`, `marts.handoffs`, `marts.arr_bridge`,
-`marts.renewal_timing`, `marts.activation_risk`; each CSV is that model's rows, so the marts are
+`marts.renewal_timing`, `marts.activation_risk`, `marts.revenue_performance`; each CSV is that model's rows, so the marts are
 built in dbt, not in Python). The schema names are exactly `staging` and `marts` (chosen here),
 in DuckDB and in each node's `schema` in `manifest.json`: dbt's default `generate_schema_name`
 joins the profile's schema and the custom one (`main_marts` with dbt-duckdb's default schema
@@ -449,7 +450,8 @@ Format as section 5. Counts and ARR are integers (`12000`, never `12000.0`); `ma
 `sla_breach` and `still_not_activated` are `0` or `1`; rates and shares are rounded to 4
 decimals, days to 2. `sla_days` is an integer (`0`, `1`, `3`, `5`). An undefined value is empty.
 Row order of `funnel.csv` and `handoffs.csv` is the builder's, but fixed; `arr_bridge.csv` is in
-ascending month order and `activation_risk.csv` in ascending `account_id` order (the marts test
+ascending month order, `activation_risk.csv` in ascending `account_id` order and
+`revenue_performance.csv` in ascending `quarter`, then `motion` order (the marts test
 reads them so). Chosen here.
 
 Cohort months: every month from `start_date`'s month to the month of `as_of − 1 day`, plus the
@@ -571,6 +573,40 @@ activated"; columns chosen here).
   of its third `key_action` at or after `term_start`, if any (§3.1 "A later activation is
   recorded"); else empty. `still_not_activated` = 1 when `activated_at` is empty. A row stays when
   the account activates later (§3.1 "the flag stays counted for that term").
+
+`revenue_performance.csv` columns: `quarter`, `motion`, `complete`, `mature`, `leads`,
+`lead_mql_rate`, `mqls`, `mql_sql_rate`, `sqls`, `sql_opp_rate`, `opportunities`, `win_rate`,
+`trials`, `trial_paid_rate`, `won`, `won_self_serve`, `won_sales`, `new_arr`, `avg_deal_arr`,
+`median_cycle_days`, `start_arr`, `expansion_midterm_arr`, `expansion_renewal_arr`, `contraction_arr`, `churn_arr`,
+`end_arr`, `nrr`, `grr`, `flags` (§3.3, the owner's decision of 2026-12-19: the funnel of new
+customers next to the flywheel of the customer base, per quarter; added after the other marts,
+so this section is its contract and `tests/test_revenue_performance.py` and the dbt unit test in
+`src/warehouse/models/marts/_marts.yml` check it, not role C's tests).
+
+- One row per calendar quarter (`YYYY-Qn`) that has a month in the range above × `motion`:
+  `sales` (accounts of segment `mid_market` or `enterprise`) or `self_serve` (`smb`; a free smb
+  account that sales converts stays here). `complete` = 1 when all three months are in the range;
+  `mature` = 1 when they are and all three are mature.
+- Funnel volumes count the cohort entries of section 8 whose cohort month lies in the quarter,
+  by the entity's segment: `leads` C1, `mqls` C2 + C3, `sqls` C4, `opportunities` C5 entries of
+  `new` opportunities only (expansion belongs to the flywheel), `trials` TP. Each rate is its
+  step's converted ÷ entered over those entries (C1, C2, C4, C5 of `new` opportunities, TP),
+  filled only when `mature` = 1 and entered > 0.
+- `won`: the won `new` opportunities whose paid term starts in the quarter (a new term starts on
+  its close date); `won_self_serve` those with motion `self_serve`, `won_sales` the rest;
+  `new_arr` their `arr`; `avg_deal_arr` = `new_arr` ÷ `won`, rounded half up, empty when `won`
+  is 0; `median_cycle_days` the median of their `closed_at` date − `created_at` date in days
+  (the sales cycle; 0 for a self-serve purchase), empty when `won` is 0.
+- `start_arr` … `churn_arr` and `end_arr`: the definitions of `arr_bridge.csv` per motion over
+  the quarter (start on the day before its first month, end on its last day);
+  `expansion_midterm_arr` is path 1, `expansion_renewal_arr` path 2. So start + new + expansion −
+  contraction − churn = end in every row, and both motions add up to `arr_bridge.csv` summed over
+  the quarter. `nrr` and `grr` as there, over the quarter; empty when start is 0.
+- `flags`: for a mature row, a token per rate more than 3 standard errors √(p(1−p)/n) outside
+  its benchmark, n = the step's entries, joined by a space; empty when none.
+  `lead_mql_low`/`_high` against 36–44 %, `mql_sql_low`/`_high` against 26–51 % (sales only),
+  `trial_paid_low`/`_high` against 18.2 % (benchmarks: First Page Sage, read 2026-12-18; the
+  rule: the p-chart, NIST/SEMATECH e-Handbook of Statistical Methods 6.3.3.2).
 
 ## 10. Calculation rules
 

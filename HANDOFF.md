@@ -13,7 +13,8 @@ the dbt project in `src/warehouse/`, `python3 -m engine build`) and `marts` (`sr
 the dbt models in `src/warehouse/models/intermediate/` and `models/marts/`) and `dashboard` (the mart
 CSVs in `dashboard/data/`, set-up steps for the Sheet and Data Studio in `dashboard/README.md`) and
 `run` (`src/engine/run.py`, `python3 -m engine run`: generate, then build); every v1 module is
-built and all acceptance tests pass. No live runs. `docs/architecture.md` is approved (merged 2026-12-16) and is an anchor; the charter
+built and all acceptance tests pass. The sixth mart, `revenue_performance` (2026-12-19), has its contract in
+`CONTRACT.md` section 9 and is tested by `tests/test_revenue_performance.py` and a dbt unit test. No live runs. `docs/architecture.md` is approved (merged 2026-12-16) and is an anchor; the charter
 points to it. The template's checks and rules were cut back to a one-page `AGENTS.md`, the secret
 scan, the guard on `main` and Ruff (owner, 2026-12-16); 46 tests guard them. Role C's 70
 acceptance tests for v1 are in `tests/acceptance/` (anchors; `CONTRACT.md` is their contract,
@@ -23,8 +24,8 @@ is released (`docs/releases.md`).
 ## Next task
 
 The v1 release pull request (branch `v1-release`) is open: README, `docs/answer.md`, the line in
-`docs/releases.md`, the milestone review and the cold read. The Data Studio report is built and
-shared (anyone with the link can view) and linked in `README.md`. Still to come from the owner: the
+`docs/releases.md`, the milestone review and the cold read. The four-page Data Studio
+report (rebuilt 2026-12-19, checked in view mode 2026-12-28) is shared and linked in `README.md`. Still to come from the owner: the
 screenshot for `docs/img/funnel.png` and the demo video, whose link replaces `<DEMO-VIDEO-LINK>`;
 then the release line gets its date and commit. A scan of every blob in git history found no secret (2026-12-17; 328
 blobs); one old blob, dbt's `run_results.json` from PR 12, holds the owner's home folder path; the
@@ -45,7 +46,7 @@ Only what is still to do or verify; an item is removed once nothing in it is lef
   90 days while maturity uses `cohort_window_days`, so a window below 90 would mark TP cohorts mature
   too early. Two literal readings kept: one SDR touch can be the H1 event of two C2 entries, and a
   mid_market contact's Lead re-entry after an edge-2 MQL adds a C2 entry; neither occurs in the data.
-- The v1 release needs the owner's funnel screenshot (`docs/img/funnel.png`) and demo video link.
+- The v1 release needs the owner's screenshot of the report (`docs/img/funnel.png`) and demo video link.
 - `requirements.txt` pins only DuckDB, dbt Core and dbt-duckdb; their own dependencies (57 more) are
   resolved again on each install, so CI and the Mac can drift. A full constraints file is the owner's
   decision (review of the warehouse pull request, M3).
@@ -62,6 +63,14 @@ Newest first: each gate the owner approved, each phase the owner let the project
 each exception the owner granted, each change of a role's model, each new tool or dependency, each
 `ruff.toml` change the owner decided, and each deletion the owner approved.
 
+- 2026-12-19: the report's funnel shows new customers only, expansion goes to the flywheel; a
+  quarterly revenue performance table per motion (sales; self-serve, with SMB accounts sales
+  converts), funnel columns then flywheel columns, expansion split mid-term and at renewal; a
+  headline row and a "Net new ARR by quarter" chart; four report pages, the ARR bridge page and
+  the notes text box removed; Data Studio stays. An additive edit of the acceptance anchors
+  (`CONTRACT.md`, `_support.py`, `README.md`) registers the sixth mart CSV, and
+  `docs/architecture.md` section 3.3 and its section 6 marts row describe the new table and the
+  four pages (the owner asked for both).
 - 2026-12-18: baseline rates from published ranges and figures, 25,000 accounts; history plus a third
   simulated year per fix; the month-end-close market; a strategy step and a retention and
   unit-economics step before milestone 2; no cross-sell (`docs/architecture.md`, section 8).

@@ -1,4 +1,4 @@
-"""The marts: the five dashboard tables (docs/architecture.md, section 6; tests/acceptance/CONTRACT.md,
+"""The marts: the six dashboard tables (docs/architecture.md, section 6; tests/acceptance/CONTRACT.md,
 sections 8 to 10). dbt builds them in schema `marts` (src/warehouse/models/marts/); this module
 writes each to <out>/dashboard/data/<name>.csv, in a fixed row order.
 """
@@ -9,8 +9,9 @@ import os
 
 # CONTRACT.md 9: each mart and the row order of its CSV, given by the export's `order by all` (a
 # table keeps no row order): arr_bridge in month order and activation_risk in account order
-# (their first columns); funnel, handoffs and renewal_timing in a fixed order of their key columns.
-MARTS = ["funnel", "handoffs", "renewal_timing", "arr_bridge", "activation_risk"]
+# (their first columns); funnel, handoffs and renewal_timing in a fixed order of their key columns;
+# revenue_performance by quarter, then motion.
+MARTS = ["funnel", "handoffs", "renewal_timing", "arr_bridge", "activation_risk", "revenue_performance"]
 
 
 def cell(value):

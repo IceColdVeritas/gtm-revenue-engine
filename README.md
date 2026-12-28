@@ -7,7 +7,7 @@ where the funnel leaks. Built to show GTM Engineering, RevOps and Marketing Auto
 **[Find the leak: open the dashboard](https://datastudio.google.com/reporting/43cd1c59-3afe-40b5-b3c3-c6cc7f5805c3)**. Two problems are planted in the data. Can
 you spot them in under 5 minutes? The answer is linked at the end of this page.
 
-![The funnel report](docs/img/funnel.png)
+![The dashboard](docs/img/funnel.png)
 
 ## The company
 
@@ -50,12 +50,12 @@ flowchart LR
   M --> S[Google Sheet] --> D[Dashboard<br/>Data Studio]
 ```
 
-1. **Generator** (`src/engine/generator.py`): about 14,000 accounts, 56,000 contacts and 42,000
-   stage changes, seeded, so the same seed gives byte-identical files. Every number it uses is in
+1. **Generator** (`src/engine/generator.py`): 25,000 accounts, 100,000 contacts and about
+   50,000 stage changes, seeded, so the same seed gives byte-identical files. Every number it uses is in
    [`config/engine.toml`](config/engine.toml).
 2. **Warehouse** (`src/warehouse/`): DuckDB and dbt load the raw files, test every key, and build
-   five marts: the funnel by step, the hand-offs against their SLAs, the ARR bridge, renewal timing,
-   and the accounts won but never activated.
+   six marts: the funnel by step, the hand-offs against their SLAs, the ARR bridge, renewal timing,
+   the accounts won but never activated, and the quarterly revenue performance per motion.
 3. **Dashboard**: the marts are committed as CSV files in [`dashboard/data/`](dashboard/data/); a
    Google Sheet imports them and a Data Studio report shows them.
 
@@ -69,7 +69,7 @@ PYTHONPATH=src .venv/bin/python -m engine run
 ```
 
 The first command installs the pinned DuckDB and dbt; the second regenerates the data and
-rebuilds every mart into `dashboard/data/` (about 5 seconds). To run the linter and all tests,
+rebuilds every mart into `dashboard/data/` (under 10 seconds). To run the linter and all tests,
 among them 70 acceptance tests written from the design before the code:
 
 ```bash
@@ -80,16 +80,22 @@ PYTHON=.venv/bin/python RUFF=.venv/bin/ruff ./tools/run_all.sh
 
 ## What the dashboard shows
 
-In this order (each release is checked against this list):
+Four pages (each release is checked against this list):
 
-- At the top: the accounts won but not activated (fewer than 3 key actions in their first 30
-  days), their count and current ARR, and the list of those still not activated.
-- Every funnel step C1–C7 with conversion, time in stage and ARR, by segment, channel and region.
-- Every hand-off H1–H3 and the renewal deadline R1 with its SLA, median delay and breach flag.
-- Trial → paid by channel, next to steps C1 and C3.
-- The ARR bridge by month: new, expansion, contraction, churn, NRR (net revenue retention) and
-  GRR (gross revenue retention).
-- Renewal timing: renewals opened 90, 60 and 30 days before the term end.
+1. **Revenue performance:** the headline figures; at the top, the accounts won but not activated
+   (fewer than 3 key actions in their first 30 days), their count and ARR at risk; net new ARR by
+   quarter; and one table per motion (sales, self-serve) that puts the funnel of new customers next
+   to the flywheel: expansion, contraction, churn, NRR (net revenue retention) and GRR (gross
+   revenue retention).
+2. **Funnel diagnostics:** every step C1–C7 and TP with conversion, time to convert and won ARR;
+   trial → paid by channel; every hand-off H1–H3 and the renewal deadline R1 by segment and region,
+   with its SLA, median delay and breach flag.
+3. **Risk and renewals:** the list of accounts still not activated, and the share of renewals
+   opened 90 or more days before the term end.
+4. **Definitions and method:** what each metric counts, and the sources of the benchmarks.
+
+The mart CSVs hold more than the report shows: every step by segment, channel, region and cohort
+month, the ARR bridge by month, and renewals opened 60 and 30 days ahead.
 
 ## Limits and what broke
 

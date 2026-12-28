@@ -69,9 +69,11 @@ Only what is still to do or verify; an item is removed once nothing in it is lef
 ## Owner approvals
 
 Newest first: each gate the owner approved, each phase the owner let the project skip,
-each exception the owner granted, each change of a role's model, each new tool or dependency, each
+each exception the owner granted, each new tool or dependency, each
 `ruff.toml` change the owner decided, and each deletion the owner approved.
 
+- 2026-12-28: `AGENTS.md` no longer names a model per role; the owner picks the model per session, and
+  a change of model is no longer recorded here.
 - 2026-12-28: SMB opportunities keep winning about 63 %; `docs/architecture.md` section 4.2 (an
   anchor) says so and the unused `win_share.smb` is deleted. The report shows the sales and
   self-serve win rates in separate cards, keeps 2026-Q4, and explains Opportunity → Won. The README

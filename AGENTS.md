@@ -13,20 +13,18 @@ owner keeps this file lean on purpose (owner, 2026-12-16): add a rule only when 
 - A looser rule stands only in `docs/charter.md`, "Principles", as the owner's decision,
   paraphrased, with the date. Agents paraphrase the owner everywhere and never quote the owner.
 
-## Roles and models
+## Roles
 
-All roles run on the owner's Claude subscription; reviews run in a fresh context and none comes
-from another vendor (`docs/charter.md`, "Principles"). A change of model adds a line to
-`HANDOFF.md`, "Owner approvals".
+All roles run on the owner's Claude subscription; the owner picks the model per session. Reviews run
+in a fresh context and none comes from another vendor (`docs/charter.md`, "Principles").
 
-| Role | Job | Model | Since |
-|---|---|---|---|
-| A architect | design, plans, hard fixes | Claude Opus 5.5 | 2026-12-16 |
-| B reviewers | independent reviews and cold reads; read only | Claude Opus 5.5, fresh context | 2026-12-16 |
-| C test author | acceptance tests, from the design only | Claude Opus 5.5 | 2026-12-16 |
-| D builder | builds each module against its tests | Claude Opus 5.5 | 2026-12-16 |
-| E specialist | the modules the design marks | none yet | 2026-12-16 |
-| Runtime | the product's own model (the agents of milestones 2–4) | none yet | 2026-12-16 |
+| Role | Job |
+|---|---|
+| A architect | design, plans, hard fixes |
+| B reviewers | independent reviews and cold reads; read only, fresh context |
+| C test author | acceptance tests, from the design only |
+| D builder | builds each module against its tests |
+| E specialist | the modules the design marks (none yet) |
 
 ## Layout
 

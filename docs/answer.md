@@ -18,7 +18,9 @@ development rep). The SLA is 1 business day (H1).
 | NA | 763 | 80.2 % (612) | 1.0 | 42.7 % | $5,556 |
 
 Source: `handoffs.csv` (H1, dimension `segment_region`) and `funnel.csv` (C2). Pipeline ARR per
-MQL = (open + won + lost ARR) ÷ MQLs; EMEA: 2,045,700 ÷ 740 = 2,764. Where to see it: the
+MQL = (open + won + lost ARR) ÷ MQLs; EMEA: 2,045,700 ÷ 740 = 2,764. The cost: at the
+pipeline per MQL of APAC and NA together ($5,443), EMEA's 740 MQLs would have brought about $1.98M
+more pipeline ((5,443.32 − 2,764.46) × 740). Where to see it: the
 Funnel diagnostics page, hand-offs table: the red H1 row. The conversion and the pipeline per MQL
 are in the CSV only; the report shows C2 for all groups together.
 
@@ -32,6 +34,8 @@ Self-serve trials from paid social rarely buy, though the channel brings the mos
 | the other four with trials, pooled (`outbound` and `product` bring none) | 10,613 | 2,175 | 20.5 % |
 
 Source: `funnel.csv` (step TP, dimension `channel`). Ratio: 7.85 % ÷ 20.49 % = 0.38, against the
-configured one third. Paid social's 3,897 sign-ups are above the others' mean of 2,653.25
+configured one third (each trial is drawn at random, so the result lands near it, not on it). The
+cost: at the other channels' rate, paid social would have brought about 493 more customers
+(3,897 × 20.49 % − 306). Paid social's 3,897 sign-ups are above the others' mean of 2,653.25
 (10,613 ÷ 4). Where to see it: the Funnel diagnostics page, trial to
 paid by channel: the red bar, below steps C1 and C3.

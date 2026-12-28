@@ -4,7 +4,10 @@
 The scan has one job: no tracked text file may hold a secret, and no session log
 (``*.jsonl`` in any letter case, also compressed, such as ``*.jsonl.zstd``) may be
 committed unless ``ALLOWED_JSONL`` names it; a listed one is scanned like every
-other file.  A file holds a secret
+other file.  With no PATH, a file in the index that a ``.gitignore`` of the repository
+ignores (``.env``, a key file, ``runs/``) is a finding whatever it holds, in any letter
+case.  This reads ``.gitignore`` as it is in the work tree; CI's clean checkout covers a
+local, uncommitted edit of it.  A file holds a secret
 when ``find_secrets`` of ``tools/scrub.py`` finds one in it (a token, a private
 key, a long random key/value value) or when the strict scrub leaves a residual.  A made-up test value is allowed only by its
 fingerprint, listed for its file in ``tools/secret_allowance.json``; with no
@@ -161,6 +164,26 @@ def _git_tracked(root: str) -> dict[str, bytes | None] | None:
         contents[sha] = output[position:position + int(size)]
         position += int(size) + 1
     return {path: contents.get(sha) if sha else None for path, sha in entries.items()}
+
+
+def _git_ignored(root: str) -> list[str] | None:
+    """Return the files in the index that a ``.gitignore`` in the tree ignores; None when git fails.
+
+    Only the ``.gitignore`` files in the tree count, and letter case never does, so a Mac and
+    CI agree.
+    """
+    try:
+        listed = subprocess.run(
+            ["git", "-c", "core.ignorecase=true", "-C", root, "ls-files", "--cached", "--ignored",
+             "--exclude-per-directory=.gitignore", "-z"],
+            capture_output=True,
+            timeout=GIT_TIMEOUT,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if listed.returncode != 0:
+        return None
+    return sorted(os.fsdecode(name) for name in listed.stdout.split(b"\x00") if name)
 
 
 Candidate = tuple[str, str, bool, "bytes | None"]
@@ -354,6 +377,11 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 2
 
+    if not arguments and os.path.lexists(os.path.join(REPOSITORY_ROOT, ".git")) \
+            and _git_tracked(REPOSITORY_ROOT) is None:
+        _emit("precommit_scan: this is a git repository, but git could not list its files")
+        return 2
+
     findings = 0
     used: set[tuple[str, str]] = set()
     for display, absolute, inside, staged in _candidates(arguments):
@@ -391,6 +419,16 @@ def main(argv: list[str] | None = None) -> int:
                     reported.add(problem)
                     _emit(problem)
                     findings += 1
+
+    if not arguments and _git_tracked(REPOSITORY_ROOT) is not None:
+        ignored = _git_ignored(REPOSITORY_ROOT)
+        if ignored is None:
+            _emit("precommit_scan: git could not list the tracked files that .gitignore ignores")
+            return 2
+        for relative in ignored:
+            if relative not in ALLOWED_JSONL:
+                _emit("%s: .gitignore names this file, so it may not be committed" % _posix(relative))
+                findings += 1
 
     if not arguments:
         for relative in sorted(allowance):

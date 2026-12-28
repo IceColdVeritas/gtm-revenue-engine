@@ -16,7 +16,7 @@ CSVs in `dashboard/data/`, set-up steps for the Sheet and Data Studio in `dashbo
 built and all acceptance tests pass. The sixth mart, `revenue_performance` (2026-12-19), has its contract in
 `CONTRACT.md` section 9 and is tested by `tests/test_revenue_performance.py` and a dbt unit test. No live runs. `docs/architecture.md` is approved (merged 2026-12-16) and is an anchor; the charter
 points to it. The template's checks and rules were cut back to a one-page `AGENTS.md`, the secret
-scan, the guard on `main` and Ruff (owner, 2026-12-16); 46 tests guard them. Role C's 70
+scan, the guard on `main` and Ruff (owner, 2026-12-16); 50 tests guard them. Role C's 70
 acceptance tests for v1 are in `tests/acceptance/` (anchors; `CONTRACT.md` is their contract,
 `README.md` explains each in plain words); none skips since v1. No milestone
 is released (`docs/releases.md`).
@@ -27,9 +27,10 @@ The v1 release pull request (branch `v1-release`) is open: README, `docs/answer.
 `docs/releases.md`, the milestone review and the cold read. The four-page Data Studio
 report (rebuilt 2026-12-19, checked in view mode 2026-12-28) is shared and linked in `README.md`. Still to come from the owner: the
 screenshot for `docs/img/funnel.png` and the demo video, whose link replaces `<DEMO-VIDEO-LINK>`;
-then the release line gets its date and commit. A scan of every blob in git history found no secret (2026-12-17; 328
-blobs); one old blob, dbt's `run_results.json` from PR 12, holds the owner's home folder path; the
-history keeps it (owner, 2026-12-18). The repository goes public after the merge (`docs/architecture.md`, section 8); then the
+then the release line gets its date. A scan of every blob in git history found no secret (2026-12-28; 403
+blobs at commit 248399e). Two old blobs hold the owner's home folder path: dbt's `run_results.json` from PR 12,
+which the history keeps (owner, 2026-12-18), and `docs/report-guide.md` in commit 2781d7f, on this
+branch only (open item). The repository goes public after the merge (`docs/architecture.md`, section 8); then the
 Sheet switches to `IMPORTDATA` (`dashboard/README.md`). After v1: v1.1, the outside-data check
 (`docs/architecture.md`, section 6). The agent writes all the code (`AGENTS.md`, "How we work").
 DuckDB, dbt Core and dbt-duckdb are pinned in `requirements.txt` and installed in `.venv/`; CI
@@ -47,6 +48,15 @@ Only what is still to do or verify; an item is removed once nothing in it is lef
   too early. Two literal readings kept: one SDR touch can be the H1 event of two C2 entries, and a
   mid_market contact's Lead re-entry after an edge-2 MQL adds a C2 entry; neither occurs in the data.
 - The v1 release needs the owner's screenshot of the report (`docs/img/funnel.png`) and demo video link.
+- For the owner before the merge (review C24): a merge commit brings commit 2781d7f, with the home
+  folder path, into `main`; a squash merge keeps it out of `main`. The commits also carry the owner's
+  e-mail address, which goes public with the repository.
+- For the owner (review C24): `win_share.smb` in `config/engine.toml` is read by nothing, because SMB
+  opportunities win by `path1_buy_share`; keep that and delete the key, or give SMB a published win
+  rate. In the report: the headline win rate mixes both motions, 2026-Q4 is two months beside full
+  quarters, and C5 on Funnel diagnostics includes expansion. `docs/architecture.md` (an anchor)
+  still says page 2 shows steps by dimension and the cost in pipeline ARR, and that every win rate is
+  set at a published figure; `tests/acceptance/test_run.py` (an anchor) says "five mart CSVs".
 - `requirements.txt` pins only DuckDB, dbt Core and dbt-duckdb; their own dependencies (57 more) are
   resolved again on each install, so CI and the Mac can drift. A full constraints file is the owner's
   decision (review of the warehouse pull request, M3).

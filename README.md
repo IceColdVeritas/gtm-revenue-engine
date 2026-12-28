@@ -2,10 +2,12 @@
 
 A working B2B SaaS revenue engine, from lead to renewal, on synthetic data: it generates 24 months
 of a fictional company, builds a warehouse with tested SQL models, and feeds a dashboard that shows
-where the funnel leaks. Built to show GTM Engineering, RevOps and Marketing Automation work.
+where the funnel leaks. v1 is the RevOps foundation; GTM Engineering and Marketing
+Automation come in the next milestones.
 
-**[Find the leak: open the dashboard](https://datastudio.google.com/reporting/43cd1c59-3afe-40b5-b3c3-c6cc7f5805c3)**. Two problems are planted in the data. Can
-you spot them in under 5 minutes? The answer is linked at the end of this page.
+**[Find the leak: open the dashboard](https://datastudio.google.com/reporting/43cd1c59-3afe-40b5-b3c3-c6cc7f5805c3)**. Two problems are planted in the data.
+Can you spot them in under 5 minutes? Start on the page "Funnel
+diagnostics". The answer is linked at the end of this page.
 
 ![The dashboard](docs/img/funnel.png)
 
@@ -14,8 +16,8 @@ you spot them in under 5 minutes? The answer is linked at the end of this page.
 **Tallywick** (invented) sells a finance tool, billed per seat as annual recurring revenue (ARR),
 to three segments: SMB buys on its own after a 14-day trial; Mid-market and Enterprise buy through
 sales. The lifecycle has 11 stages, from Lead to Renewed, Expanded or Churned; each lead follows one
-path through them, and every hand-off between teams has a deadline (an SLA). Expansion comes on two
-paths: usage growth during a term (path 1), and usage at renewal (path 2). The rules live in
+path through them, and every hand-off between teams has a deadline (an SLA). Customers expand
+during a term, when their usage grows, or at renewal. The rules live in
 [`docs/architecture.md`](docs/architecture.md), section 3, and as data in
 [`config/lifecycle.toml`](config/lifecycle.toml).
 
@@ -24,7 +26,7 @@ The dashboard names each step and deadline by a short code:
 | Code | Step | Owner of the next stage |
 |---|---|---|
 | C1 | Lead → MQL (marketing-qualified lead) | Marketing |
-| C2 | MQL → SQL (sales-qualified lead), Mid-market and Enterprise | SDR (sales development rep) |
+| C2 | MQL → SQL (sales-qualified lead): Mid-market and Enterprise, plus SMB free accounts whose usage signals interest | SDR (sales development rep) |
 | C3 | MQL → Closed-won, SMB self-serve | none: the buyer pays online |
 | C4 | SQL → Opportunity | AE (account executive) |
 | C5 | Opportunity → Closed-won | AE |
@@ -35,6 +37,9 @@ The dashboard names each step and deadline by a short code:
 | H2 | SDR → AE: opportunity opened within 3 business days of the SQL | AE |
 | H3 | AE → CSM: kickoff meeting within 5 business days of the close | CSM |
 | R1 | Renewal opportunity opened on the day of Renewal due, 90 days before the term end | CSM |
+
+A hand-off is breached (the red rows) when its median delay is longer than the SLA; the share that met
+the SLA is shown beside it.
 
 A cohort is the month an entity entered a step; `cohort_month = all` pools the months that have
 had their full 90 days to convert. Channels: five bring leads and trials (organic and paid search,
@@ -51,9 +56,9 @@ flowchart LR
 ```
 
 1. **Generator** (`src/engine/generator.py`): 25,000 accounts, 100,000 contacts and about
-   50,000 stage changes, seeded, so the same seed gives byte-identical files. Every number it uses is in
+   50,000 stage changes, seeded, so the same seed gives byte-identical files. Its design parameters are in
    [`config/engine.toml`](config/engine.toml).
-2. **Warehouse** (`src/warehouse/`): DuckDB and dbt load the raw files, test every key, and build
+2. **Warehouse** (`src/warehouse/`): DuckDB and dbt load the raw files, test every primary key, and build
    six marts: the funnel by step, the hand-offs against their SLAs, the ARR bridge, renewal timing,
    the accounts won but never activated, and the quarterly revenue performance per motion.
 3. **Dashboard**: the marts are committed as CSV files in [`dashboard/data/`](dashboard/data/); a
@@ -69,11 +74,12 @@ PYTHONPATH=src .venv/bin/python -m engine run
 ```
 
 The first command installs the pinned DuckDB and dbt; the second regenerates the data and
-rebuilds every mart into `dashboard/data/` (under 10 seconds). To run the linter and all tests,
+rebuilds every mart into `dashboard/data/` (about 10 seconds). To run the linter and all tests,
 among them 70 acceptance tests written from the design before the code:
 
 ```bash
 .venv/bin/python -m pip install ruff==0.17.4
+# in this clone only: a hook that blocks direct pushes to main; the test script asks for it
 git config core.hooksPath tools/githooks
 PYTHON=.venv/bin/python RUFF=.venv/bin/ruff ./tools/run_all.sh
 ```
@@ -86,7 +92,7 @@ Four pages (each release is checked against this list):
    (fewer than 3 key actions in their first 30 days), their count and ARR at risk; net new ARR by
    quarter; and one table per motion (sales, self-serve) that puts the funnel of new customers next
    to the flywheel: expansion, contraction, churn, NRR (net revenue retention) and GRR (gross
-   revenue retention).
+   revenue retention). NRR and GRR are per quarter, so they sit near 100 %, not at yearly levels.
 2. **Funnel diagnostics:** every step C1–C7 and TP with conversion, time to convert and won ARR;
    trial → paid by channel; every hand-off H1–H3 and the renewal deadline R1 by segment and region,
    with its SLA, median delay and breach flag.
@@ -101,24 +107,30 @@ month, the ARR bridge by month, and renewals opened 60 and 30 days ahead.
 
 Limits:
 
-- The data is synthetic. The engine has not yet met data it did not generate; v1.1 adds a public
-  synthetic dataset as an outside check.
-- The baseline conversion rates come from published B2B SaaS figures (vendor and agency data,
-  cited in `docs/architecture.md`, section 4.2), not from a real company.
+- The data is synthetic. The engine has not yet met data it did not generate; the next release
+  (v1.1, not built yet) runs it on a public synthetic dataset made by someone else.
+- Lead → MQL, MQL → SQL, trial → paid and the Mid-market and Enterprise win rates follow published
+  B2B SaaS figures (vendor and agency data, cited in `docs/architecture.md`, section 4.2), not a real
+  company. The other rates, such as SQL → Opportunity, activation and renewal, are assumptions.
+- SMB opportunities come only from accounts whose usage signals interest, so they win far more often
+  (63 %) than the published 31 % for small deals. They lift the win rate of all groups together.
 - Business days count Monday to Friday with no holidays, in UTC.
 - In the generated data no account activates after its first 30 days, so every "won but not
   activated" account is still not activated; the marts handle a late activation (a test covers
   it), but the dashboard never shows one.
 - The report's design lives in Data Studio, not in git, so no automated test sees it.
 
-What broke while building v1, each with the check that now catches it
-(rows of [`docs/LESSONS.md`](docs/LESSONS.md)):
+What broke while building v1, each with the check that now catches it (the row numbers are those of
+[`docs/LESSONS.md`](docs/LESSONS.md), not step codes):
 
-- Two acceptance tests were wrong, not the code: one reused data an earlier test had changed
-  (row C11), one put a column named `at` into SQL unquoted, a keyword in DuckDB 2.0.1 (row C13).
-- A build with a relative output folder made dbt write 125 files into the source tree; they were
-  committed, and their removal first missed `main` (rows C16, C18).
-- The lessons file itself was emptied three times by a faulty append (row C17).
+- Expansion deals sat in the new-customer funnel, which flattered it. The quarterly table now counts
+  new customers only, and expansion has its own columns (row L1).
+- MQLs that sales never touched were left out of the median delay in a test. They now count as
+  infinitely late (row C9).
+- Mid-market Lead → MQL was set above its published range; a test now compares the rates with the
+  figures they cite (row C22).
+- The NRR, GRR and sales-cycle formulas were right but untested: six wrong versions passed every
+  test. All six now fail (row C24).
 
 ## Demo
 

@@ -17,6 +17,8 @@ LEAD_TO_MQL = (0.36, 0.44)
 MQL_TO_SQL = (0.26, 0.51)
 # Section 4.2: single published figures.
 TRIAL_TO_PAID = 0.182
+# SMB is left out: its opportunities come only from a free or paid account's usage signal, and
+# path1_buy_share sets how many of those buy, so no published win rate applies (review C24).
 WIN_RATE = {"mid_market": 0.24, "enterprise": 0.18}
 
 

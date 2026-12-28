@@ -37,7 +37,7 @@ The product's layout is `docs/architecture.md`, section 7. Besides it:
 | `tools/` | `run_all.sh` (Ruff, then all tests), `precommit_scan.py` with `scrub.py` and `secret_allowance.json` (secret scan), `check_main_push.py` (main-guard), `githooks/pre-push` |
 | `tests/` | every test; `tests/acceptance/` holds role C's acceptance tests; `test_precommit_scan.py` (with `scanutil.py`), `test_check_main_push.py` and `test_guards.py` test the guards |
 | `.github/workflows/tests.yml` | CI: secret scan, Ruff and all tests on every pull request and push to `main`; main-guard on every push to `main` |
-| `docs/` | `architecture.md`, `charter.md`, `backlog.md`, `LESSONS.md`, `releases.md` |
+| `docs/` | `answer.md`, `architecture.md`, `charter.md`, `backlog.md`, `LESSONS.md`, `releases.md` |
 | `HANDOFF.md` | state, next task, open items, owner approvals |
 | `.claude/settings.json` | `allowedMcpServers`: the connectors the charter names, the only ones a session here loads; changing it is the owner's decision |
 
@@ -64,11 +64,11 @@ bugs is the owner's decision. No test checks the three rules above (one settings
 ## Guards
 
 - **Secrets.** `.env` and the other credential files `.gitignore` lists, keys, tokens, session
-  logs (`*.jsonl`) and run output (`runs/`) never enter git; the secret scan fails on one that
-  gets in. The owner creates every account and enters every key; agents never read them.
+  logs (`*.jsonl`) and run output (`runs/`) never enter git; the secret scan fails on a tracked
+  file that `.gitignore` names, and on a secret in any other. The owner creates every account and enters every key; agents never read them.
 - **`main`.** Never commit or push to `main`; only a merged pull request changes it. The pre-push
   hook refuses a push to `main`, and main-guard fails when a push to `main` was forced or brings a
-  commit no merged pull request contains. When it fails, change nothing and tell the owner.
+  commit that no pull request merged into `main` contains. When it fails, change nothing and tell the owner.
 
 ## How we work
 

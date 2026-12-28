@@ -133,6 +133,22 @@ class RevenuePerformanceTest(unittest.TestCase):
                         tokens.append("%s_%s" % (token, side))
             self.assertEqual(" ".join(tokens), r["flags"], key)
 
+    def test_nrr_and_grr_follow_from_the_rows_own_arr(self):
+        # CONTRACT.md 9: NRR counts both expansions, GRR none; both subtract contraction and churn.
+        for column in ("expansion_midterm_arr", "expansion_renewal_arr", "contraction_arr", "churn_arr"):
+            self.assertTrue(any(int(r["start_arr"]) and int(r[column]) for r in self.table),
+                            "no row tests %s" % column)
+        for r in self.table:
+            key = (r["quarter"], r["motion"])
+            start = int(r["start_arr"])
+            if start == 0:
+                self.assertEqual(["", ""], [r["nrr"], r["grr"]], key)
+                continue
+            kept = start - int(r["contraction_arr"]) - int(r["churn_arr"])
+            grown = kept + int(r["expansion_midterm_arr"]) + int(r["expansion_renewal_arr"])
+            self.assertAlmostEqual(grown / start, float(r["nrr"]), delta=0.0000501, msg=key)
+            self.assertAlmostEqual(kept / start, float(r["grr"]), delta=0.0000501, msg=key)
+
     def test_the_average_deal(self):
         for r in self.table:
             won = int(r["won"])

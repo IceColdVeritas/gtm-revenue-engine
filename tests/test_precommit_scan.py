@@ -430,6 +430,30 @@ class GitIndexTests(ScanRoot, unittest.TestCase):
         self.git(root, "add", "-A")
         return root
 
+    def test_a_tracked_file_that_gitignore_names_fails_whatever_it_holds(self):
+        # v1 milestone review (LESSONS C24): a forced .env with a short password passed.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.repository(tmp)
+            shutil.copy(os.path.join(pu.ROOT, ".gitignore"), os.path.join(root, ".gitignore"))
+            names = [".env", "config/credentials.json", "runs/out.json", "server.key", "sub/Server.KEY"]
+            for name in names + ["config/plain.json", "src/runs/code.py"]:
+                pu.write(os.path.join(root, *name.split("/")), "{}\n")
+            self.git(root, "add", ".")
+            self.assertEqual(0, self.scan(root).returncode, "untracked ignored files are no finding")
+            self.git(root, "add", "-f", ".")
+            process = self.scan(root)
+            self.assertEqual(1, process.returncode)
+            flagged = [line.split(":")[0] for line in pu.combined(process).splitlines() if ".gitignore names" in line]
+            self.assertEqual(sorted(names), flagged)
+
+    def test_a_repository_git_cannot_read_stops_the_scan(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.repository(tmp)
+            pu.write(os.path.join(root, ".git", "index"), "broken")
+            process = self.scan(root)
+            self.assertEqual(2, process.returncode)
+            self.assertIn("git could not list its files", pu.combined(process))
+
     def test_a_staged_secret_fails_when_the_work_tree_is_clean(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = self.repository(tmp)

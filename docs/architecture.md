@@ -138,6 +138,19 @@ For each step, by entry-month cohort and by segment, channel and region:
   dashboard shows it at the top, as a risk; milestone 4 acts on it.
 - **Renewal timing**: for each renewal opportunity, term end − its `created_at`, in calendar days, so the
   tiers of milestone 4 (90, 60 and 30 days) can be measured from v1 on.
+- **Revenue performance** (owner, 2026-12-19): per calendar quarter and motion (sales: mid-market
+  and enterprise; self-serve: SMB, also a free SMB account that sales converts), the funnel of
+  new customers next to the flywheel of the customer base. The funnel counts new business only
+  (expansion opportunities belong to the flywheel; step C5 above still counts both); won and new
+  ARR count the new terms starting in the quarter, so they agree with the ARR bridge. The
+  flywheel holds start ARR, expansion mid-term (path 1) and at renewal (path 2), contraction,
+  churn, end ARR, NRR and GRR. A rate more than 3 standard errors outside a published benchmark
+  is flagged.
+- **Dashboard pages** (owner, 2026-12-19): (1) Revenue performance: headline figures with the
+  won-but-not-activated risk, "Net new ARR by quarter", and the quarterly funnel + flywheel table
+  per motion; (2) Funnel diagnostics: steps by dimension, trial → paid by channel, hand-off SLAs;
+  (3) Risk and renewals: the accounts still not activated and renewal timing; (4) Definitions and
+  method.
 
 ### 3.4 Signals and expansion (owner, 2026-12-16)
 
@@ -386,7 +399,7 @@ acceptance tests (role C writes the tests from this list):
 | `lifecycle` (stages, steps and SLAs of section 3 as data in `config/lifecycle.toml`) | Every stage has an entry and an exit criterion and an owner; every step of 3.2 links two defined stages; the allowed transitions form the graph of 3.1 and nothing else |
 | `generator` | Same seed and config give byte-identical files; another seed gives different files; every foreign key resolves; every e-mail ends in `@example.com`; every transition is allowed by `lifecycle`; volumes and segment mix within the tolerances above; each planted problem present at its configured size within its tolerance; both expansion paths and their signals present |
 | `warehouse` (load raw CSV into DuckDB; staging models) | Every raw table loads with the schema of 4.1; primary keys unique and not null; dbt tests pass on every model |
-| `marts` (funnel, hand-offs, ARR bridge) | On a hand-built fixture of about 20 records with known answers: conversion rates, medians, 90th percentiles and SLA shares equal the hand calculation; the ARR bridge balances (start + new + expansion − contraction − churn = end) for every month; every step of 3.2 has a row per cohort; the "won but not activated" accounts and their ARR equal the hand calculation |
+| `marts` (funnel, hand-offs, ARR bridge; revenue performance, 2026-12-19, is checked by its own tests, `tests/acceptance/CONTRACT.md` section 9) | On a hand-built fixture of about 20 records with known answers: conversion rates, medians, 90th percentiles and SLA shares equal the hand calculation; the ARR bridge balances (start + new + expansion − contraction − churn = end) for every month; every step of 3.2 has a row per cohort; the "won but not activated" accounts and their ARR equal the hand calculation |
 | `dashboard` (the mart CSVs the Sheet reads) | Hold every step of 3.2 with conversion, time in stage and ARR, an SLA-breach flag per hand-off and for R1, trial → paid by channel, and the "won but not activated" accounts with their count and ARR; both planted problems are the largest gap in their table; the CSVs in git equal what the run writes, so they are never stale |
 | `run` (the one command, also in CI) | From a clean clone, one command ends with exit 0 and the mart CSVs; a second run gives identical outputs |
 

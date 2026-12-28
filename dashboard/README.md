@@ -33,8 +33,8 @@ change takes to reach the Sheet: the design asks the first build to measure it.
 
 ## The report's pages (owner, 2026-12-19)
 
-1. **Revenue performance:** a headline row from `revenue_performance` (new ARR, new customers,
-   win rate, average deal and sales cycle (`median_cycle_days`), each against the same quarter a year earlier) with
+1. **Revenue performance:** two rows of four cards from `revenue_performance` (new ARR, new
+   customers, win rate for sales and for self-serve (owner, 2026-12-28), average deal and sales cycle (`median_cycle_days`), each against the same quarter a year earlier) with
    the count and current ARR of `activation_risk` (won but not activated; the risk stays at the
    top, `docs/architecture.md`, section 3.3); a chart "Net new ARR by quarter" (new and both
    expansions above zero, contraction and churn below, ending ARR as a line); then one table
@@ -42,10 +42,13 @@ change takes to reach the Sheet: the design asks the first build to measure it.
    rate in an untitled column between the two counts it links. The two `activation_risk` cards
    have a red figure and a thin red border. The chart and both tables carry the filter
    "Exclude 2024-Q4" (owner, 2026-12-19 and 2026-12-22): the data starts in December 2024, so
-   that quarter is one month without rates. 2026-Q4 holds October and November only (`complete` = 0).
+   that quarter is one month without rates. 2026-Q4 holds October and November only (`complete` = 0);
+   it stays (owner, 2026-12-28), and the Definitions page says so.
 2. **Funnel diagnostics:** `funnel` by step, all groups together: conversion, median and
    90th-percentile days, won ARR (C5 counts expansion opportunities
-   too: `CONTRACT.md` section 8); trial → paid by channel next
+   too: `CONTRACT.md` section 8; a text box beside the table
+   splits its rate into new sales, new self-serve and expansion deals, typed by hand from the raw data,
+   so it needs a new count whenever the data changes); trial → paid by channel next
    to steps C1 and C3, where the planted leaky channel shows; `handoffs` with the median delay
    against `sla_days` and the breach flag for H1–H3 and R1 by segment and region, where the planted slow hand-off
    shows.

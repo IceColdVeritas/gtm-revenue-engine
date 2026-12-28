@@ -25,7 +25,7 @@ is released (`docs/releases.md`).
 
 The v1 release pull request (branch `v1-release`) is open: README, `docs/answer.md`, the line in
 `docs/releases.md`, the milestone review and the cold read. The four-page Data Studio
-report (rebuilt 2026-12-19, checked in view mode 2026-12-28) is shared and linked in `README.md`. Still to come from the owner: the
+report (rebuilt 2026-12-19, last changed and checked in view mode 2026-12-28) is shared and linked in `README.md`. Still to come from the owner: the
 screenshot for `docs/img/funnel.png` and the demo video, whose link replaces `<DEMO-VIDEO-LINK>`;
 then the release line gets its date. A scan of every blob in git history found no secret (2026-12-28; 403
 blobs at commit 248399e). Two old blobs hold the owner's home folder path: dbt's `run_results.json` from PR 12,
@@ -52,7 +52,8 @@ Only what is still to do or verify; an item is removed once nothing in it is lef
   path, out of `main` (review C24).
 - 2026-Q4 holds October and November only; the owner keeps it in the report and wants December added
   soon. That means moving `as_of` in `config/engine.toml` to 2027-01-01, a fresh run, and a check
-  that the earlier months stay the same.
+  that the earlier months stay the same; the text box "How to read C5" on page 2 of the report and
+  the page 1 cards' quarters are set by hand.
 - Two anchors for the owner (review C24): `docs/architecture.md` still says page 2 shows steps by
   dimension and the cost in pipeline ARR; `tests/acceptance/test_run.py` says "five mart CSVs".
 - `requirements.txt` pins only DuckDB, dbt Core and dbt-duckdb; their own dependencies (57 more) are

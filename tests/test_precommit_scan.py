@@ -434,12 +434,16 @@ class GitIndexTests(ScanRoot, unittest.TestCase):
         # v1 milestone review (LESSONS C24): a forced .env with a short password passed.
         with tempfile.TemporaryDirectory() as tmp:
             root = self.repository(tmp)
+            # As on Linux, where git tells .key from .KEY (LESSONS L4): a Mac must test the same.
+            self.git(root, "config", "core.ignorecase", "false")
             shutil.copy(os.path.join(pu.ROOT, ".gitignore"), os.path.join(root, ".gitignore"))
-            names = [".env", "config/credentials.json", "runs/out.json", "server.key", "sub/Server.KEY"]
+            names = [".env", "config/credentials.json", "runs/out.json", "server.key"]
             for name in names + ["config/plain.json", "src/runs/code.py"]:
                 pu.write(os.path.join(root, *name.split("/")), "{}\n")
             self.git(root, "add", ".")
             self.assertEqual(0, self.scan(root).returncode, "untracked ignored files are no finding")
+            names.append("sub/Server.KEY")  # Linux takes it with a plain add
+            pu.write(os.path.join(root, "sub", "Server.KEY"), "{}\n")
             self.git(root, "add", "-f", ".")
             process = self.scan(root)
             self.assertEqual(1, process.returncode)

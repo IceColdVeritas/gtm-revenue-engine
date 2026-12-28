@@ -11,6 +11,9 @@ diagnostics". The answer is linked at the end of this page.
 
 ![The dashboard](docs/img/funnel.png)
 
+Built by Fidel: I set the design, the metric definitions and the review rules, and made the decisions;
+Claude Code wrote the code.
+
 ## The company
 
 **Tallywick** (invented) sells a finance tool, billed per seat as annual recurring revenue (ARR),
@@ -113,7 +116,8 @@ Limits:
   B2B SaaS figures (vendor and agency data, cited in `docs/architecture.md`, section 4.2), not a real
   company. The other rates, such as SQL → Opportunity, activation and renewal, are assumptions.
 - SMB opportunities come only from accounts whose usage signals interest, so they win far more often
-  (63 %) than the published 31 % for small deals. They lift the win rate of all groups together.
+  (63 %) than the published 31 % for small deals. The report therefore
+  shows the sales and self-serve win rates apart.
 - Business days count Monday to Friday with no holidays, in UTC.
 - In the generated data no account activates after its first 30 days, so every "won but not
   activated" account is still not activated; the marts handle a late activation (a test covers

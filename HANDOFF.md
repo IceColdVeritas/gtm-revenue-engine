@@ -48,15 +48,13 @@ Only what is still to do or verify; an item is removed once nothing in it is lef
   too early. Two literal readings kept: one SDR touch can be the H1 event of two C2 entries, and a
   mid_market contact's Lead re-entry after an edge-2 MQL adds a C2 entry; neither occurs in the data.
 - The v1 release needs the owner's screenshot of the report (`docs/img/funnel.png`) and demo video link.
-- For the owner before the merge (review C24): a merge commit brings commit 2781d7f, with the home
-  folder path, into `main`; a squash merge keeps it out of `main`. The commits also carry the owner's
-  e-mail address, which goes public with the repository.
-- For the owner (review C24): `win_share.smb` in `config/engine.toml` is read by nothing, because SMB
-  opportunities win by `path1_buy_share`; keep that and delete the key, or give SMB a published win
-  rate. In the report: the headline win rate mixes both motions, 2026-Q4 is two months beside full
-  quarters, and C5 on Funnel diagnostics includes expansion. `docs/architecture.md` (an anchor)
-  still says page 2 shows steps by dimension and the cost in pipeline ARR, and that every win rate is
-  set at a published figure; `tests/acceptance/test_run.py` (an anchor) says "five mart CSVs".
+- Merge the v1 release with "Squash and merge": it keeps commit 2781d7f, with the owner's home folder
+  path, out of `main` (review C24).
+- 2026-Q4 holds October and November only; the owner keeps it in the report and wants December added
+  soon. That means moving `as_of` in `config/engine.toml` to 2027-01-01, a fresh run, and a check
+  that the earlier months stay the same.
+- Two anchors for the owner (review C24): `docs/architecture.md` still says page 2 shows steps by
+  dimension and the cost in pipeline ARR; `tests/acceptance/test_run.py` says "five mart CSVs".
 - `requirements.txt` pins only DuckDB, dbt Core and dbt-duckdb; their own dependencies (57 more) are
   resolved again on each install, so CI and the Mac can drift. A full constraints file is the owner's
   decision (review of the warehouse pull request, M3).
@@ -73,6 +71,10 @@ Newest first: each gate the owner approved, each phase the owner let the project
 each exception the owner granted, each change of a role's model, each new tool or dependency, each
 `ruff.toml` change the owner decided, and each deletion the owner approved.
 
+- 2026-12-28: SMB opportunities keep winning about 63 %; `docs/architecture.md` section 4.2 (an
+  anchor) says so and the unused `win_share.smb` is deleted. The report shows the sales and
+  self-serve win rates in separate cards, keeps 2026-Q4, and explains Opportunity → Won. The README
+  names its author by first name. The owner's e-mail address stays in the commit history.
 - 2026-12-19: the report's funnel shows new customers only, expansion goes to the flywheel; a
   quarterly revenue performance table per motion (sales; self-serve, with SMB accounts sales
   converts), funnel columns then flywheel columns, expansion split mid-term and at renewal; a

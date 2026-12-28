@@ -40,14 +40,18 @@ its full 90-day window. Rows of months that are not mature show only what has en
       top, `docs/architecture.md`, section 3.3); a chart "Net new ARR by quarter" (new and both
       expansions above zero, contraction and churn below, ending ARR as a line); then one table
       per motion, one row per quarter, the funnel columns followed by the flywheel columns, each
-      rate in a narrow column between the two counts it links.
+      rate in an untitled column between the two counts it links. The two `activation_risk` cards
+      have a red figure and a thin red border. The chart and both tables carry the filter
+      "Exclude 2024-Q4" (owner, 2026-12-19 and 2026-12-22): the data starts in December 2024, so
+      that quarter is one month without rates.
    2. **Funnel diagnostics:** `funnel` by step and dimension (segment, channel, region,
       segment_region): conversion, median and 90th-percentile days; trial → paid by channel next
       to steps C1 and C3, where the planted leaky channel shows; `handoffs` with the median delay
       against `sla_days` and the breach flag for H1–H3 and R1, where the planted slow hand-off
       shows.
    3. **Risk and renewals:** the list of `activation_risk` accounts still not activated, and
-      `renewal_timing`, the shares opened 90, 60 and 30 days ahead.
+      `renewal_timing`, the share opened 90 or more days ahead and the median days before the
+      term end, with a dropdown for the breakdown, the report's only one.
    4. **Definitions and method:** each metric's definition, the cohort rule, the benchmarks and
       their sources (the volumes count step entries: a contact counts once per step, at its first
       entry, except that each MQL from a free account's signal is a new MQL entry,

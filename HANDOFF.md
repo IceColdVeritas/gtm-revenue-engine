@@ -28,8 +28,8 @@ the engine does, `python3 -m engine run`, the two findings, the report's link an
 release check list of `docs/architecture.md` section 6, "Limits and what broke"), its line in
 `docs/releases.md`, an independent review of the whole diff since the repository's first commit,
 a read of every current document against the code, a cold read of `README.md`, and at most three
-process changes from `docs/LESSONS.md` for the owner. Before it, the owner sets up the Google Sheet
-and the Data Studio report (`dashboard/README.md`). The agent writes all the code (`AGENTS.md`,
+process changes from `docs/LESSONS.md` for the owner. It is started as pull request 15 (branch
+`v1-release`), which takes in `main` once pull request 17 is merged. The agent writes all the code (`AGENTS.md`,
 "How we work"). DuckDB, dbt Core and dbt-duckdb are pinned in `requirements.txt` and installed in
 `.venv/`; CI installs the same file. The generator's seed is 4721, picked once before the first
 full test run (CONTRACT.md, section 11, approved by the owner); never change it to make a check
@@ -47,9 +47,8 @@ Only what is still to do or verify; an item is removed once nothing in it is lef
   mid_market contact's Lead re-entry after an edge-2 MQL adds a C2 entry; neither occurs in the data.
 - 125 dbt build files sit in git under `src/warehouse/data/` (added by mistake in PR 12, LESSONS
   C16); removing them from git needs the owner's approval. Agent, since 2026-12-17.
-- The Data Studio report moves to the four pages of `dashboard/README.md` (agent, in the report's
-  editor; the Sheet needs a `revenue_performance` tab); the v1 release needs its link and
-  screenshots.
+- The Data Studio report has the four pages of `dashboard/README.md` (rebuilt 2026-12-19, checked
+  in view mode 2026-12-22); the v1 release still needs its public link and screenshots (owner).
 - `docs/LESSONS.md` lost its header and rows before C16 in commit f25c678 (rows are only added);
   restoring them from git history is for the owner to decide. Agent, since 2026-12-19.
 - `requirements.txt` pins only DuckDB, dbt Core and dbt-duckdb; their own dependencies (57 more) are

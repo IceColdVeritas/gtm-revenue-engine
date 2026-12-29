@@ -96,7 +96,8 @@ Four pages (each release is checked against this list):
    quarter; and one table per motion (sales, self-serve) that puts the funnel of new customers next
    to the flywheel: expansion, contraction, churn, NRR (net revenue retention) and GRR (gross
    revenue retention). NRR and GRR are per quarter, so they sit near 100 %, not at yearly levels.
-2. **Funnel diagnostics:** every step C1–C7 and TP with conversion, time to convert and won ARR;
+2. **Funnel diagnostics:** one funnel per buying path (sales, self-serve) with the ARR it won; every
+   step C1–C7 and TP by customer segment, with conversion and time to convert;
    trial → paid by channel; every hand-off H1–H3 and the renewal deadline R1 by segment and region,
    with its SLA, median delay and breach flag.
 3. **Risk and renewals:** the list of accounts still not activated, and the share of renewals

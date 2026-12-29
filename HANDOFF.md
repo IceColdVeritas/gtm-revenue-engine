@@ -52,8 +52,7 @@ Only what is still to do or verify; an item is removed once nothing in it is lef
   path, out of `main` (review C24).
 - 2026-Q4 holds October and November only; the owner keeps it in the report and wants December added
   soon. That means moving `as_of` in `config/engine.toml` to 2027-01-01, a fresh run, and a check
-  that the earlier months stay the same; the text box "How to read C5" on page 2 of the report and
-  the page 1 cards' quarters are set by hand.
+  that the earlier months stay the same; the page 1 cards' quarters are set by hand.
 - Two anchors for the owner (review C24): `docs/architecture.md` still says page 2 shows steps by
   dimension and the cost in pipeline ARR; `tests/acceptance/test_run.py` says "five mart CSVs".
 - `requirements.txt` pins only DuckDB, dbt Core and dbt-duckdb; their own dependencies (57 more) are
@@ -72,6 +71,8 @@ Newest first: each gate the owner approved, each phase the owner let the project
 each exception the owner granted, each new tool or dependency, each
 `ruff.toml` change the owner decided, and each deletion the owner approved.
 
+- 2026-12-29: page 2 of the report shows one funnel per buying path, with won ARR once per path, and
+  every title says what its table or chart shows (`dashboard/README.md`).
 - 2026-12-29: series in the report's charts get clearly different hues, no longer shades of blue
   (`dashboard/README.md`, "Colours").
 - 2026-12-28: `AGENTS.md` no longer names a model per role; the owner picks the model per session, and

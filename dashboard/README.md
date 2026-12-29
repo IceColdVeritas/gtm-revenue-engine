@@ -33,8 +33,13 @@ change takes to reach the Sheet: the design asks the first build to measure it.
 
 ## The report's pages (owner, 2026-12-19)
 
+**Titles (owner, 2026-12-29):** 24 px bold; first the subject in capitals, then in plain words what
+the table or chart shows.
+
 **Colours (owner, 2026-12-29):** series side by side or stacked get different hues, never shades of
-one. Red means risk or loss, nothing else. A chart with one series is blue `#257de0`. Page 1's
+one. Red means risk or loss, nothing else. A bar chart with one series is blue `#257de0`.
+Each buying path keeps its own colour in titles, headers, funnels and cards: sales navy `#1f4e9e`,
+self-serve green `#008566`. Page 1's
 chart: new ARR blue, expansion mid-term yellow `#f2a600`, expansion at renewal green `#008a17`,
 contraction purple `#6a4ce2`, churn red `#ec4647`, ending ARR a near-black line. Page 3's chart by
 month colours by bar order, so every choice in the dropdown gets its own hues (first three: blue,
@@ -43,7 +48,7 @@ orange `#f47230`, aqua `#00b894`). Rates in tables are plain numbers, without sh
 1. **Revenue performance:** two rows of four cards from `revenue_performance` (new ARR, new
    customers, win rate for sales and for self-serve (owner, 2026-12-28), average deal and sales cycle (`median_cycle_days`), each against the same quarter a year earlier) with
    the count and current ARR of `activation_risk` (won but not activated; the risk stays at the
-   top, `docs/architecture.md`, section 3.3); a chart "Net new ARR by quarter" (new and both
+   top, `docs/architecture.md`, section 3.3); a chart of net new ARR by quarter (new and both
    expansions above zero, contraction and churn below, ending ARR as a line); then one table
    per motion, one row per quarter, the funnel columns followed by the flywheel columns, each
    rate in an untitled column between the two counts it links. The two `activation_risk` cards
@@ -51,12 +56,14 @@ orange `#f47230`, aqua `#00b894`). Rates in tables are plain numbers, without sh
    "Exclude 2024-Q4" (owner, 2026-12-19 and 2026-12-22): the data starts in December 2024, so
    that quarter is one month without rates. 2026-Q4 holds October and November only (`complete` = 0);
    it stays (owner, 2026-12-28), and the Definitions page says so.
-2. **Funnel diagnostics:** `funnel` by step, all groups together: conversion, median and
-   90th-percentile days, won ARR (C5 counts expansion opportunities
-   too: `CONTRACT.md` section 8; a text box beside the table
-   splits its rate into new sales, new self-serve and expansion deals, typed by hand from the raw data,
-   so it needs a new count whenever the data changes); trial → paid by channel next
-   to steps C1 and C3, where the planted leaky channel shows; `handoffs` with the median delay
+2. **Funnel diagnostics:** two funnels from `funnel`, one per buying path (owner, 2026-12-29):
+   sales with the entries of C1, C2, C4, C5 and C6, self-serve (SMB) with C1, C2 + C3 and C6. Won ARR
+   shows once per path, on a card below its funnel (the `won_arr` of C6): per step it rises at C6,
+   because self-serve customers skip C2, C4 and C5, and cannot be read. Two notes: the counts cover
+   months with their full 90 days, and opportunities (C5) also count expansion (`CONTRACT.md`
+   section 8); the self-serve funnel includes SMB customers sales converted. Then one table, every
+   step by segment: entered, conversion, median days; trial → paid by channel, table and chart,
+   where the planted leaky channel shows; `handoffs` with the median delay
    against `sla_days` and the breach flag for H1–H3 and R1 by segment and region, where the planted slow hand-off
    shows.
 3. **Risk and renewals:** the list of `activation_risk` accounts still not activated, and

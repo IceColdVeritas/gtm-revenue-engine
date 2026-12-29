@@ -22,7 +22,7 @@ MQL = (open + won + lost ARR) ÷ MQLs; EMEA: 2,045,700 ÷ 740 = 2,764. The cost:
 pipeline per MQL of APAC and NA together ($5,443), EMEA's 740 MQLs would have brought about $1.98M
 more pipeline ((5,443.32 − 2,764.46) × 740). Where to see it: the
 Funnel diagnostics page, hand-offs table: the red H1 row. The conversion and the pipeline per MQL
-are in the CSV only; the report shows C2 for all groups together.
+by region are in the CSV only; the report shows C2 by segment.
 
 ## 2. A leaky trial in paid social
 
@@ -38,4 +38,4 @@ configured one third (each trial is drawn at random, so the result lands near it
 cost: at the other channels' rate, paid social would have brought about 493 more customers
 (3,897 × 20.49 % − 306). Paid social's 3,897 sign-ups are above the others' mean of 2,653.25
 (10,613 ÷ 4). Where to see it: the Funnel diagnostics page, trial to
-paid by channel: the red bar, below steps C1 and C3.
+paid by channel: the red bar.

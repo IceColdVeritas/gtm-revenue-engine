@@ -9,7 +9,7 @@ Automation come in the next milestones.
 Can you spot them in under 5 minutes? Start on the page "Funnel
 diagnostics". The answer is linked at the end of this page.
 
-![The dashboard](docs/img/funnel.png)
+![Funnel diagnostics page: the sales funnel and the self-serve funnel, each with the ARR it won](docs/img/funnel.png)
 
 Built by Fidel: I set the design, the metric definitions and the review rules, and made the decisions;
 Claude Code wrote the code.

@@ -26,7 +26,7 @@ is released (`docs/releases.md`).
 The v1 release pull request (branch `v1-release`) is open: README, `docs/answer.md`, the line in
 `docs/releases.md`, the milestone review and the cold read. The four-page Data Studio
 report (rebuilt 2026-12-19, last changed and checked in view mode 2026-12-29) is shared and linked in `README.md`. Still to come from the owner: the
-screenshot for `docs/img/funnel.png` and the demo video, whose link replaces `<DEMO-VIDEO-LINK>`;
+demo video, whose link replaces `<DEMO-VIDEO-LINK>`;
 then the release line gets its date. A scan of every blob in git history found no secret (2026-12-28; 403
 blobs at commit 248399e). Two old blobs hold the owner's home folder path: dbt's `run_results.json` from PR 12,
 which the history keeps (owner, 2026-12-18), and `docs/report-guide.md` in commit 2781d7f, on this
@@ -47,7 +47,7 @@ Only what is still to do or verify; an item is removed once nothing in it is lef
   90 days while maturity uses `cohort_window_days`, so a window below 90 would mark TP cohorts mature
   too early. Two literal readings kept: one SDR touch can be the H1 event of two C2 entries, and a
   mid_market contact's Lead re-entry after an edge-2 MQL adds a C2 entry; neither occurs in the data.
-- The v1 release needs the owner's screenshot of the report (`docs/img/funnel.png`) and demo video link.
+- The v1 release needs the owner's demo video link.
 - Merge the v1 release with "Squash and merge": it keeps commit 2781d7f, with the owner's home folder
   path, out of `main` (review C24).
 - 2026-Q4 holds October and November only; the owner keeps it in the report and wants December added

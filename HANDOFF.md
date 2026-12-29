@@ -25,7 +25,7 @@ is released (`docs/releases.md`).
 
 The v1 release pull request (branch `v1-release`) is open: README, `docs/answer.md`, the line in
 `docs/releases.md`, the milestone review and the cold read. The four-page Data Studio
-report (rebuilt 2026-12-19, last changed and checked in view mode 2026-12-28) is shared and linked in `README.md`. Still to come from the owner: the
+report (rebuilt 2026-12-19, last changed and checked in view mode 2026-12-29) is shared and linked in `README.md`. Still to come from the owner: the
 screenshot for `docs/img/funnel.png` and the demo video, whose link replaces `<DEMO-VIDEO-LINK>`;
 then the release line gets its date. A scan of every blob in git history found no secret (2026-12-28; 403
 blobs at commit 248399e). Two old blobs hold the owner's home folder path: dbt's `run_results.json` from PR 12,
@@ -72,6 +72,8 @@ Newest first: each gate the owner approved, each phase the owner let the project
 each exception the owner granted, each new tool or dependency, each
 `ruff.toml` change the owner decided, and each deletion the owner approved.
 
+- 2026-12-29: series in the report's charts get clearly different hues, no longer shades of blue
+  (`dashboard/README.md`, "Colours").
 - 2026-12-28: `AGENTS.md` no longer names a model per role; the owner picks the model per session, and
   a change of model is no longer recorded here.
 - 2026-12-28: SMB opportunities keep winning about 63 %; `docs/architecture.md` section 4.2 (an

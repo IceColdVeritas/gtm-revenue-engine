@@ -33,6 +33,13 @@ change takes to reach the Sheet: the design asks the first build to measure it.
 
 ## The report's pages (owner, 2026-12-19)
 
+**Colours (owner, 2026-12-29):** series side by side or stacked get different hues, never shades of
+one. Red means risk or loss, nothing else. A chart with one series is blue `#257de0`. Page 1's
+chart: new ARR blue, expansion mid-term yellow `#f2a600`, expansion at renewal green `#008a17`,
+contraction purple `#6a4ce2`, churn red `#ec4647`, ending ARR a near-black line. Page 3's chart by
+month colours by bar order, so every choice in the dropdown gets its own hues (first three: blue,
+orange `#f47230`, aqua `#00b894`). Rates in tables are plain numbers, without shading.
+
 1. **Revenue performance:** two rows of four cards from `revenue_performance` (new ARR, new
    customers, win rate for sales and for self-serve (owner, 2026-12-28), average deal and sales cycle (`median_cycle_days`), each against the same quarter a year earlier) with
    the count and current ARR of `activation_risk` (won but not activated; the risk stays at the

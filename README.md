@@ -2,12 +2,12 @@
 
 A working B2B SaaS revenue engine, from lead to renewal, on synthetic data: it generates 24 months
 of a fictional company, builds a warehouse with tested SQL models, and feeds a dashboard that shows
-where the funnel leaks. v1 is the RevOps foundation; GTM Engineering and Marketing
+where the funnel leaks. v1 is the RevOps foundation, v1.1 adds a check on outside data; GTM Engineering and Marketing
 Automation come in the next milestones.
 
 **[Find the leak: open the dashboard](https://datastudio.google.com/reporting/43cd1c59-3afe-40b5-b3c3-c6cc7f5805c3)**. Two problems are planted in the data.
 Can you spot them in under 5 minutes? Start on the page "Funnel
-diagnostics". The answer is linked at the end of this page.
+diagnostics"; the table below explains its codes. The answer is linked at the end of this page.
 
 ![Funnel diagnostics page: the sales funnel and the self-serve funnel, each with the ARR it won](docs/img/funnel.png)
 
@@ -17,16 +17,16 @@ Claude Code wrote the code.
 ## The company
 
 **Tallywick** (invented) sells a finance tool, billed per seat as annual recurring revenue (ARR),
-to three segments: SMB buys on its own after a 14-day trial; Mid-market and Enterprise buy through
-sales. The lifecycle has 11 stages, from Lead to Renewed, Expanded or Churned; each lead follows one
+to three segments: SMB mostly buys on its own after a 14-day trial (free accounts whose usage
+signals interest go to sales); Mid-market and Enterprise buy through sales. The lifecycle has 11 stages, from Lead to Renewed, Expanded or Churned; each lead follows one
 path through them, and every hand-off between teams has a deadline (an SLA). Customers expand
 during a term, when their usage grows, or at renewal. The rules live in
 [`docs/architecture.md`](docs/architecture.md), section 3, and as data in
 [`config/lifecycle.toml`](config/lifecycle.toml).
 
-The dashboard names each step and deadline by a short code:
+The dashboard's step and hand-off tables use these short codes:
 
-| Code | Step | Owner of the next stage |
+| Code | Step or deadline | Who is responsible |
 |---|---|---|
 | C1 | Lead → MQL (marketing-qualified lead) | Marketing |
 | C2 | MQL → SQL (sales-qualified lead): Mid-market and Enterprise, plus SMB free accounts whose usage signals interest | SDR (sales development rep) |
@@ -44,7 +44,7 @@ The dashboard names each step and deadline by a short code:
 A hand-off is breached (the red rows) when its median delay is longer than the SLA; the share that met
 the SLA is shown beside it.
 
-A cohort is the month an entity entered a step; `cohort_month = all` pools the months that have
+A cohort is everyone who entered a step in the same month; in the CSV files, `cohort_month = all` pools the months that have
 had their full 90 days to convert. Channels: five bring leads and trials (organic and paid search,
 paid social, referral, events); `outbound` reaches Mid-market and Enterprise; `product` marks people who join
 through the product (users added to an account, a free account's signal).
@@ -60,7 +60,7 @@ flowchart LR
 
 1. **Generator** (`src/engine/generator.py`): 25,000 accounts, 100,000 contacts and about
    50,000 stage changes, seeded, so the same seed gives byte-identical files. Its design parameters are in
-   [`config/engine.toml`](config/engine.toml).
+   [`config/engine.toml`](config/engine.toml) (spoiler: they name the two planted problems).
 2. **Warehouse** (`src/warehouse/`): DuckDB and dbt load the raw files, test every primary key, and build
    six marts: the funnel by step, the hand-offs against their SLAs, the ARR bridge, renewal timing,
    the accounts won but never activated, and the quarterly revenue performance per motion.
@@ -72,11 +72,12 @@ flowchart LR
 Python 3.11 on macOS or Linux; everything is free and runs offline after the install.
 
 ```bash
+git clone https://github.com/IceColdVeritas/gtm-revenue-engine && cd gtm-revenue-engine
 python3.11 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
 PYTHONPATH=src .venv/bin/python -m engine run
 ```
 
-The first command installs the pinned DuckDB and dbt; the second regenerates the data and
+The second line installs the pinned DuckDB and dbt; the third regenerates the data and
 rebuilds every mart into `dashboard/data/` (about 10 seconds). To run the linter and all tests,
 among them 93 acceptance tests written from the design before the code:
 
@@ -93,8 +94,8 @@ Five pages (each release is checked against this list):
 
 1. **Revenue performance:** the headline figures; at the top, the accounts won but not activated
    (fewer than 3 key actions in their first 30 days), their count and ARR at risk; net new ARR by
-   quarter; and one table per motion (sales, self-serve) that puts the funnel of new customers next
-   to the flywheel: expansion, contraction, churn, NRR (net revenue retention) and GRR (gross
+   quarter; and one table per buying path (sales, self-serve) that puts the funnel of new customers next
+   to what existing customers do: expansion, contraction, churn, NRR (net revenue retention) and GRR (gross
    revenue retention). NRR and GRR are per quarter, so they sit near 100 %, not at yearly levels.
 2. **Funnel diagnostics:** one funnel per buying path (sales, self-serve) with the ARR it won; every
    step C1–C7 and TP by customer segment, with conversion and time to convert;
@@ -113,20 +114,21 @@ month, the ARR bridge by month, and renewals opened 60 and 30 days ahead.
 
 Limits:
 
-- The data is synthetic. As a check that the engine is not tuned to its own data, it also runs on a
-  synthetic dataset made by someone else, [leadforge](https://github.com/leadforge-dev/leadforge-datasets)
-  by Shay Palachy Affek (MIT licence). Its results equal a separate count from the dataset's files, and
-  it exposed two
-  assumptions, both fixed: a channel the engine did not know vanished from the breakdown, and an account
-  was expected to win only one new deal. The dataset covers only MQL → SQL, new revenue and, in part, the win rate; the other steps are marked
-  as not covered in [`dashboard/outside/`](dashboard/outside/). Run it with
-  `PYTHONPATH=src .venv/bin/python -m engine outside`.
+- The data is synthetic. To test the engine on data it was not built around, it also runs on
+  [leadforge](https://github.com/leadforge-dev/leadforge-datasets), a synthetic dataset by Shay Palachy
+  Affek (MIT licence). That exposed two wrong assumptions, both fixed: a channel the engine did not know
+  vanished from the breakdown, and an account was expected to win only one new deal. The results equal a
+  separate count from the dataset's files. leadforge covers MQL → SQL and new revenue; its win rate is only
+  a lower bound, because many deals are still open when the data ends. The other steps are marked as not
+  covered in [`dashboard/outside/`](dashboard/outside/). Run it with
+  `PYTHONPATH=src .venv/bin/python -m engine outside`; it replaces the local warehouse file, so run
+  `engine run` again afterwards.
 - Lead → MQL, MQL → SQL, trial → paid and the Mid-market and Enterprise win rates follow published
   B2B SaaS figures (vendor and agency data, cited in `docs/architecture.md`, section 4.2), not a real
   company. The other rates, such as SQL → Opportunity, activation and renewal, are assumptions.
 - SMB opportunities come only from accounts whose usage signals interest, so they win far more often
   (63 %) than the published 31 % for small deals. The report therefore
-  shows the sales and self-serve win rates apart.
+  shows their win rate (the self-serve card) apart from that of Mid-market and Enterprise.
 - Business days count Monday to Friday with no holidays, in UTC.
 - In the generated data no account activates after its first 30 days, so every "won but not
   activated" account is still not activated; the marts handle a late activation (a test covers
@@ -136,8 +138,9 @@ Limits:
 What broke while building v1, each with the check that now catches it (the row numbers are those of
 [`docs/LESSONS.md`](docs/LESSONS.md), not step codes):
 
-- Expansion deals sat in the new-customer funnel, which flattered it. The quarterly table now counts
-  new customers only, and expansion has its own columns (row L1).
+- Expansion deals sat in the new-customer funnel, which flattered it. The quarterly tables on
+  page 1 now count new customers only, and expansion has its own columns (row L1). The funnel on page 2
+  still counts expansion opportunities, and says so in a note.
 - MQLs that sales never touched were left out of the median delay in a test. They now count as
   infinitely late (row C9).
 - Mid-market Lead → MQL was set above its published range; a test now compares the rates with the
@@ -147,7 +150,7 @@ What broke while building v1, each with the check that now catches it (the row n
 
 ## Demo
 
-[Watch the demo video](https://www.loom.com/share/d877f9e649da497f8d1d90072162390b) (about 3 minutes; it gives away the answer).
+[Watch the demo video](https://www.loom.com/share/d877f9e649da497f8d1d90072162390b) (about 3 minutes, recorded before page 5 was added; it gives away the answer).
 
 ## More
 

@@ -43,7 +43,7 @@ jobs:
         run: ./tools/run_all.sh
 
   main-guard:
-    # GitHub offers no branch protection for this private repository on its plan. This job cannot
+    # This repository has no branch protection. This job cannot
     # stop a commit that reaches main without a pull request; it fails, and GitHub emails the
     # owner, when a push to main was forced or brings a commit no merged pull request contains
     # (tools/check_main_push.py).

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """CI check of every push to main: main changes only through merged pull requests.
 
-GitHub offers no branch protection for this private repository on its plan, so a commit can reach
+This repository has no branch protection, so a commit can reach
 main without a pull request (AGENTS.md, Guards). This check cannot stop that; it fails, and
 GitHub emails the owner, when a push to main
 

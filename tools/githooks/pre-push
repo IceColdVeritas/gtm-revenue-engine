@@ -1,7 +1,7 @@
 #!/bin/sh
 # Refuse a push to main from this clone: main changes only through a merged pull request
-# (AGENTS.md, Guards). GitHub offers no branch protection for this private repository on its
-# plan; this hook stops the push on this machine, and CI's main-guard job reports one that came
+# (AGENTS.md, Guards). This repository has no branch
+# protection; this hook stops the push on this machine, and CI's main-guard job reports one that came
 # from anywhere else. Turn it on once per clone: git config core.hooksPath tools/githooks
 # Branches and tags push as usual.
 while read -r local_ref local_sha remote_ref remote_sha; do

@@ -23,13 +23,14 @@ mature months only; a cohort month is mature once its last entrant had its full 
 `dashboard/outside/` holds what the same marts find in leadforge, a synthetic dataset made by someone
 else (`outside_data/leadforge/SOURCE.md`); `PYTHONPATH=src .venv/bin/python -m engine outside` writes
 it. `coverage.csv` says for each step whether that dataset covers it and why not; `results.csv` holds
-the covered steps only. There, `value` is a rate for `mql_to_sql` and `opportunity_to_won` (January 2024
-cohort), a count for `won_deals`, dollars as the author estimates them for `new_arr` and `avg_deal_arr` (their mean, 61,033, is above the
+the covered steps only. There, `value` is a rate for `mql_to_sql` and `opportunity_to_won` (leads and
+deals that started in January 2024), a count for `won_deals`, dollars as the author estimates them for `new_arr` and `avg_deal_arr` (the mean of all 4,641 deals, 61,033, is above the
 42,000 its description gives), and days for
 `median_cycle_days`. `mql_to_sql` uses the dataset's SQL flag; it has no SQL date, so the opportunity's stands in. **The two
 quarters are no trend:** all leads come from January 2024 and are followed for 90 days, so a deal closed
-in April had a long cycle by design, 2024-Q2 holds April only, and the cycle leaves out deals still open. The win rate is a lower bound: 1,169 of the 2,386 deals
-of that cohort were still open when the data ends. The report's page 5 shows both tables.
+in April tends to have a longer cycle, 2024-Q2 holds April only, and the cycle leaves out deals still open. The win rate is a lower bound: 1,169 of the 2,386 deals
+opened in January were still open when the data ends. It leaves out the 2,250 opened in February and March, while the
+quarters count all 1,049 wins: 575 of those January deals, 469 from later deals and 5 won without an SQL. The report's page 5 shows both tables.
 
 `outside` replaces the local `data/warehouse.duckdb` with leadforge's rows, among them marts whose steps
 it does not cover; run `python3 -m engine run` again before you query that file for Tallywick.

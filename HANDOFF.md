@@ -51,13 +51,17 @@ Only what is still to do or verify; an item is removed once nothing in it is lef
   90 days while maturity uses `cohort_window_days`, so a window below 90 would mark TP cohorts mature
   too early. Two literal readings kept: one SDR touch can be the H1 event of two C2 entries, and a
   mid_market contact's Lead re-entry after an edge-2 MQL adds a C2 entry; neither occurs in the data.
+- For the owner (review C28 and cold read C29): whether to turn on branch protection for `main`, now
+  that the repository is public (main-guard only reports), and whether the repository gets a licence
+  of its own.
 - Measure how long a pushed CSV change takes to reach the Sheet and the report (`docs/architecture.md`,
   section 5.2): possible at the next data change, for example the December data below.
 - 2026-Q4 holds October and November only; the owner keeps it in the report and wants December added
   soon. That means moving `as_of` in `config/engine.toml` to 2027-01-01, a fresh run, and a check
   that the earlier months stay the same; the page 1 cards' quarters are set by hand.
-- Two anchors for the owner (review C24): `docs/architecture.md` still says page 2 shows steps by
-  dimension and the cost in pipeline ARR; `tests/acceptance/test_run.py` says "five mart CSVs".
+- Two anchors for the owner (reviews C24, C28): `docs/architecture.md` still says page 2 shows steps by
+  dimension and the cost in pipeline ARR, that the report has four pages (section 3.3) and that the
+  place of the demo videos is open (it is Loom); `tests/acceptance/test_run.py` says "five mart CSVs".
 - `requirements.txt` pins only DuckDB, dbt Core and dbt-duckdb; their own dependencies (57 more) are
   resolved again on each install, so CI and the Mac can drift. A full constraints file is the owner's
   decision (review of the warehouse pull request, M3).
@@ -156,5 +160,5 @@ each exception the owner granted, each new tool or dependency, each
 
 ## Current phase
 
-Lean track, step 2: building v1. Load: `docs/architecture.md`; `rules.md` of agent-build-framework at the
+v1.1 is released; the strategy step is next ("Next task"). Load: `docs/architecture.md`; `rules.md` of agent-build-framework at the
 commit `AGENTS.md` names, and its `current-setup.md` when a model or tool is chosen.

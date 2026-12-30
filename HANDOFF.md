@@ -18,16 +18,16 @@ built and all acceptance tests pass. The sixth mart, `revenue_performance` (2026
 points to it. The template's checks and rules were cut back to a one-page `AGENTS.md`, the secret
 scan, the guard on `main` and Ruff (owner, 2026-12-16); 50 tests guard them. Role C's 70
 acceptance tests for v1 are in `tests/acceptance/` (anchors; `CONTRACT.md` is their contract,
-`README.md` explains each in plain words); none skips since v1. No milestone
-is released (`docs/releases.md`).
+`README.md` explains each in plain words); none skips since v1. v1 is
+released once the owner merges its pull request (`docs/releases.md`).
 
 ## Next task
 
 The v1 release pull request (branch `v1-release`) is open: README, `docs/answer.md`, the line in
 `docs/releases.md`, the milestone review and the cold read. The four-page Data Studio
-report (rebuilt 2026-12-19, last changed and checked in view mode 2026-12-29) is shared and linked in `README.md`. Still to come from the owner: the
-demo video, whose link replaces `<DEMO-VIDEO-LINK>`;
-then the release line gets its date. A scan of every blob in git history found no secret (2026-12-28; 403
+report (rebuilt 2026-12-19, last changed and checked in view mode 2026-12-29) is shared and linked in `README.md`, as is the owner's
+demo video (Loom, 2026-12-30). Everything is in; the owner merges. If that is after 2026-12-30, correct
+the date in `docs/releases.md`. A scan of every blob in git history found no secret (2026-12-28; 403
 blobs at commit 248399e). Two old blobs hold the owner's home folder path: dbt's `run_results.json` from PR 12,
 which the history keeps (owner, 2026-12-18), and `docs/report-guide.md` in commit 2781d7f, on this
 branch only (open item). The repository goes public after the merge (`docs/architecture.md`, section 8); then the
@@ -47,7 +47,9 @@ Only what is still to do or verify; an item is removed once nothing in it is lef
   90 days while maturity uses `cohort_window_days`, so a window below 90 would mark TP cohorts mature
   too early. Two literal readings kept: one SDR touch can be the H1 event of two C2 entries, and a
   mid_market contact's Lead re-entry after an edge-2 MQL adds a C2 entry; neither occurs in the data.
-- The v1 release needs the owner's demo video link.
+- The demo video was recorded before the merge, so it shows `main`'s old README ("under construction").
+  The owner decides whether to record it again before the repository goes public; a new link goes
+  into `README.md`, "Demo".
 - Merge the v1 release with "Squash and merge": it keeps commit 2781d7f, with the owner's home folder
   path, out of `main` (review C24).
 - 2026-Q4 holds October and November only; the owner keeps it in the report and wants December added

@@ -76,7 +76,7 @@ sql_share_by_delay = { 0 = 0.42, 1 = 0.42, 2 = 0.32, 3 = 0.32, 4 = 0.18 }
 sql_share_slow = 0.05          # a longer delay
 sql_to_opportunity = 0.75
 h2_delay = { 0 = 0.3, 1 = 0.3, 2 = 0.2, 3 = 0.1, 4 = 0.1 }
-win_share = { smb = 0.31, mid_market = 0.24, enterprise = 0.18 }
+win_share = { mid_market = 0.24, enterprise = 0.18 }  # smb deals follow [answer_key] path1_buy_share
 close_days = [20, 90]
 
 # --- Plans, seats and ARR (whole US dollars a year) -------------------------------------------

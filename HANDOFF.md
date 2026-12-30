@@ -16,24 +16,26 @@ CSVs in `dashboard/data/`, set-up steps for the Sheet and Data Studio in `dashbo
 built and all acceptance tests pass. The sixth mart, `revenue_performance` (2026-12-19), has its contract in
 `CONTRACT.md` section 9 and is tested by `tests/test_revenue_performance.py` and a dbt unit test. No live runs. `docs/architecture.md` is approved (merged 2026-12-16) and is an anchor; the charter
 points to it. The template's checks and rules were cut back to a one-page `AGENTS.md`, the secret
-scan, the guard on `main` and Ruff (owner, 2026-12-16); 46 tests guard them. Role C's 70
+scan, the guard on `main` and Ruff (owner, 2026-12-16); 50 tests guard them. Role C's 70
 acceptance tests for v1 are in `tests/acceptance/` (anchors; `CONTRACT.md` is their contract,
-`README.md` explains each in plain words); they skip until each module's file exists. No milestone
-is released (`docs/releases.md`).
+`README.md` explains each in plain words); none skips since v1. v1 is
+released once the owner merges its pull request (`docs/releases.md`).
 
 ## Next task
 
-The v1 release pull request (`AGENTS.md`, "Reviews", per milestone): the root `README.md` (what
-the engine does, `python3 -m engine run`, the two findings, the report's link and screenshots, the
-release check list of `docs/architecture.md` section 6, "Limits and what broke"), its line in
-`docs/releases.md`, an independent review of the whole diff since the repository's first commit,
-a read of every current document against the code, a cold read of `README.md`, and at most three
-process changes from `docs/LESSONS.md` for the owner. It is started as pull request 15 (branch
-`v1-release`), which takes in `main` once pull request 17 is merged. The agent writes all the code (`AGENTS.md`,
-"How we work"). DuckDB, dbt Core and dbt-duckdb are pinned in `requirements.txt` and installed in
-`.venv/`; CI installs the same file. The generator's seed is 4721, picked once before the first
-full test run (CONTRACT.md, section 11, approved by the owner); never change it to make a check
-pass.
+The v1 release pull request (branch `v1-release`) is open: README, `docs/answer.md`, the line in
+`docs/releases.md`, the milestone review and the cold read. The four-page Data Studio
+report (rebuilt 2026-12-19, last changed and checked in view mode 2026-12-29) is shared and linked in `README.md`, as is the owner's
+demo video (Loom, 2026-12-30). Everything is in; the owner merges. If that is after 2026-12-30, correct
+the date in `docs/releases.md`. A scan of every blob in git history found no secret (2026-12-28; 403
+blobs at commit 248399e). Two old blobs hold the owner's home folder path: dbt's `run_results.json` from PR 12,
+which the history keeps (owner, 2026-12-18), and `docs/report-guide.md` in commit 2781d7f, on this
+branch only (open item). The repository goes public after the merge (`docs/architecture.md`, section 8); then the
+Sheet switches to `IMPORTDATA` (`dashboard/README.md`). After v1: v1.1, the outside-data check
+(`docs/architecture.md`, section 6). The agent writes all the code (`AGENTS.md`, "How we work").
+DuckDB, dbt Core and dbt-duckdb are pinned in `requirements.txt` and installed in `.venv/`; CI
+installs the same file. The generator's seed is 4721 (CONTRACT.md, section 11, approved by the
+owner); never change it to make a check pass.
 
 ## Open items
 
@@ -45,12 +47,16 @@ Only what is still to do or verify; an item is removed once nothing in it is lef
   90 days while maturity uses `cohort_window_days`, so a window below 90 would mark TP cohorts mature
   too early. Two literal readings kept: one SDR touch can be the H1 event of two C2 entries, and a
   mid_market contact's Lead re-entry after an edge-2 MQL adds a C2 entry; neither occurs in the data.
-- 125 dbt build files sit in git under `src/warehouse/data/` (added by mistake in PR 12, LESSONS
-  C16); removing them from git needs the owner's approval. Agent, since 2026-12-17.
-- The Data Studio report has the four pages of `dashboard/README.md` (rebuilt 2026-12-19, checked
-  in view mode 2026-12-22); the v1 release still needs its public link and screenshots (owner).
-- `docs/LESSONS.md` lost its header and rows before C16 in commit f25c678 (rows are only added);
-  restoring them from git history is for the owner to decide. Agent, since 2026-12-19.
+- The demo video was recorded before the merge, so it shows `main`'s old README ("under construction").
+  The owner decides whether to record it again before the repository goes public; a new link goes
+  into `README.md`, "Demo".
+- Merge the v1 release with "Squash and merge": it keeps commit 2781d7f, with the owner's home folder
+  path, out of `main` (review C24).
+- 2026-Q4 holds October and November only; the owner keeps it in the report and wants December added
+  soon. That means moving `as_of` in `config/engine.toml` to 2027-01-01, a fresh run, and a check
+  that the earlier months stay the same; the page 1 cards' quarters are set by hand.
+- Two anchors for the owner (review C24): `docs/architecture.md` still says page 2 shows steps by
+  dimension and the cost in pipeline ARR; `tests/acceptance/test_run.py` says "five mart CSVs".
 - `requirements.txt` pins only DuckDB, dbt Core and dbt-duckdb; their own dependencies (57 more) are
   resolved again on each install, so CI and the Mac can drift. A full constraints file is the owner's
   decision (review of the warehouse pull request, M3).
@@ -63,10 +69,20 @@ Only what is still to do or verify; an item is removed once nothing in it is lef
 
 ## Owner approvals
 
-Newest first, only added: each gate the owner approved, each phase the owner let the project skip,
-each exception the owner granted, each change of a role's model, each new tool or dependency, each
+Newest first: each gate the owner approved, each phase the owner let the project skip,
+each exception the owner granted, each new tool or dependency, each
 `ruff.toml` change the owner decided, and each deletion the owner approved.
 
+- 2026-12-29: page 2 of the report shows one funnel per buying path, with won ARR once per path, and
+  every title says what its table or chart shows (`dashboard/README.md`).
+- 2026-12-29: series in the report's charts get clearly different hues, no longer shades of blue
+  (`dashboard/README.md`, "Colours").
+- 2026-12-28: `AGENTS.md` no longer names a model per role; the owner picks the model per session, and
+  a change of model is no longer recorded here.
+- 2026-12-28: SMB opportunities keep winning about 63 %; `docs/architecture.md` section 4.2 (an
+  anchor) says so and the unused `win_share.smb` is deleted. The report shows the sales and
+  self-serve win rates in separate cards, keeps 2026-Q4, and explains Opportunity → Won. The README
+  names its author by first name. The owner's e-mail address stays in the commit history.
 - 2026-12-19: the report's funnel shows new customers only, expansion goes to the flywheel; a
   quarterly revenue performance table per motion (sales; self-serve, with SMB accounts sales
   converts), funnel columns then flywheel columns, expansion split mid-term and at renewal; a
@@ -78,6 +94,15 @@ each exception the owner granted, each change of a role's model, each new tool o
 - 2026-12-18: baseline rates from published ranges and figures, 25,000 accounts; history plus a third
   simulated year per fix; the month-end-close market; a strategy step and a retention and
   unit-economics step before milestone 2; no cross-sell (`docs/architecture.md`, section 8).
+- 2026-12-18: keep git history as it is: the old blob with the owner's home folder path stays (it
+  holds no secret; rewriting `main` would need a force-push).
+- 2026-12-18: edit `tests/acceptance/README.md` (an anchor): it said most tests skip; none does
+  since v1 (review C19). Share the report as "anyone with the link can view"; remove its unused
+  filter "Trials only (step TP)".
+- 2026-12-17: two process changes from the v1 release in `AGENTS.md`, "Pull requests": stage files
+  by name, and check a pull request is open before pushing to its branch.
+- 2026-12-17: delete the 125 dbt build files under `src/warehouse/data/` that PR 12 added by
+  mistake (LESSONS C16, C18).
 - 2026-12-17: edit the acceptance test `tests/acceptance/test_warehouse.py` (an anchor): its
   queries name contract columns unquoted, and DuckDB 2.0.1 reads the column `at` as a keyword.
 - 2026-12-17: the agent writes all the code; the owner no longer writes a piece of each build

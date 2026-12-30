@@ -7,7 +7,7 @@ GitHub emails the owner, when a push to main
 
 - was forced (main was rewound or rewritten), or
 - does not move main forward from where it was (the compare is not "ahead"), or
-- brings any commit that no merged pull request contains.
+- brings any commit that no pull request merged into main contains.
 
 One push passes without a pull request: the one that creates main with a root commit (no parent),
 as GitHub does when it makes a project's repository from the template. Nothing was on main yet.
@@ -53,12 +53,32 @@ def check(before, after, forced, repo, api=gh_api):
         if not api("repos/%s/commits/%s" % (repo, after)).get("parents"):
             return []  # main created with a root commit: a new repository
         commits = [after]
-    problems = []
+    into_main, missing = set(), []
     for sha in commits:
         pulls = api("repos/%s/commits/%s/pulls" % (repo, sha))
-        if not any(pull.get("merged_at") for pull in pulls):
-            problems.append("%s reached main without a merged pull request" % sha[:12])
-    return problems
+        numbers = {pull["number"] for pull in pulls if pull.get("merged_at") and pull["base"]["ref"] == "main"}
+        into_main |= numbers
+        if not numbers:
+            missing.append(sha)
+    if missing:
+        # A stacked pull request: GitHub names only the one into the feature branch for its
+        # commits, but the pull request that brought that branch into main lists them.
+        contained = set()
+        for number in into_main:
+            contained |= pull_commits(repo, number, api)
+        missing = [sha for sha in missing if sha not in contained]
+    return ["%s reached main without a merged pull request" % sha[:12] for sha in missing]
+
+
+def pull_commits(repo, number, api):
+    """The commits of one pull request (GitHub lists at most 250, 100 a page)."""
+    found = set()
+    for page in (1, 2, 3):
+        listed = api("repos/%s/pulls/%d/commits?per_page=100&page=%d" % (repo, number, page))
+        found |= {commit["sha"] for commit in listed}
+        if len(listed) < 100:
+            break
+    return found
 
 
 def main():

@@ -201,9 +201,11 @@ Milestone 3 adds `campaigns` and `touches` (for attribution); milestone 4 adds h
 - One seed and one config file (`config/engine.toml`) hold every design parameter: volumes,
   months simulated (at least 24, owner 2026-12-16), segment mix, baseline rates per step,
   delays, SLAs and the planted problems.
-  Lead → MQL and MQL → SQL lie inside published B2B SaaS ranges, and trial → paid and the win
-  rates are set at published figures (owner, 2026-12-18); the README says so. Enterprise deals
-  ($37,500–90,000 a year) use the $50k–100k median. Sources, all vendor or agency data, read 2026-12-18: Lead → MQL 36–44 % and MQL → SQL
+  Lead → MQL and MQL → SQL lie inside published B2B SaaS ranges, and trial → paid and the
+  mid-market and enterprise win rates are set near published figures (owner, 2026-12-18); the README
+  says so. SMB opportunities come only from a usage signal (3.4): the share of signals that buy sets
+  their number of wins, so they win about 63 %, not the published 31 % for small deals (owner,
+  2026-12-28). Enterprise deals ($37,500–90,000 a year) use the $50k–100k median. Sources, all vendor or agency data, read 2026-12-18: Lead → MQL 36–44 % and MQL → SQL
   26–51 % across five channels (First Page Sage, "B2B SaaS Funnel Conversion Benchmarks", updated
   2025-06-11, data from 50+ client companies); trial → paid 18.2 % for opt-in trials without a card
   (the same source, as quoted by Flint, "B2B SaaS Free Trial Conversion Rate Statistics",

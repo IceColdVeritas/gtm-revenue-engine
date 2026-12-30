@@ -14,22 +14,24 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
-import check_main_push  # noqa: E402
+import check_main_push
 
 REPO = "owner/repo"
 A, B, C, D = ("a" * 40, "b" * 40, "c" * 40, "d" * 40)
 
 
-def api(compare, merged, roots=()):
+def api(compare, merged, roots=(), base="main"):
     """A stand-in for gh api: ``compare`` answers the compare call, ``merged`` lists the commits
-    a merged pull request contains, ``roots`` the commits without a parent."""
+    a pull request merged into ``base`` contains, ``roots`` the commits without a parent."""
     def answer(path):
+        if "/pulls/1/commits" in path:
+            return [{"sha": sha} for sha in sorted(merged)]
         if "/compare/" in path:
             return compare
         sha = path.split("/commits/")[1].split("/")[0]
         if not path.endswith("/pulls"):
             return {"sha": sha, "parents": [] if sha in roots else [{"sha": A}]}
-        return [{"number": 1, "merged_at": "2026-11-07T00:00:00Z"}] if sha in merged else []
+        return [{"number": 1, "merged_at": "2026-11-07T00:00:00Z", "base": {"ref": base}}] if sha in merged else []
     return answer
 
 
@@ -37,6 +39,24 @@ class CheckMainPushTest(unittest.TestCase):
     def test_a_merged_pull_request_passes(self):
         compare = {"status": "ahead", "total_commits": 2, "commits": [{"sha": B}, {"sha": C}]}
         self.assertEqual([], check_main_push.check(A, C, False, REPO, api(compare, {B, C})))
+
+    def test_a_pull_request_merged_into_another_branch_does_not_count(self):
+        compare = {"status": "ahead", "total_commits": 1, "commits": [{"sha": B}]}
+        problems = check_main_push.check(A, B, False, REPO, api(compare, {B}, base="some-feature"))
+        self.assertEqual(["%s reached main without a merged pull request" % B[:12]], problems)
+
+    def test_a_stacked_pull_request_passes_through_the_one_into_main(self):
+        # Review C26: for B, GitHub names only pull request 1 into a feature branch; the merge
+        # commit C names pull request 2 into main, whose commit list holds B but not D.
+        def stacked(path):
+            if "/compare/" in path:
+                return {"status": "ahead", "total_commits": 3, "commits": [{"sha": B}, {"sha": D}, {"sha": C}]}
+            if "/pulls/2/commits" in path:
+                return [{"sha": B}]
+            number, base = (2, "main") if "/commits/%s/" % C in path else (1, "some-feature")
+            return [{"number": number, "merged_at": "2026-12-28T00:00:00Z", "base": {"ref": base}}]
+        problems = check_main_push.check(A, C, False, REPO, stacked)
+        self.assertEqual(["%s reached main without a merged pull request" % D[:12]], problems)
 
     def test_a_forced_push_fails_even_to_a_merged_commit(self):
         problems = check_main_push.check(A, B, True, REPO, api({"status": "ahead", "commits": []}, {B}))

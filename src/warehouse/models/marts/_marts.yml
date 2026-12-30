@@ -43,7 +43,8 @@ unit_tests:
   # sales_assisted opportunity: it counts under self_serve, as won_sales. A larger renewal adds
   # expansion at renewal and a term without a renewal is churn: self-serve start 3,000 + 5,000 new
   # + 500 - 2,000 = end 6,500, NRR (3,000 + 500 - 2,000) / 3,000 = 0.5, GRR 1,000 / 3,000. Sales
-  # cycles: opp_1 15 Jan -> 1 Feb = 17 days; opp_6 10 Jan -> 10 Feb = 31 days.
+  # cycles: opp_1 15 Jan -> 1 Feb = 17 days, opp_7 5 Jan -> 25 Jan = 20, opp_9 5 Jan -> 4 Feb =
+  # 30, opp_8 5 Jan -> 24 Feb = 50, so the sales median is 25, between two deals (average 29.25); opp_6 10 Jan -> 10 Feb = 31.
   - name: revenue_performance_flags_and_flywheel
     model: revenue_performance
     given:
@@ -84,7 +85,10 @@ unit_tests:
             ('acc_1', 'A', 'mid_market', 100::bigint, 'software', 'na', timestamp '2024-01-01 00:00:00'),
             ('acc_2', 'B', 'smb', 10::bigint, 'software', 'na', timestamp '2024-01-01 00:00:00'),
             ('acc_3', 'C', 'smb', 10::bigint, 'software', 'na', timestamp '2024-01-01 00:00:00'),
-            ('acc_4', 'D', 'smb', 10::bigint, 'software', 'na', timestamp '2024-01-01 00:00:00')
+            ('acc_4', 'D', 'smb', 10::bigint, 'software', 'na', timestamp '2024-01-01 00:00:00'),
+            ('acc_5', 'E', 'mid_market', 100::bigint, 'software', 'na', timestamp '2024-01-01 00:00:00'),
+            ('acc_6', 'F', 'mid_market', 100::bigint, 'software', 'na', timestamp '2024-01-01 00:00:00'),
+            ('acc_7', 'G', 'mid_market', 100::bigint, 'software', 'na', timestamp '2024-01-01 00:00:00')
           ) as t(account_id, name, segment, employees, industry, region, created_at)
       - input: ref('stg_opportunities')
         format: sql
@@ -95,7 +99,10 @@ unit_tests:
             ('opp_3', 'acc_2', null, null, 'new', 'self_serve', 1000::bigint, timestamp '2024-06-01 00:00:00', timestamp '2024-06-01 00:00:00', 'won', null, null),
             ('opp_4', 'acc_2', null, null, 'renewal', 'self_serve', 1500::bigint, timestamp '2024-11-17 00:00:00', timestamp '2025-02-15 00:00:00', 'won', null, null),
             ('opp_5', 'acc_3', null, null, 'new', 'self_serve', 2000::bigint, timestamp '2024-07-01 00:00:00', timestamp '2024-07-01 00:00:00', 'won', null, null),
-            ('opp_6', 'acc_4', null, null, 'new', 'sales_assisted', 5000::bigint, timestamp '2025-01-10 09:00:00', timestamp '2025-02-10 00:00:00', 'won', null, null)
+            ('opp_6', 'acc_4', null, null, 'new', 'sales_assisted', 5000::bigint, timestamp '2025-01-10 09:00:00', timestamp '2025-02-10 00:00:00', 'won', null, null),
+            ('opp_7', 'acc_5', null, null, 'new', 'sales_assisted', 6000::bigint, timestamp '2025-01-05 09:00:00', timestamp '2025-01-25 00:00:00', 'won', null, null),
+            ('opp_8', 'acc_6', null, null, 'new', 'sales_assisted', 9000::bigint, timestamp '2025-01-05 09:00:00', timestamp '2025-02-24 00:00:00', 'won', null, null),
+            ('opp_9', 'acc_7', null, null, 'new', 'sales_assisted', 3000::bigint, timestamp '2025-01-05 09:00:00', timestamp '2025-02-04 00:00:00', 'won', null, null)
           ) as t(opportunity_id, account_id, contact_id, subscription_id, opportunity_type, motion, arr,
                  created_at, closed_at, outcome, lost_reason, owner_rep_id)
       - input: ref('stg_subscriptions')
@@ -107,11 +114,14 @@ unit_tests:
             ('sub_3', 'acc_2', 'opp_3', 'starter', 2::bigint, 1000::bigint, date '2024-06-01', date '2025-02-15', 'ended'),
             ('sub_4', 'acc_2', 'opp_4', 'starter', 3::bigint, 1500::bigint, date '2025-02-15', date '2026-02-15', 'active'),
             ('sub_5', 'acc_3', 'opp_5', 'starter', 2::bigint, 2000::bigint, date '2024-07-01', date '2025-03-10', 'ended'),
-            ('sub_6', 'acc_4', 'opp_6', 'team', 5::bigint, 5000::bigint, date '2025-02-10', date '2026-02-10', 'active')
+            ('sub_6', 'acc_4', 'opp_6', 'team', 5::bigint, 5000::bigint, date '2025-02-10', date '2026-02-10', 'active'),
+            ('sub_7', 'acc_5', 'opp_7', 'team', 5::bigint, 6000::bigint, date '2025-01-25', date '2026-01-25', 'active'),
+            ('sub_8', 'acc_6', 'opp_8', 'team', 8::bigint, 9000::bigint, date '2025-02-24', date '2026-02-24', 'active'),
+            ('sub_9', 'acc_7', 'opp_9', 'team', 3::bigint, 3000::bigint, date '2025-02-04', date '2026-02-04', 'active')
           ) as t(subscription_id, account_id, opportunity_id, plan, seats, arr, term_start, term_end, status)
     expect:
       rows:
         - {quarter: '2024-Q4', motion: sales, complete: 0, mature: 0, leads: 0, lead_mql_rate: null, mqls: 0, mql_sql_rate: null, sqls: 0, sql_opp_rate: null, opportunities: 0, win_rate: null, trials: 0, trial_paid_rate: null, won: 0, won_self_serve: 0, won_sales: 0, new_arr: 0, avg_deal_arr: null, median_cycle_days: null, start_arr: 0, expansion_midterm_arr: 0, expansion_renewal_arr: 0, contraction_arr: 0, churn_arr: 0, end_arr: 0, nrr: null, grr: null, flags: null}
         - {quarter: '2024-Q4', motion: self_serve, complete: 0, mature: 0, leads: 10, lead_mql_rate: null, mqls: 0, mql_sql_rate: null, sqls: 0, sql_opp_rate: null, opportunities: 0, win_rate: null, trials: 0, trial_paid_rate: null, won: 0, won_self_serve: 0, won_sales: 0, new_arr: 0, avg_deal_arr: null, median_cycle_days: null, start_arr: 3000, expansion_midterm_arr: 0, expansion_renewal_arr: 0, contraction_arr: 0, churn_arr: 0, end_arr: 3000, nrr: 1.0, grr: 1.0, flags: null}
-        - {quarter: '2025-Q1', motion: sales, complete: 1, mature: 1, leads: 100, lead_mql_rate: 0.2, mqls: 50, mql_sql_rate: 0.8, sqls: 10, sql_opp_rate: 0.7, opportunities: 1, win_rate: 1.0, trials: 0, trial_paid_rate: null, won: 1, won_self_serve: 0, won_sales: 1, new_arr: 12000, avg_deal_arr: 12000, median_cycle_days: 17.0, start_arr: 0, expansion_midterm_arr: 3000, expansion_renewal_arr: 0, contraction_arr: 0, churn_arr: 0, end_arr: 15000, nrr: null, grr: null, flags: 'lead_mql_low mql_sql_high'}
+        - {quarter: '2025-Q1', motion: sales, complete: 1, mature: 1, leads: 100, lead_mql_rate: 0.2, mqls: 50, mql_sql_rate: 0.8, sqls: 10, sql_opp_rate: 0.7, opportunities: 1, win_rate: 1.0, trials: 0, trial_paid_rate: null, won: 4, won_self_serve: 0, won_sales: 4, new_arr: 30000, avg_deal_arr: 7500, median_cycle_days: 25.0, start_arr: 0, expansion_midterm_arr: 3000, expansion_renewal_arr: 0, contraction_arr: 0, churn_arr: 0, end_arr: 33000, nrr: null, grr: null, flags: 'lead_mql_low mql_sql_high'}
         - {quarter: '2025-Q1', motion: self_serve, complete: 1, mature: 1, leads: 1000, lead_mql_rate: 0.5, mqls: 9, mql_sql_rate: 0.25, sqls: 0, sql_opp_rate: null, opportunities: 0, win_rate: null, trials: 1000, trial_paid_rate: 0.1, won: 1, won_self_serve: 0, won_sales: 1, new_arr: 5000, avg_deal_arr: 5000, median_cycle_days: 31.0, start_arr: 3000, expansion_midterm_arr: 0, expansion_renewal_arr: 500, contraction_arr: 0, churn_arr: 2000, end_arr: 6500, nrr: 0.5, grr: 0.3333, flags: 'lead_mql_high trial_paid_low'}

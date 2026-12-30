@@ -13,20 +13,18 @@ owner keeps this file lean on purpose (owner, 2026-12-16): add a rule only when 
 - A looser rule stands only in `docs/charter.md`, "Principles", as the owner's decision,
   paraphrased, with the date. Agents paraphrase the owner everywhere and never quote the owner.
 
-## Roles and models
+## Roles
 
-All roles run on the owner's Claude subscription; reviews run in a fresh context and none comes
-from another vendor (`docs/charter.md`, "Principles"). A change of model adds a line to
-`HANDOFF.md`, "Owner approvals".
+All roles run on the owner's Claude subscription; the owner picks the model per session. Reviews run
+in a fresh context and none comes from another vendor (`docs/charter.md`, "Principles").
 
-| Role | Job | Model | Since |
-|---|---|---|---|
-| A architect | design, plans, hard fixes | Claude Opus 5.5 | 2026-12-16 |
-| B reviewers | independent reviews and cold reads; read only | Claude Opus 5.5, fresh context | 2026-12-16 |
-| C test author | acceptance tests, from the design only | Claude Opus 5.5 | 2026-12-16 |
-| D builder | builds each module against its tests | Claude Opus 5.5 | 2026-12-16 |
-| E specialist | the modules the design marks | none yet | 2026-12-16 |
-| Runtime | the product's own model (the agents of milestones 2–4) | none yet | 2026-12-16 |
+| Role | Job |
+|---|---|
+| A architect | design, plans, hard fixes |
+| B reviewers | independent reviews and cold reads; read only, fresh context |
+| C test author | acceptance tests, from the design only |
+| D builder | builds each module against its tests |
+| E specialist | the modules the design marks (none yet) |
 
 ## Layout
 
@@ -37,7 +35,7 @@ The product's layout is `docs/architecture.md`, section 7. Besides it:
 | `tools/` | `run_all.sh` (Ruff, then all tests), `precommit_scan.py` with `scrub.py` and `secret_allowance.json` (secret scan), `check_main_push.py` (main-guard), `githooks/pre-push` |
 | `tests/` | every test; `tests/acceptance/` holds role C's acceptance tests; `test_precommit_scan.py` (with `scanutil.py`), `test_check_main_push.py` and `test_guards.py` test the guards |
 | `.github/workflows/tests.yml` | CI: secret scan, Ruff and all tests on every pull request and push to `main`; main-guard on every push to `main` |
-| `docs/` | `architecture.md`, `charter.md`, `backlog.md`, `LESSONS.md`, `releases.md` |
+| `docs/` | `answer.md`, `architecture.md`, `charter.md`, `backlog.md`, `LESSONS.md`, `releases.md` |
 | `HANDOFF.md` | state, next task, open items, owner approvals |
 | `.claude/settings.json` | `allowedMcpServers`: the connectors the charter names, the only ones a session here loads; changing it is the owner's decision |
 
@@ -64,11 +62,11 @@ bugs is the owner's decision. No test checks the three rules above (one settings
 ## Guards
 
 - **Secrets.** `.env` and the other credential files `.gitignore` lists, keys, tokens, session
-  logs (`*.jsonl`) and run output (`runs/`) never enter git; the secret scan fails on one that
-  gets in. The owner creates every account and enters every key; agents never read them.
+  logs (`*.jsonl`) and run output (`runs/`) never enter git; the secret scan fails on a tracked
+  file that `.gitignore` names, and on a secret in any other. The owner creates every account and enters every key; agents never read them.
 - **`main`.** Never commit or push to `main`; only a merged pull request changes it. The pre-push
   hook refuses a push to `main`, and main-guard fails when a push to `main` was forced or brings a
-  commit no merged pull request contains. When it fails, change nothing and tell the owner.
+  commit that no pull request merged into `main` contains. When it fails, change nothing and tell the owner.
 
 ## How we work
 
@@ -79,7 +77,7 @@ bugs is the owner's decision. No test checks the three rules above (one settings
   acceptance tests are written by role C from `docs/architecture.md` only; once written they are
   anchors that no other role edits unless the owner asks.
 - `HANDOFF.md` changes in the same commit as the change it describes, and holds only what the next
-  agent needs. "Owner approvals" lines are only added.
+  agent needs.
 - No new dependency or tool without the owner's decision. Approved: Python 3.11 and SQL; DuckDB,
   dbt Core and dbt-duckdb, pinned; TypeScript from milestone 2 (`docs/architecture.md`, section 8).
 - The agent writes all the code (owner, 2026-12-17; this replaces the owner writing a piece of each
@@ -115,6 +113,11 @@ every document that describes a changed file (`AGENTS.md`, `HANDOFF.md`, `README
 under `docs/`) and change each statement the change made untrue. Write the body to a file outside
 the repository (the session's scratch folder, otherwise `$TMPDIR`): a summary, the review's points
 and outcomes when there was one, which documents were checked and still hold, and the tests run.
+
+- Stage files by name after reading `git status`; never add a whole folder (`git add -A src`
+  committed dbt output, LESSONS C16).
+- Before pushing to a branch, check that its pull request is still open (`gh pr view --json
+  state`); after a merge, new work goes on a new branch from `main` (LESSONS C18).
 
 ## Lessons
 

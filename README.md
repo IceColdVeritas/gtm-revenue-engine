@@ -139,7 +139,7 @@ What broke while building v1, each with the check that now catches it (the row n
 
 ## Demo
 
-[Watch the demo video](https://www.loom.com/share/799b06fb850c48078ba0ff1866a0c9bd) (about 3 minutes; it gives away the answer).
+[Watch the demo video](https://www.loom.com/share/d877f9e649da497f8d1d90072162390b) (about 3 minutes; it gives away the answer).
 
 ## More
 

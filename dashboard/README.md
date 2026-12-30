@@ -23,21 +23,22 @@ mature months only; a cohort month is mature once its last entrant had its full 
 `dashboard/outside/` holds what the same marts find in leadforge, a synthetic dataset made by someone
 else (`outside_data/leadforge/SOURCE.md`); `PYTHONPATH=src .venv/bin/python -m engine outside` writes
 it. `coverage.csv` says for each step whether that dataset covers it and why not; `results.csv` holds
-the covered steps only. There, `value` is a rate for `mql_to_sql` and `opportunity_to_won` (January 2024
-cohort), a count for `won_deals`, dollars as the author estimates them for `new_arr` and `avg_deal_arr` (their mean, 61,033, is above the
+the covered steps only. There, `value` is a rate for `mql_to_sql` and `opportunity_to_won` (leads and
+deals that started in January 2024), a count for `won_deals`, dollars as the author estimates them for `new_arr` and `avg_deal_arr` (the mean of all 4,641 deals, 61,033, is above the
 42,000 its description gives), and days for
 `median_cycle_days`. `mql_to_sql` uses the dataset's SQL flag; it has no SQL date, so the opportunity's stands in. **The two
 quarters are no trend:** all leads come from January 2024 and are followed for 90 days, so a deal closed
-in April had a long cycle by design, 2024-Q2 holds April only, and the cycle leaves out deals still open. The win rate is a lower bound: 1,169 of the 2,386 deals
-of that cohort were still open when the data ends. The two tables are not in the Sheet or the report yet.
+in April tends to have a longer cycle, 2024-Q2 holds April only, and the cycle leaves out deals still open. The win rate is a lower bound: 1,169 of the 2,386 deals
+opened in January were still open when the data ends. It leaves out the 2,250 opened in February and March, while the
+quarters count all 1,049 wins: 575 of those January deals, 469 from later deals and 5 won without an SQL. The report's page 5 shows both tables.
 
 `outside` replaces the local `data/warehouse.duckdb` with leadforge's rows, among them marts whose steps
 it does not cover; run `python3 -m engine run` again before you query that file for Tallywick.
 
 ## The Sheet and the report
 
-A Google Sheet with one tab per CSV,
-imported live from this repository since 2026-12-30, and a Data Studio report with the four
+A Google Sheet with one tab per CSV (eight: six from `dashboard/data/`, two from `dashboard/outside/`),
+imported live from this repository since 2026-12-30, and a Data Studio report with the five
 pages below. The report's design lives in Data Studio, not in git, so no automated test sees
 it; each release checks it against the list in the root `README.md`.
 
@@ -47,7 +48,7 @@ Each tab holds one formula, in cell A1. `revenue_performance` uses a plain `IMPO
 =IMPORTDATA("https://raw.githubusercontent.com/IceColdVeritas/gtm-revenue-engine/main/dashboard/data/revenue_performance.csv")
 ```
 
-The other five keep every value as text, as the report expects, because a plain `IMPORTDATA` turns a
+The other five of `dashboard/data/` keep every value as text, as the report expects, because a plain `IMPORTDATA` turns a
 month such as `2024-12` into a date. For `funnel`:
 
 ```
@@ -56,13 +57,15 @@ month such as `2024-12` into a date. For `funnel`:
 
 The `2` is the position of the date column: `handoffs` 3, `arr_bridge` 1, `renewal_timing` 1,
 `activation_risk` 5 (there with the format `yyyy-mm-dd`). A new column before it moves that number.
-Before the switch, all six files were compared with the uploaded tabs: no value differed. In a copy of the Sheet,
+The tab `outside_coverage` uses a plain `IMPORTDATA`; `outside_results` uses the formula above with `d` in
+place of `TO_TEXT(d)` and position 2, so its numbers stay numbers and only the period is text.
+Before the switch, all six files of `dashboard/data/` were compared with the uploaded tabs: no value differed. In a copy of the Sheet,
 the formulas show `#REF!` until someone clicks "Allow access". Still to measure: how long a pushed
 change takes to reach the Sheet (`HANDOFF.md`, "Open items").
 
 ## The report's pages (owner, 2026-12-19)
 
-**Titles (owner, 2026-12-29):** 24 px bold; first the subject in capitals, then in plain words what
+**Titles (owner, 2026-12-29):** 24 px bold (18 px on page 5); first the subject in capitals, then in plain words what
 the table or chart shows.
 
 **Colours (owner, 2026-12-29):** series side by side or stacked get different hues, never shades of
@@ -102,3 +105,9 @@ orange `#f47230`, aqua `#00b894`). Rates in tables are plain numbers, without sh
    their sources (the volumes count step entries: a contact counts once per step, at its first
    entry, except that each MQL from a free account's signal is a new MQL entry,
    `tests/acceptance/CONTRACT.md` section 8).
+5. **Outside check** (v1.1): the engine on leadforge, from the two `outside_` tabs. MQL → SQL and
+   opportunity → won, for all leads and by channel, region and segment (filter "Outside check: rates":
+   period 2024-01); won deals, new ARR, average deal and median days to win by quarter (filter "Outside
+   check: quarters": period contains "Q"); and every step with whether that data covers it and why. The
+   page says that the win rate is "at least", that the two quarters are no trend and that the dollars
+   are estimates. Cross-filtering is off on its three tables.

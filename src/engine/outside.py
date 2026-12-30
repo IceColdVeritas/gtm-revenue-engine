@@ -33,21 +33,24 @@ TABLES = {
 # step, name, covered, reason; in the order of the file.
 COVERAGE = [
     ("C1", "Lead to MQL", "no", "The dataset records no stage before MQL"),
-    ("C2", "MQL to SQL", "yes", "Every lead is followed for 90 days"),
+    ("C2", "MQL to SQL", "yes", "The dataset marks which leads became SQLs, and follows every lead for 90 days"),
     ("C3", "MQL to won, self-serve", "no", "The dataset has no self-serve sales"),
     ("C4", "SQL to opportunity", "no", "The dataset gives no date for the SQL, so the step cannot be measured"),
-    ("C5", "Opportunity to won", "partly", "Deals are followed for fewer than 90 days and many are still open, "
-     "so the win rate is a lower bound"),
+    ("C5", "Opportunity to won", "partly", "The win rate counts deals opened in January. They are followed "
+     "for fewer than 90 days and many are still open, so it is a lower bound"),
     ("C6", "Won to onboarded", "no", "The dataset has no product usage"),
     ("C7", "Renewal due to renewed", "no", "No subscription reaches its end"),
     ("H1", "First SDR touch on an MQL", "no", "The dataset does not say which reps are SDRs"),
-    ("H2", "SQL accepted by sales", "no", "The dataset gives no date for the SQL"),
+    ("H2", "Opportunity opened in time after the SQL", "no", "The dataset gives no date for the SQL"),
     ("H3", "Kickoff after a won deal", "no", "The dataset does not say which reps are CSMs"),
     ("R1", "Renewal started in time", "no", "No subscription reaches its end"),
     ("TP", "Trial to paid", "no", "The dataset has no trials"),
     ("arr_bridge", "ARR bridge, retention", "no", "No subscription reaches its end, so nothing can churn or renew"),
     ("new_arr", "New ARR from won deals", "yes", "Every won deal has a date and an estimated value"),
 ]
+# The metrics that prove each covered step.
+METRICS = {"C2": ["mql_to_sql"], "C5": ["opportunity_to_won"],
+           "new_arr": ["won_deals", "new_arr", "avg_deal_arr", "median_cycle_days"]}
 
 RATES = """
 select case step when 'C2' then 'mql_to_sql' when 'C5' then 'opportunity_to_won' end as metric,
@@ -87,6 +90,12 @@ def check(folder, config, out):
         found = results(db)
     finally:
         db.close()
+    present = {row[0] for row in found}
+    missing = [metric for step, _, covered, _ in COVERAGE if covered != "no"
+               for metric in METRICS[step] if metric not in present]
+    if missing:
+        raise warehouse.BuildError("no result for %s, which the coverage table calls covered: check the data, "
+                                   "and that as_of is 90 days after the leads' month" % ", ".join(missing))
     target = os.path.join(out, "dashboard", "outside")
     os.makedirs(target, exist_ok=True)
     write(os.path.join(target, "coverage.csv"), ["step", "name", "covered", "reason"], COVERAGE)

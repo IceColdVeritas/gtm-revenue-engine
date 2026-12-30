@@ -1,6 +1,6 @@
 """The CI check of every push to main (tools/check_main_push.py; docs-agent LESSONS C16, C17).
 
-GitHub offers no branch protection for this private repository on its plan. The first version of
+This repository has no branch protection. The first version of
 the main-guard job checked only the pushed head commit: a forced push back to an older merged
 commit passed, and so did a direct commit hidden under a later one. These tests drive the check
 with a stand-in for GitHub's API.

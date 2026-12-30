@@ -1,13 +1,13 @@
 step,name,covered,reason
 C1,Lead to MQL,no,The dataset records no stage before MQL
-C2,MQL to SQL,yes,Every lead is followed for 90 days
+C2,MQL to SQL,yes,"The dataset marks which leads became SQLs, and follows every lead for 90 days"
 C3,"MQL to won, self-serve",no,The dataset has no self-serve sales
 C4,SQL to opportunity,no,"The dataset gives no date for the SQL, so the step cannot be measured"
-C5,Opportunity to won,partly,"Deals are followed for fewer than 90 days and many are still open, so the win rate is a lower bound"
+C5,Opportunity to won,partly,"The win rate counts deals opened in January. They are followed for fewer than 90 days and many are still open, so it is a lower bound"
 C6,Won to onboarded,no,The dataset has no product usage
 C7,Renewal due to renewed,no,No subscription reaches its end
 H1,First SDR touch on an MQL,no,The dataset does not say which reps are SDRs
-H2,SQL accepted by sales,no,The dataset gives no date for the SQL
+H2,Opportunity opened in time after the SQL,no,The dataset gives no date for the SQL
 H3,Kickoff after a won deal,no,The dataset does not say which reps are CSMs
 R1,Renewal started in time,no,No subscription reaches its end
 TP,Trial to paid,no,The dataset has no trials

@@ -8,6 +8,8 @@ with first_terms as (
     inner join {{ ref('stg_subscriptions') }} as s on s.opportunity_id = o.opportunity_id
     where o.opportunity_type = 'new' and o.outcome = 'won'
       and s.term_start + interval 30 day <= {{ as_of }}
+    -- An account can win several new deals (outside data, v1.1); only its first term counts.
+    qualify row_number() over (partition by o.account_id order by s.term_start, s.subscription_id) = 1
 ),
 key_actions as (
     select account_id, "at" from {{ ref('stg_product_events') }} where event_type = 'key_action'

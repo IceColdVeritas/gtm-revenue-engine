@@ -78,7 +78,7 @@ PYTHONPATH=src .venv/bin/python -m engine run
 
 The first command installs the pinned DuckDB and dbt; the second regenerates the data and
 rebuilds every mart into `dashboard/data/` (about 10 seconds). To run the linter and all tests,
-among them 70 acceptance tests written from the design before the code:
+among them 93 acceptance tests written from the design before the code:
 
 ```bash
 .venv/bin/python -m pip install ruff==0.17.4
@@ -111,8 +111,12 @@ month, the ARR bridge by month, and renewals opened 60 and 30 days ahead.
 
 Limits:
 
-- The data is synthetic. The engine has not yet met data it did not generate; the next release
-  (v1.1, not built yet) runs it on a public synthetic dataset made by someone else.
+- The data is synthetic. As a check that the engine is not tuned to its own data, it also runs on a
+  synthetic dataset made by someone else, [leadforge](https://github.com/leadforge-dev/leadforge-datasets)
+  by Shay Palachy Affek (MIT licence). Its results equal a separate count from the dataset's files, but
+  it covers only MQL → SQL, new revenue and, in part, the win rate; the other steps are marked
+  as not covered in [`dashboard/outside/`](dashboard/outside/). Run it with
+  `PYTHONPATH=src .venv/bin/python -m engine outside`.
 - Lead → MQL, MQL → SQL, trial → paid and the Mid-market and Enterprise win rates follow published
   B2B SaaS figures (vendor and agency data, cited in `docs/architecture.md`, section 4.2), not a real
   company. The other rates, such as SQL → Opportunity, activation and renewal, are assumptions.

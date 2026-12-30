@@ -18,6 +18,16 @@ sets up both once.
 Codes (C1–C7, H1–H3, R1, TP): the table in the root `README.md`. `cohort_month = all` pools the
 mature months only; a cohort month is mature once its last entrant had its full 90 days to convert. Rows of months that are not mature show only what has entered so far.
 
+## The outside check (v1.1)
+
+`dashboard/outside/` holds what the same marts find in leadforge, a synthetic dataset made by someone
+else (`outside_data/leadforge/SOURCE.md`); `PYTHONPATH=src .venv/bin/python -m engine outside` writes
+it. `coverage.csv` says for each step whether that dataset covers it and why not; `results.csv` holds
+the covered steps only. There, `value` is a rate for `mql_to_sql` and `opportunity_to_won` (January 2024
+cohort), a count for `won_deals`, estimated US dollars for `new_arr` and `avg_deal_arr`, and days for
+`median_cycle_days`. 2024-Q2 holds April only. The win rate is a lower bound: 1,169 of the 2,386 deals
+of that cohort were still open when the data ends. The two tables are not in the Sheet or the report yet.
+
 ## The Sheet and the report
 
 A Google Sheet with one tab per CSV,

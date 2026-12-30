@@ -802,3 +802,92 @@ folder says how to read them. `build` reads `config/lifecycle.toml` for the SLAs
 | Dimensions | every checked step has entities in at least two values: C5 and C7 by channel and region, H2 and H3 by channel and `segment_region` (`acc_000009`/`con_000010` is `mid_market` in `apac`, channel `events`; `con_000011` is `smb` in `apac`, channel `product`) |
 | Closed-lost → new Lead | `con_000009` at `acc_000002` after `opp_000002` was lost; `con_000002`, the lost opportunity's own contact, enters Lead again (counted once) |
 | Window boundary | every C7 renewal lands at exactly 90.0 days (00:00 to 00:00, UTC) and converts |
+
+## 14. Outside check (v1.1)
+
+What `test_outside.py` relies on. Source: §6, "v1.1 Outside-data check" (here "§6 v1.1"), unless a
+line says otherwise. Sections 5 to 10 above hold for this source too, except where this section
+differs.
+
+**Command and files**
+
+- The tests run once `src/engine/outside.py` exists (chosen here, as the other modules of section 1).
+- `python3 -m engine outside [--data D] [--config C] [--out O]`, defaults `outside_data/leadforge`,
+  `config/leadforge.toml`, `.` (§6 v1.1). Exit codes as section 2.
+- It leaves `<out>/data/warehouse.duckdb` with the schemas of section 6 (chosen here: the same place
+  as `build`, so the tests can read the mapped tables). The tests read `staging.stg_<entity>` for
+  all nine entities, with the columns of section 5, and `marts.funnel`.
+- Under `<out>/dashboard/` it writes only `outside/coverage.csv` and `outside/results.csv` (§6 v1.1
+  "writes only two tables"). In the repository `dashboard/outside/` holds the same two files, tracked
+  by git and equal byte for byte; `dashboard/data/` keeps exactly its six CSVs, unchanged by a run.
+
+**Mapped tables** (§6 v1.1, "Mapping"; the tests compare all rows)
+
+- `accounts`: `account_id`, `segment`, `region`, `employees` empty, `created_at` from the dataset.
+- `contacts`: `contact_id` = `lead_id`, the lead's `account_id`, `persona`, `channel`; `first_name`,
+  `last_name` and `email` empty. `created_at` = `lead_created_at` (section 5: it equals the contact's
+  first entry transition).
+- `reps`: `rep_id`; `role`, `team`, `region` = `unknown`.
+- `opportunities`: every column of section 5. `account_id` = the lead's account; `contact_id` =
+  `lead_id` (section 5: the contact whose SQL created it); `subscription_id` empty (section 5: only
+  a `renewal` has one); `opportunity_type` `new`; `motion` `sales_assisted` for `mid_market`,
+  `sales_led` for `enterprise` (§2); `arr` = `estimated_acv`; `lost_reason` empty (an exception to
+  section 5, which wants it for `lost`); `owner_rep_id` = the lead's rep (chosen here: §6 v1.1 says
+  so for the stage changes, and a deal has no other rep).
+- `subscriptions`: `account_id` and `opportunity_id` through `customers`; `seats` empty; `arr` = the
+  opportunity's; `term_start` = `subscription_start_at`; `term_end` one year later, 29 February to
+  28 February (section 5, "Terms").
+- `stage_transitions`: the rows of the mapping table and no others: 5,000 entries at `mql`, 4,636
+  `mql → sql`, 4,636 `sql → opportunity`, 1,044 `opportunity → closed_won`, 1,168 `opportunity →
+  closed_lost`, 5 `mql → closed_won` (each counted from the dataset's files): 16,489. `entity_type` is the
+  entity of `to_stage` (section 7), so `mql → closed_won` belongs to the opportunity. `from_stage`
+  of an entry is NULL or an empty text (chosen here: both read as "entry"). `transition_id` is only
+  checked to be unique and filled (chosen here: the design names no format).
+- `product_events`, `invoices`, `activities`: no rows.
+- A date of the dataset becomes 00:00:00 UTC of that day (chosen here: the dataset has no times, and
+  section 10 counts in UTC).
+- Not checked, because the mapping table does not name them: `accounts.name` and `industry`,
+  `subscriptions.plan` and `status` (chosen here).
+- Every non-empty `*_id` resolves (section 5). Every edge is in `config/lifecycle.toml`, and each
+  entity's rows form a chain (section 7); rows of one entity at the same time are taken in the order
+  of their stage number (chosen here: some deals close on the day they open, and dates carry no
+  order within a day).
+- No timestamp or date is on or after `as_of` 2024-05-01, except `term_end` (section 5). Accounts
+  may be older than `start_date` (chosen here: the dataset's accounts date from 2022 on, and §6 v1.1
+  only limits the end). No text column holds an `@`, and neither do the two result files.
+- `marts.funnel` has a C2 row with its `entered` for each channel that occurs, `inbound_marketing`
+  included (§6 v1.1 "A channel the engine does not know gets its own row in the marts").
+
+**`coverage.csv`**: columns `step`, `name`, `covered`, `reason`; 14 rows, `step` one of `C1`–`C7`,
+`H1`–`H3`, `R1`, `TP`, `arr_bridge`, `new_arr`. `covered` is `yes` for C2 and `new_arr`, `partly` for
+C5, `no` for the rest. `name` and `reason` are filled; their words are free (chosen here).
+
+**`results.csv`**: columns `metric`, `period`, `dimension`, `dimension_value`, `entered`,
+`converted`, `value`; 24 rows.
+
+- `mql_to_sql` and `opportunity_to_won`, `period` `2024-01`: one row for `all` (`dimension_value`
+  `all`, as section 9) and one per value that occurs of `segment` (2), `region` (2) and `channel`
+  (3): 16 rows. `entered`, `converted` and the 90-day window as section 8, C2 and C5; `value` =
+  converted ÷ entered, 4 decimals (section 9).
+- The 5 deals won without an SQL never enter `opportunity` (§6 v1.1: they go `mql` to `closed_won`),
+  so they are not in `opportunity_to_won` (section 8: C5 is entered by edge 6 or 7). They do count
+  in the four metrics below, which count won deals (section 9, `won`).
+- `won_deals`, `new_arr`, `avg_deal_arr`, `median_cycle_days`, `period` `2024-Q1` and `2024-Q2`,
+  `dimension` and `dimension_value` `all`: 8 rows, `entered` and `converted` empty. Definitions of
+  section 9, `revenue_performance.csv`: a won deal belongs to the quarter its term starts in;
+  `avg_deal_arr` is rounded half up to whole dollars; the median cycle is `closed_at` date −
+  `created_at` date in days.
+- The step of a metric (chosen here, for "uncovered steps never have a result"): `mql_to_sql` C2,
+  `opportunity_to_won` C5, the other four `new_arr`. Every covered step has a result, and no `value`
+  is empty.
+- Counts, ARR and the average are whole numbers without a decimal point (section 9); rates and the
+  median are compared as numbers, so `44` and `44.0` are equal (chosen here: the byte comparison
+  with the committed file already fixes the text).
+
+Both files: rows sorted by their columns in order, compared as text (§6 v1.1; "as text" chosen
+here, so `C7` < `H1` < `R1` < `TP` < `arr_bridge`).
+
+**Broken input**: in a copy of the dataset, one open deal's `lead_id` points to no lead. The command
+exits 1 (section 2) without a Python traceback, and its output names `opportunities` (chosen here: a
+crash also exits 1, and an open deal has no customer or subscription, so only a check of the key
+itself catches it).

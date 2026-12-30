@@ -16,9 +16,18 @@ models:
     staging:
       +schema: staging
       +materialized: view
+    leadforge:  # the adapter of the outside dataset (v1.1); on only when it is the source
+      +enabled: "{{ var('source', 'generator') == 'leadforge' }}"
+      +schema: staging
+      +materialized: view
     intermediate:  # shared steps of the marts; kept in schema staging (CONTRACT.md 6 names three schemas)
       +schema: staging
       +materialized: table
     marts:
       +schema: marts
       +materialized: table
+
+data_tests:
+  tallywick:
+    leadforge:  # the adapter's tests run only when the adapter does
+      +enabled: "{{ var('source', 'generator') == 'leadforge' }}"

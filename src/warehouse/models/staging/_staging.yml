@@ -1,3 +1,5 @@
+# Every primary key is unique and filled; every filled foreign key finds its row (CONTRACT.md 5).
+# An empty foreign key passes: the contract says which ones may be empty.
 version: 2
 
 models:
@@ -13,6 +15,12 @@ models:
         data_tests:
           - unique
           - not_null
+      - name: account_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_accounts')
+                field: account_id
   - name: stg_reps
     columns:
       - name: rep_id
@@ -25,33 +33,140 @@ models:
         data_tests:
           - unique
           - not_null
+      - name: owner_rep_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_reps')
+                field: rep_id
+      - name: entity_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['contact', 'opportunity', 'account']
+      - name: entity_id
+        data_tests:
+          - not_null
+          - relationships:
+              name: stage_transitions_contact_exists
+              arguments:
+                to: ref('stg_contacts')
+                field: contact_id
+              config:
+                where: "entity_type = 'contact'"
+          - relationships:
+              name: stage_transitions_opportunity_exists
+              arguments:
+                to: ref('stg_opportunities')
+                field: opportunity_id
+              config:
+                where: "entity_type = 'opportunity'"
+          - relationships:
+              name: stage_transitions_account_exists
+              arguments:
+                to: ref('stg_accounts')
+                field: account_id
+              config:
+                where: "entity_type = 'account'"
   - name: stg_product_events
     columns:
       - name: event_id
         data_tests:
           - unique
           - not_null
+      - name: account_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_accounts')
+                field: account_id
+      - name: contact_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_contacts')
+                field: contact_id
   - name: stg_opportunities
     columns:
       - name: opportunity_id
         data_tests:
           - unique
           - not_null
+      - name: account_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_accounts')
+                field: account_id
+      - name: contact_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_contacts')
+                field: contact_id
+      - name: subscription_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_subscriptions')
+                field: subscription_id
+      - name: owner_rep_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_reps')
+                field: rep_id
   - name: stg_subscriptions
     columns:
       - name: subscription_id
         data_tests:
           - unique
           - not_null
+      - name: account_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_accounts')
+                field: account_id
+      - name: opportunity_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_opportunities')
+                field: opportunity_id
   - name: stg_invoices
     columns:
       - name: invoice_id
         data_tests:
           - unique
           - not_null
+      - name: subscription_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_subscriptions')
+                field: subscription_id
   - name: stg_activities
     columns:
       - name: activity_id
         data_tests:
           - unique
           - not_null
+      - name: contact_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_contacts')
+                field: contact_id
+      - name: opportunity_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_opportunities')
+                field: opportunity_id
+      - name: rep_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_reps')
+                field: rep_id

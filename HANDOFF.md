@@ -29,9 +29,8 @@ and checked in view mode 2026-12-29) and the owner's demo video (Loom, 2026-12-3
 no secret (2026-12-30; 443 blobs, 75 commits, 17 pull requests). The owner's home folder path is in
 two dbt build files from PR 12 (`run_results.json`, `partial_parse.msgpack`; the history keeps them,
 owner, 2026-12-18), in `docs/report-guide.md` in commit 2781d7f (branch `v1-release` and PR 15 only,
-not in `main`) and in the descriptions of PRs 11, 12 and 14. Next: the owner makes the repository public
-(`docs/architecture.md`, section 8); then the
-Sheet switches to `IMPORTDATA` (`dashboard/README.md`). After v1: v1.1, the outside-data check
+not in `main`) and in the descriptions of PRs 11, 12 and 14. The repository is public and the
+Sheet imports the CSVs live since 2026-12-30 (`dashboard/README.md`). Next: v1.1, the outside-data check
 (`docs/architecture.md`, section 6). The agent writes all the code (`AGENTS.md`, "How we work").
 DuckDB, dbt Core and dbt-duckdb are pinned in `requirements.txt` and installed in `.venv/`; CI
 installs the same file. The generator's seed is 4721 (CONTRACT.md, section 11, approved by the
@@ -47,6 +46,8 @@ Only what is still to do or verify; an item is removed once nothing in it is lef
   90 days while maturity uses `cohort_window_days`, so a window below 90 would mark TP cohorts mature
   too early. Two literal readings kept: one SDR touch can be the H1 event of two C2 entries, and a
   mid_market contact's Lead re-entry after an edge-2 MQL adds a C2 entry; neither occurs in the data.
+- Measure how long a pushed CSV change takes to reach the Sheet and the report (`docs/architecture.md`,
+  section 5.2): possible at the next data change, for example the December data below.
 - 2026-Q4 holds October and November only; the owner keeps it in the report and wants December added
   soon. That means moving `as_of` in `config/engine.toml` to 2027-01-01, a fresh run, and a check
   that the earlier months stay the same; the page 1 cards' quarters are set by hand.

@@ -20,16 +20,29 @@ mature months only; a cohort month is mature once its last entrant had its full 
 
 ## The Sheet and the report
 
-A Google Sheet with one tab per CSV
-(uploaded by hand while the repository is private), and a Data Studio report with the four
+A Google Sheet with one tab per CSV,
+imported live from this repository since 2026-12-30, and a Data Studio report with the four
 pages below. The report's design lives in Data Studio, not in git, so no automated test sees
 it; each release checks it against the list in the root `README.md`.
 
-Once the repository is public, each tab can import its CSV live with this formula in cell A1:
-`=IMPORTDATA("https://raw.githubusercontent.com/IceColdVeritas/gtm-revenue-engine/main/dashboard/data/funnel.csv")`
-(one per file). `IMPORTDATA` converts values as the upload's ticked box would, so check after the
-switch that the `cohort_month` filters still match `all` and the months. Note how long a pushed
-change takes to reach the Sheet: the design asks the first build to measure it.
+Each tab holds one formula, in cell A1. `revenue_performance` uses a plain `IMPORTDATA`:
+
+```
+=IMPORTDATA("https://raw.githubusercontent.com/IceColdVeritas/gtm-revenue-engine/main/dashboard/data/revenue_performance.csv")
+```
+
+The other five keep every value as text, as the report expects, because a plain `IMPORTDATA` turns a
+month such as `2024-12` into a date. For `funnel`:
+
+```
+=ARRAYFORMULA(LET(d,IMPORTDATA("https://raw.githubusercontent.com/IceColdVeritas/gtm-revenue-engine/main/dashboard/data/funnel.csv"),IF(d="",,IF(ISNUMBER(d)*(SEQUENCE(1,COLUMNS(d))=2),TEXT(d,"yyyy-mm"),TO_TEXT(d)))))
+```
+
+The `2` is the position of the date column: `handoffs` 3, `arr_bridge` 1, `renewal_timing` 1,
+`activation_risk` 5 (there with the format `yyyy-mm-dd`). A new column before it moves that number.
+Before the switch, all six files were compared with the uploaded tabs: no value differed. In a copy of the Sheet,
+the formulas show `#REF!` until someone clicks "Allow access". Still to measure: how long a pushed
+change takes to reach the Sheet (`HANDOFF.md`, "Open items").
 
 ## The report's pages (owner, 2026-12-19)
 

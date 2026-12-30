@@ -31,7 +31,9 @@ two dbt build files from PR 12 (`run_results.json`, `partial_parse.msgpack`; the
 owner, 2026-12-18), in `docs/report-guide.md` in commit 2781d7f (branch `v1-release` and PR 15 only,
 not in `main`) and in the descriptions of PRs 11, 12 and 14. The repository is public and the
 Sheet imports the CSVs live since 2026-12-30 (`dashboard/README.md`). Next: v1.1, the outside-data check
-(`docs/architecture.md`, section 6). The agent writes all the code (`AGENTS.md`, "How we work").
+(`docs/architecture.md`, section 6). Its first part is built: `build` stops on a foreign key without
+its record (dbt `relationships`, `tests/test_foreign_keys.py`). The adapter waits for the owner's
+choice of dataset (first open item). The agent writes all the code (`AGENTS.md`, "How we work").
 DuckDB, dbt Core and dbt-duckdb are pinned in `requirements.txt` and installed in `.venv/`; CI
 installs the same file. The generator's seed is 4721 (CONTRACT.md, section 11, approved by the
 owner); never change it to make a check pass.
@@ -39,6 +41,19 @@ owner); never change it to make a check pass.
 ## Open items
 
 Only what is still to do or verify; an item is removed once nothing in it is left.
+
+- For the owner, before the v1.1 adapter: which dataset. Tried 2026-12-30 on the hand-made fixture cut
+  down to the three tables RavenStack covers: every rate, count and ARR figure in the six marts is
+  empty or 0, because they tell new, renewal and churn apart by the opportunity, which RavenStack
+  lacks. Others report 8 to 10 subscriptions per account at once and an NRR near 335 %
+  (github.com/Giacoap/ravenstack-saas-churn) and duplicate `usage_id` keys
+  (github.com/AnishShah26/saas-customer-churn-revenue-risk-analysis). Alternative: leadforge
+  (github.com/leadforge-dev/leadforge-datasets, `intermediate_instructor`, MIT, synthetic, marked
+  alpha): 1,500 accounts, 4,200 contacts, 5,000 leads, 4,641 opportunities, 1,049 subscriptions,
+  60,739 sales activities, no account needed. It covers opportunity to won, sales cycle and new ARR;
+  every lead starts as an MQL and no subscription ends, so Lead -> MQL, activation, renewal,
+  expansion and churn stay uncovered. Read from its documents and code, no data file opened yet.
+  Choosing it changes `docs/architecture.md`, section 6.
 
 - For the owner (review of the marts pull request; CONTRACT.md is an anchor): C7 counts every
   `renewal_due` entry of an account, as R1's population says, although section 8's general rule

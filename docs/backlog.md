@@ -14,8 +14,6 @@ v1 stays in "Later".
 - Salesforce (Developer Edition) as a second CRM, if still free (`docs/architecture.md`, 5.2).
 - A TypeScript website on GitHub Pages as a second view of the findings; the owner moved it out
   of v1 on 2026-12-16 in favour of a HubSpot card in milestone 2.
-- Tests that every foreign key resolves in the warehouse (dbt `relationships`), before v1.1 loads data
-  the generator did not make; until then only the generator's tests check the links (review C24).
 
 ## Rejected
 

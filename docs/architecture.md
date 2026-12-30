@@ -452,8 +452,8 @@ default `config/leadforge.toml`; `--out`, default `.`) builds them and writes on
 - `coverage.csv` (`step`, `name`, `covered`, `reason`): one row for each of C1 to C7, TP, H1, H2, H3, R1,
   the ARR bridge (`arr_bridge`) and new revenue (`new_arr`). `covered` is `yes`, `partly` or `no`. `yes`:
   C2, new_arr. `partly`: C5, because a deal is seen for fewer than 90 days, so its win rate is a lower
-  bound. All others `no`: C1 (every lead starts as MQL), C3 and TP (no self-serve), C4 and H2 (SQL and
-  opportunity have the same date), H1 and H3 (no rep roles), C6 (no product events), C7, R1 and
+  bound. All others `no`: C1 (no stage before MQL is recorded), C3 and TP (no self-serve), C4 and H2 (the
+  dataset gives no SQL date; the mapping uses the opportunity's), H1 and H3 (no rep roles), C6 (no product events), C7, R1 and
   arr_bridge (no subscription reaches its end).
 - `results.csv` (`metric`, `period`, `dimension`, `dimension_value`, `entered`, `converted`, `value`): only
   covered steps, read from the marts. `mql_to_sql` (C2) and `opportunity_to_won` (C5) for the cohort
@@ -464,7 +464,8 @@ default `config/leadforge.toml`; `--out`, default `.`) builds them and writes on
 
 Rows are sorted by their columns in order. Both files are committed and equal what the command writes. `dashboard/data/` and the marts
 of the engine's own data do not change. A channel the engine does not know gets its own row in the
-marts instead of vanishing from the breakdown.
+marts instead of vanishing from the breakdown, and an account that wins several new deals counts once,
+by its first term, in `activation_risk`.
 
 **Tests:** every row and key of the mapped tables arrives, every foreign key resolves, every
 stage change is allowed by `lifecycle`; the results equal a count made directly from the

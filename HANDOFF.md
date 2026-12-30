@@ -46,7 +46,8 @@ Only what is still to do or verify; an item is removed once nothing in it is lef
 - v1.1's report page: import the two tables of `dashboard/outside/` into the Sheet once they are on
   `main`, then add the page (`docs/architecture.md`, section 6). After that, the v1.1 release
   (`AGENTS.md`, "Reviews"). The leadforge data is a 90-day window: 2,424 of its 4,641 deals are open
-  at the end, so its win rate must always be called a lower bound.
+  at the end, so its win rate must always be called a lower bound,
+  and its two quarters no trend (`dashboard/README.md`, "The outside check").
 - For the owner (review of the marts pull request; CONTRACT.md is an anchor): C7 counts every
   `renewal_due` entry of an account, as R1's population says, although section 8's general rule
   counts an entity once per step (the exception sentence could name C7); TP converts within a fixed

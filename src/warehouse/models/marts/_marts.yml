@@ -33,6 +33,50 @@ models:
         data_tests: [not_null, {accepted_values: {arguments: {values: [sales, self_serve]}}}]
 
 unit_tests:
+  # acc_1 wins two new deals, two months apart: it counts once, by its first term, with the first
+  # deal's channel. acc_2 wins two on one day: the lower IDs decide (outside data, v1.1).
+  - name: activation_risk_counts_an_account_once
+    model: activation_risk
+    overrides:
+      vars: {start_date: '2025-01-01', as_of: '2025-06-01', cohort_window_days: 90}
+    given:
+      - input: ref('stg_accounts')
+        format: sql
+        rows: |
+          select * from (values ('acc_1', 'mid_market', 'na'), ('acc_2', 'enterprise', 'emea')) as t(account_id, segment, region)
+      - input: ref('stg_contacts')
+        format: sql
+        rows: |
+          select * from (values ('con_1', 'referral'), ('con_2', 'outbound'), ('con_3', 'events'), ('con_4', 'referral')) as t(contact_id, channel)
+      - input: ref('stg_product_events')
+        format: sql
+        rows: |
+          select null::varchar as account_id, null::varchar as event_type, null::timestamp as "at" where false
+      - input: ref('stg_opportunities')
+        format: sql
+        rows: |
+          select *, 'new' as opportunity_type, 'won' as outcome from (values
+            ('opp_1', 'acc_1', 'con_1', timestamp '2025-01-10 00:00:00'),
+            ('opp_2', 'acc_1', 'con_2', timestamp '2025-03-10 00:00:00'),
+            ('opp_4', 'acc_2', 'con_4', timestamp '2025-02-01 00:00:00'),
+            ('opp_3', 'acc_2', 'con_3', timestamp '2025-02-01 00:00:00')
+          ) as t(opportunity_id, account_id, contact_id, closed_at)
+      - input: ref('stg_subscriptions')
+        format: sql
+        rows: |
+          select *, 'growth' as plan, (term_start + interval 1 year)::date as term_end from (values
+            ('sub_1', 'acc_1', 'opp_1', 1000::bigint, date '2025-01-10'),
+            ('sub_2', 'acc_1', 'opp_2', 2000::bigint, date '2025-03-10'),
+            ('sub_3', 'acc_2', 'opp_3', 3000::bigint, date '2025-02-01'),
+            ('sub_4', 'acc_2', 'opp_4', 4000::bigint, date '2025-02-01')
+          ) as t(subscription_id, account_id, opportunity_id, arr, term_start)
+    expect:
+      format: sql
+      rows: |
+        select 'acc_1' as account_id, 'mid_market' as segment, 'referral' as channel, 'na' as region,
+               date '2025-01-10' as term_start, 3000::bigint as current_arr, null::timestamp as activated_at, 1 as still_not_activated
+        union all
+        select 'acc_2', 'enterprise', 'events', 'emea', date '2025-02-01', 7000, null, 1
   # Hand-built quarters with known answers. 2024-Q4 has only December in range: complete 0,
   # mature 0, so no rates. 2025-Q1 (three mature months): each flag fires once (sales Lead -> MQL
   # 20 % of 100 is below 36 % - 3 x 4.8 %; sales MQL -> SQL 80 % of 50 is above 51 % + 3 x 7.07 %;

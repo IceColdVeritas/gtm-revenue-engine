@@ -113,8 +113,10 @@ Limits:
 
 - The data is synthetic. As a check that the engine is not tuned to its own data, it also runs on a
   synthetic dataset made by someone else, [leadforge](https://github.com/leadforge-dev/leadforge-datasets)
-  by Shay Palachy Affek (MIT licence). Its results equal a separate count from the dataset's files, but
-  it covers only MQL → SQL, new revenue and, in part, the win rate; the other steps are marked
+  by Shay Palachy Affek (MIT licence). Its results equal a separate count from the dataset's files, and
+  it exposed two
+  assumptions, both fixed: a channel the engine did not know vanished from the breakdown, and an account
+  was expected to win only one new deal. The dataset covers only MQL → SQL, new revenue and, in part, the win rate; the other steps are marked
   as not covered in [`dashboard/outside/`](dashboard/outside/). Run it with
   `PYTHONPATH=src .venv/bin/python -m engine outside`.
 - Lead → MQL, MQL → SQL, trial → paid and the Mid-market and Enterprise win rates follow published

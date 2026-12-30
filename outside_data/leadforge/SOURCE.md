@@ -9,6 +9,11 @@
 - **Changed here:** only the format, Parquet to CSV, sorted by key, with DuckDB for each table:
   `copy (select * from read_parquet('<table>.parquet') order by <key>) to '<table>.csv' (header, delimiter ',')`.
   Compared after converting: no row or value differs.
+- **Start stage:** every lead starts as an MQL, says the generator's code (leadforge,
+  `leadforge/schemes/lead_scoring/entities.py`, comment in `LeadRow`, and
+  `simulation/population.py`), read 2026-12-30. The tables themselves show no earlier stage.
+- **Left out:** `sales_activities` (its columns: activity, lead, rep, time, type, outcome; no rep role),
+  `touches` and `sessions`.
 
 | Table | Rows | SHA-256 of the original Parquet file (equal to the author's `manifest.json`) |
 |---|---|---|

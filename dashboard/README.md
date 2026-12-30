@@ -24,9 +24,15 @@ mature months only; a cohort month is mature once its last entrant had its full 
 else (`outside_data/leadforge/SOURCE.md`); `PYTHONPATH=src .venv/bin/python -m engine outside` writes
 it. `coverage.csv` says for each step whether that dataset covers it and why not; `results.csv` holds
 the covered steps only. There, `value` is a rate for `mql_to_sql` and `opportunity_to_won` (January 2024
-cohort), a count for `won_deals`, estimated US dollars for `new_arr` and `avg_deal_arr`, and days for
-`median_cycle_days`. 2024-Q2 holds April only. The win rate is a lower bound: 1,169 of the 2,386 deals
+cohort), a count for `won_deals`, dollars as the author estimates them for `new_arr` and `avg_deal_arr` (their mean, 61,033, is above the
+42,000 its description gives), and days for
+`median_cycle_days`. `mql_to_sql` uses the dataset's SQL flag; it has no SQL date, so the opportunity's stands in. **The two
+quarters are no trend:** all leads come from January 2024 and are followed for 90 days, so a deal closed
+in April had a long cycle by design, 2024-Q2 holds April only, and the cycle leaves out deals still open. The win rate is a lower bound: 1,169 of the 2,386 deals
 of that cohort were still open when the data ends. The two tables are not in the Sheet or the report yet.
+
+`outside` replaces the local `data/warehouse.duckdb` with leadforge's rows, among them marts whose steps
+it does not cover; run `python3 -m engine run` again before you query that file for Tallywick.
 
 ## The Sheet and the report
 

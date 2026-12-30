@@ -32,16 +32,16 @@ TABLES = {
 
 # step, name, covered, reason; in the order of the file.
 COVERAGE = [
-    ("C1", "Lead to MQL", "no", "Every lead already starts as an MQL"),
+    ("C1", "Lead to MQL", "no", "The dataset records no stage before MQL"),
     ("C2", "MQL to SQL", "yes", "Every lead is followed for 90 days"),
     ("C3", "MQL to won, self-serve", "no", "The dataset has no self-serve sales"),
-    ("C4", "SQL to opportunity", "no", "Both have the same date, so the step is always 100 %"),
+    ("C4", "SQL to opportunity", "no", "The dataset gives no date for the SQL, so the step cannot be measured"),
     ("C5", "Opportunity to won", "partly", "Deals are followed for fewer than 90 days and many are still open, "
      "so the win rate is a lower bound"),
     ("C6", "Won to onboarded", "no", "The dataset has no product usage"),
     ("C7", "Renewal due to renewed", "no", "No subscription reaches its end"),
     ("H1", "First SDR touch on an MQL", "no", "The dataset does not say which reps are SDRs"),
-    ("H2", "SQL accepted by sales", "no", "SQL and opportunity have the same date"),
+    ("H2", "SQL accepted by sales", "no", "The dataset gives no date for the SQL"),
     ("H3", "Kickoff after a won deal", "no", "The dataset does not say which reps are CSMs"),
     ("R1", "Renewal started in time", "no", "No subscription reaches its end"),
     ("TP", "Trial to paid", "no", "The dataset has no trials"),

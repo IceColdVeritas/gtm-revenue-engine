@@ -33,10 +33,11 @@ contact_dims as (
 account_dims as (
     select
         a.account_id, a.segment, a.region,
-        (select arg_min(c.channel, o.closed_at)
+        (select c.channel
          from opportunities as o
          inner join contact_dims as c on o.contact_id = c.contact_id
-         where o.account_id = a.account_id and o.opportunity_type = 'new' and o.outcome = 'won') as channel
+         where o.account_id = a.account_id and o.opportunity_type = 'new' and o.outcome = 'won'
+         order by o.closed_at, o.opportunity_id limit 1) as channel
     from {{ ref('stg_accounts') }} as a
 ),
 opportunity_dims as (

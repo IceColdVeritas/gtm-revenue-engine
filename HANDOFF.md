@@ -23,18 +23,18 @@ released on 2026-12-30 (`docs/releases.md`).
 
 ## Next task
 
-v1 is merged (PR 15, 2026-12-30). The four-page Data Studio report (rebuilt 2026-12-19, last changed
-and checked in view mode 2026-12-29) and the owner's demo video (Loom, 2026-12-30) are linked in
+v1 and v1.1 are released (`docs/releases.md`). The five-page Data Studio report (rebuilt 2026-12-19;
+page 5 added and checked in view mode against `dashboard/outside/` 2026-12-30) and the owner's demo video (Loom, 2026-12-30) are linked in
 `README.md`. A scan of every blob, commit message and pull request text on GitHub found
 no secret (2026-12-30; 443 blobs, 75 commits, 17 pull requests). The owner's home folder path is in
 two dbt build files from PR 12 (`run_results.json`, `partial_parse.msgpack`; the history keeps them,
 owner, 2026-12-18), in `docs/report-guide.md` in commit 2781d7f (branch `v1-release` and PR 15 only,
 not in `main`) and in the descriptions of PRs 11, 12 and 14. The repository is public and the
-Sheet imports the CSVs live since 2026-12-30 (`dashboard/README.md`). Next: v1.1, the outside-data check
-(`docs/architecture.md`, section 6). Built: `build` stops on a foreign key without its record
+Sheet imports the CSVs live since 2026-12-30 (`dashboard/README.md`). Next, before milestone 2: the
+strategy step and the retention and unit-economics step (`docs/architecture.md`, section 8). v1.1, the
+outside-data check (section 6), added two things: `build` stops on a foreign key without its record
 (dbt `relationships`, `tests/test_foreign_keys.py`), and `python3 -m engine outside` runs the marts on the
-dataset leadforge (`src/engine/outside.py`, `src/warehouse/models/leadforge/`). Its report page is
-still to do (first open item). The agent writes all the code (`AGENTS.md`, "How we work").
+dataset leadforge (`src/engine/outside.py`, `src/warehouse/models/leadforge/`). The agent writes all the code (`AGENTS.md`, "How we work").
 DuckDB, dbt Core and dbt-duckdb are pinned in `requirements.txt` and installed in `.venv/`; CI
 installs the same file. The generator's seed is 4721 (CONTRACT.md, section 11, approved by the
 owner); never change it to make a check pass.
@@ -43,11 +43,8 @@ owner); never change it to make a check pass.
 
 Only what is still to do or verify; an item is removed once nothing in it is left.
 
-- v1.1's report page: import the two tables of `dashboard/outside/` into the Sheet once they are on
-  `main`, then add the page (`docs/architecture.md`, section 6). After that, the v1.1 release
-  (`AGENTS.md`, "Reviews"). The leadforge data is a 90-day window: 2,424 of its 4,641 deals are open
-  at the end, so its win rate must always be called a lower bound,
-  and its two quarters no trend (`dashboard/README.md`, "The outside check").
+- The demo video shows the four pages of v1, not the outside check; a new one is the owner's to
+  record.
 - For the owner (review of the marts pull request; CONTRACT.md is an anchor): C7 counts every
   `renewal_due` entry of an account, as R1's population says, although section 8's general rule
   counts an entity once per step (the exception sentence could name C7); TP converts within a fixed

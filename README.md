@@ -89,7 +89,7 @@ PYTHON=.venv/bin/python RUFF=.venv/bin/ruff ./tools/run_all.sh
 
 ## What the dashboard shows
 
-Four pages (each release is checked against this list):
+Five pages (each release is checked against this list):
 
 1. **Revenue performance:** the headline figures; at the top, the accounts won but not activated
    (fewer than 3 key actions in their first 30 days), their count and ARR at risk; net new ARR by
@@ -103,6 +103,8 @@ Four pages (each release is checked against this list):
 3. **Risk and renewals:** the list of accounts still not activated, and the share of renewals
    opened 90 or more days before the term end.
 4. **Definitions and method:** what each metric counts, and the sources of the benchmarks.
+5. **Outside check:** the same engine on a dataset made by someone else, and which steps that data
+   can and cannot show (see "Limits and what broke").
 
 The mart CSVs hold more than the report shows: every step by segment, channel, region and cohort
 month, the ARR bridge by month, and renewals opened 60 and 30 days ahead.

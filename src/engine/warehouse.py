@@ -56,15 +56,16 @@ def connect(path, read_only=False):
     return duckdb.connect(path, read_only=read_only, config=dict(DUCKDB_SETTINGS))
 
 
-def load(raw_folder, db_path):
-    """Load every raw CSV into schema `raw`, with the contract's column types; empty fields are NULL."""
+def load(folder, db_path, schema="raw", tables=None):
+    """Load every CSV of ``tables`` (default: the engine's raw files) into ``schema``, with its column
+    types; empty fields are NULL."""
     if os.path.exists(db_path):
         os.remove(db_path)  # a build starts from an empty warehouse: the file is build output
     db = connect(db_path)
     try:
-        db.execute("create schema raw")
-        for table, columns in RAW_SCHEMA.items():
-            path = os.path.join(raw_folder, table + ".csv")
+        db.execute("create schema %s" % schema)
+        for table, columns in (tables or RAW_SCHEMA).items():
+            path = os.path.join(folder, table + ".csv")
             with open(path, newline="", encoding="utf-8") as handle:
                 header = next(csv.reader(handle), [])
             expected = [name for name, _ in columns]
@@ -72,9 +73,9 @@ def load(raw_folder, db_path):
                 raise BuildError("%s: columns %s, expected %s" % (path, header, expected))
             definition = ", ".join('"%s" %s' % column for column in columns)
             types = "{%s}" % ", ".join("'%s': '%s'" % column for column in columns)
-            db.execute("create table raw.%s (%s)" % (table, definition))
-            db.execute("insert into raw.%s select * from read_csv(?, header = true, columns = %s, "
-                       "nullstr = '', quote = '\"', escape = '\"', auto_detect = false)" % (table, types), [path])
+            db.execute("create table %s.%s (%s)" % (schema, table, definition))
+            db.execute("insert into %s.%s select * from read_csv(?, header = true, columns = %s, "
+                       "nullstr = '', quote = '\"', escape = '\"', auto_detect = false)" % (schema, table, types), [path])
     except duckdb.Error as error:
         raise BuildError("load: %s" % error)
     finally:
@@ -107,20 +108,27 @@ def export_marts(db_path, folder):
 
 
 def build(raw_folder, config, out):
-    """Load ``raw_folder``, run dbt with the config's [simulation] and [metrics], export the marts."""
+    """Build the warehouse from the engine's raw files and export the marts."""
+    db_path = transform(raw_folder, config, out)
+    export_marts(db_path, os.path.join(os.path.abspath(out), "dashboard", "data"))
+
+
+def transform(folder, config, out, source="generator", tables=None):
+    """Load ``folder``, run dbt with the config's [simulation] and [metrics]; returns the DuckDB file.
+    ``source`` names whose data it is: the engine's own, or an outside dataset with its ``tables``."""
     # dbt reads a relative --target-path or --log-path from its project folder, so every path it
     # gets is absolute: a relative --out such as `.` must never write into src/warehouse/.
     out = os.path.abspath(out)
-    raw_folder = os.path.abspath(raw_folder)
+    folder = os.path.abspath(folder)
     data = os.path.join(out, "data")
     os.makedirs(data, exist_ok=True)
     db_path = os.path.join(data, "warehouse.duckdb")
-    load(raw_folder, db_path)
+    load(folder, db_path, "raw" if tables is None else source, tables)
     sim, metrics = config["simulation"], config["metrics"]
     window = metrics["cohort_window_days"]
     if isinstance(window, bool) or not isinstance(window, int) or window < 1:
         raise BuildError("config: [metrics] cohort_window_days must be a positive whole number, not %r" % (window,))
-    variables = "{start_date: '%s', as_of: '%s', cohort_window_days: %d}" % (
-        sim["start_date"], sim["as_of"], metrics["cohort_window_days"])
+    variables = "{start_date: '%s', as_of: '%s', cohort_window_days: %d, source: %s}" % (
+        sim["start_date"], sim["as_of"], metrics["cohort_window_days"], source)
     run_dbt(out, db_path, variables)
-    export_marts(db_path, os.path.join(out, "dashboard", "data"))
+    return db_path

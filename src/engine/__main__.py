@@ -1,4 +1,4 @@
-"""Command line of the engine: python3 -m engine generate | build | run (tests/acceptance/CONTRACT.md, section 2).
+"""Command line of the engine: python3 -m engine generate | build | run | outside (tests/acceptance/CONTRACT.md, section 2).
 
 Run from the repository root with PYTHONPATH=src. Exit codes: 0 success, 1 a step failed, 2 a usage
 error (argparse's own).
@@ -34,6 +34,10 @@ def parser():
     run.add_argument("--lifecycle", default="config/lifecycle.toml")
     run.add_argument("--seed", type=int, default=None, help="default: the config's seed")
     run.add_argument("--out", default=".")
+    outside = commands.add_parser("outside", help="run the marts on the outside dataset (v1.1)")
+    outside.add_argument("--data", default="outside_data/leadforge")
+    outside.add_argument("--config", default="config/leadforge.toml")
+    outside.add_argument("--out", default=".")
     return main
 
 
@@ -57,6 +61,16 @@ def run_build(args):
     print("build: done, output in %s" % args.out)
 
 
+def run_outside(args):
+    from . import outside, warehouse
+
+    try:
+        outside.check(args.data, read_toml(args.config), args.out)
+    except warehouse.BuildError as error:
+        raise generator.ConfigError(str(error))
+    print("outside: done, output in %s" % args.out)
+
+
 def main(argv=None):
     args = parser().parse_args(argv)
     try:
@@ -64,6 +78,8 @@ def main(argv=None):
             run_generate(args)
         elif args.command == "build":
             run_build(args)
+        elif args.command == "outside":
+            run_outside(args)
         elif args.command == "run":
             from .run import run
 

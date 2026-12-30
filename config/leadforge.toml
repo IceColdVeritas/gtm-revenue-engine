@@ -1,0 +1,9 @@
+# Settings of the outside-data check (docs/architecture.md, section 6, "v1.1"): the dataset's leads
+# are created in January 2024 and each is followed for 90 days.
+
+[simulation]
+start_date = "2024-01-01"
+as_of = "2024-05-01"           # the first day on which January's cohort is mature
+
+[metrics]
+cohort_window_days = 90

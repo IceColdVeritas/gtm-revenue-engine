@@ -8,6 +8,8 @@ with first_terms as (
     inner join {{ ref('stg_subscriptions') }} as s on s.opportunity_id = o.opportunity_id
     where o.opportunity_type = 'new' and o.outcome = 'won'
       and s.term_start + interval 30 day <= {{ as_of }}
+    -- An account can win several new deals (outside data, v1.1); only its first term counts.
+    qualify row_number() over (partition by o.account_id order by s.term_start, s.subscription_id) = 1
 ),
 key_actions as (
     select account_id, "at" from {{ ref('stg_product_events') }} where event_type = 'key_action'
@@ -24,10 +26,11 @@ flagged as (
 ),
 channels as (
     select a.account_id, a.segment, a.region,
-           (select arg_min(c.channel, o.closed_at)
+           (select c.channel
             from {{ ref('stg_opportunities') }} as o
             inner join {{ ref('stg_contacts') }} as c on o.contact_id = c.contact_id
-            where o.account_id = a.account_id and o.opportunity_type = 'new' and o.outcome = 'won') as channel
+            where o.account_id = a.account_id and o.opportunity_type = 'new' and o.outcome = 'won'
+            order by o.closed_at, o.opportunity_id limit 1) as channel
     from {{ ref('stg_accounts') }} as a
 )
 select

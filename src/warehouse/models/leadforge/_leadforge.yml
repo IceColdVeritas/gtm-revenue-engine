@@ -1,0 +1,115 @@
+# The adapter of the outside dataset (docs/architecture.md, section 6, v1.1): one model per table of
+# section 4.1. The tests of the staging models run on its rows too; these check the translation:
+# a value the mapping does not know turns empty and stops the build.
+version: 2
+
+sources:
+  - name: leadforge
+    schema: leadforge
+    description: The files of outside_data/leadforge/ as `python3 -m engine outside` loads them.
+    tables:
+      - name: accounts
+      - name: contacts
+      - name: leads
+      - name: opportunities
+      - name: customers
+      - name: subscriptions
+
+models:
+  - name: leadforge_accounts
+    columns:
+      - name: account_id
+        data_tests:
+          - unique
+          - not_null
+      - name: segment
+        data_tests:
+          - not_null
+      - name: region
+        data_tests:
+          - not_null
+  - name: leadforge_contacts
+    columns:
+      - name: contact_id
+        data_tests:
+          - unique
+          - not_null
+      - name: account_id
+        data_tests:
+          - not_null
+      - name: persona
+        data_tests:
+          - not_null
+      - name: channel
+        data_tests:
+          - not_null
+  - name: leadforge_reps
+    columns:
+      - name: rep_id
+        data_tests:
+          - unique
+          - not_null
+  - name: leadforge_opportunities
+    columns:
+      - name: opportunity_id
+        data_tests:
+          - unique
+          - not_null
+      - name: account_id
+        data_tests:
+          - not_null
+      - name: motion
+        data_tests:
+          - not_null
+      - name: arr
+        data_tests:
+          - not_null
+      - name: outcome
+        data_tests:
+          - not_null
+  - name: leadforge_subscriptions
+    columns:
+      - name: subscription_id
+        data_tests:
+          - unique
+          - not_null
+      - name: account_id
+        data_tests:
+          - not_null
+      - name: opportunity_id
+        data_tests:
+          - not_null
+      - name: arr
+        data_tests:
+          - not_null
+  - name: leadforge_stage_transitions
+    columns:
+      - name: transition_id
+        data_tests:
+          - unique
+          - not_null
+      - name: at
+        quote: true
+        data_tests:
+          - not_null
+      - name: to_stage
+        data_tests:
+          - not_null
+  - name: leadforge_product_events
+    columns:
+      - name: event_id
+        data_tests:
+          - unique
+          - not_null
+  - name: leadforge_invoices
+    columns:
+      - name: invoice_id
+        data_tests:
+          - unique
+          - not_null
+  - name: leadforge_activities
+    columns:
+      - name: activity_id
+        data_tests:
+          - unique
+          - not_null

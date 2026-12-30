@@ -24,7 +24,7 @@ ENTITIES = ["contact", "opportunity", "account"]
 
 
 def plant(raw, table, column, wanted=lambda row: True):
-    """Point the first filled ``column`` of a wanted row of ``table`` at a record that does not exist."""
+    """Write a value nothing knows into the first filled ``column`` of a wanted row of ``table``."""
     path = os.path.join(raw, table + ".csv")
     with open(path, encoding="utf-8", newline="") as handle:
         rows = list(csv.DictReader(handle))
@@ -46,6 +46,7 @@ class ForeignKeyTest(unittest.TestCase):
             plant(raw, table, column)
         for entity in ENTITIES:
             plant(raw, "stage_transitions", "entity_id", lambda r, e=entity: r["entity_type"] == e)
+        plant(raw, "stage_transitions", "entity_type", lambda r: r["entity_id"] != "orphan")
         env = dict(os.environ, PYTHONPATH="src", PYTHONDONTWRITEBYTECODE="1", TZ="UTC")
         process = subprocess.run(
             [sys.executable, "-m", "engine", "build", "--raw", raw, "--config",
@@ -57,6 +58,7 @@ class ForeignKeyTest(unittest.TestCase):
             nodes = json.load(handle)["nodes"]
         with open(os.path.join(target, "run_results.json"), encoding="utf-8") as handle:
             failed = [nodes[r["unique_id"]] for r in json.load(handle)["results"] if r["status"] == "fail"]
+        self.assertIn("accepted_values", {n["test_metadata"]["name"] for n in failed})
         failed = [n for n in failed if n["test_metadata"]["name"] == "relationships"]
         found = {(n["attached_node"].split(".")[-1], n["column_name"]) for n in failed}
         self.assertEqual(set(), {("stg_" + table, column) for table, column in KEYS} - found)

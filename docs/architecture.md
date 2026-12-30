@@ -413,18 +413,65 @@ at the top), and the README's cold read
 ### v1.1 Outside-data check
 
 After v1's release, so the engine is shown not to be tuned to its own data (owner, 2026-12-16): a
-set of dbt staging models (an adapter) maps one public synthetic dataset into the tables of 4.1 it
-covers. The candidate is RavenStack on Kaggle (kaggle.com/datasets/rivalytics/
-saas-subscription-and-churn-analytics-dataset, read 2026-12-16): five linked tables (500
-accounts, 5,000 subscriptions, 25,000 feature-usage rows, 2,000 support tickets, 600 churn
-events), made with Python and ChatGPT by its author, licence "MIT-like" with credit to the author.
-It has no leads or opportunities, so it fills accounts, subscriptions (its churn events set their
-status) and product events (from feature usage) only; its support tickets are left out. Its own
-dashboard page shows the steps its data supports, as findings without an answer key, and marks
-the others as not covered. Tests: every row and key of the mapped source tables arrives, the
-marts run on it, and uncovered steps are shown as such. The owner creates the Kaggle account and downloads the
-file; before it enters the repository, its licence and content (no real personal data) are
-checked.
+set of dbt staging models (an adapter) maps one public synthetic dataset, made by someone else, into
+the tables of 4.1 it covers, and the same marts run on it.
+
+**Dataset** (owner, 2026-12-30): leadforge, bundle `releases/v0.1.0-alpha/intermediate_instructor` of
+github.com/leadforge-dev/leadforge-datasets at commit `39ebe8c`, MIT licence, by Shay Palachy Affek:
+a fictional vendor of procurement software, 5,000 leads created in January 2024, each followed for
+90 days. It replaces RavenStack, which has no deals: without them the marts cannot tell new, renewal
+and churned revenue apart, so every rate and ARR figure stays empty or 0. Six of its tables are used:
+`accounts`, `contacts`, `leads`, `opportunities`, `customers`, `subscriptions`. `sales_activities` is
+left out (it does not say which role a rep has, so no SLA can be measured), and so are its web tables.
+
+**Files.** `outside_data/leadforge/` holds the six tables as `<table>.csv` (all rows and columns as
+published, sorted by their key, so the secret scan can read them), the author's `LICENSE`, and
+`SOURCE.md` (address, commit, checksums of the originals, how they were converted). The settings are
+in `config/leadforge.toml` (`[simulation]` `start_date` 2024-01-01, `as_of` 2024-05-01; `[metrics]`
+`cohort_window_days` 90), the first day on which January's cohort is mature. No row is dated on or after `as_of`.
+
+**Mapping** (adapter models `leadforge_<entity>`; they are switched on only for this source, and the
+staging models `stg_<entity>` then read them instead of the raw tables):
+
+| Table of 4.1 | From leadforge |
+|---|---|
+| `accounts` | one row per account; key kept. `segment` from `employee_band`: 200-499 and 500-999 `mid_market`, 1000-1999 and 2000+ `enterprise`; `region`: US `na`, UK `emea`; `employees` empty (only a band is known) |
+| `contacts` | one row per **lead**, `contact_id` = `lead_id`: there the lead, not the person, enters the funnel, and one person can have several. `persona` = the person's `role_function`; `channel` from `lead_source`: `partner_referral` `referral`, `sdr_outbound` `outbound`, `inbound_marketing` kept as its own value (it could be any inbound channel); no name or e-mail. People without a lead are not in the funnel and are left out |
+| `reps` | the distinct `owner_rep_id`; `role`, `team`, `region` `unknown` |
+| `opportunities` | one row per opportunity; key kept. `opportunity_type` `new`, `motion` by segment as in section 2, `arr` = `estimated_acv` (an estimate; no contract value exists), `outcome` `won`, `lost`, or `open` when empty; `lost_reason` empty |
+| `subscriptions` | one row per subscription; key kept. Account and opportunity through `customers`; `arr` = the opportunity's; `term_end` one year after the start (its card says annual pricing); `seats` empty |
+| `stage_transitions` | contact: entry to `mql` at `lead_created_at` (every lead starts there); `mql` to `sql` when the opportunity is created, if `is_sql`. Opportunity: `sql` to `opportunity` at its creation if `is_sql`; then `closed_won` or `closed_lost` at `closed_at`, from `opportunity`. The few won without an SQL (`is_sql` false) go `mql` to `closed_won`. Owner = the lead's rep |
+| `product_events`, `invoices`, `activities` | empty |
+
+**Missing is not zero.** On empty tables some marts would report a false finding, for example every
+won account as "not activated" or every hand-off as breached. So the marts of this source are not
+published. `python3 -m engine outside` (options `--data`, default `outside_data/leadforge`; `--config`,
+default `config/leadforge.toml`; `--out`, default `.`) builds them and writes only two tables to
+`<out>/dashboard/outside/`:
+
+- `coverage.csv` (`step`, `name`, `covered`, `reason`): one row for each of C1 to C7, TP, H1, H2, H3, R1,
+  the ARR bridge (`arr_bridge`) and new revenue (`new_arr`). `covered` is `yes`, `partly` or `no`. `yes`:
+  C2, new_arr. `partly`: C5, because a deal is seen for fewer than 90 days, so its win rate is a lower
+  bound. All others `no`: C1 (no stage before MQL is recorded), C3 and TP (no self-serve), C4 and H2 (the
+  dataset gives no SQL date; the mapping uses the opportunity's), H1 and H3 (no rep roles), C6 (no product events), C7, R1 and
+  arr_bridge (no subscription reaches its end).
+- `results.csv` (`metric`, `period`, `dimension`, `dimension_value`, `entered`, `converted`, `value`): only
+  covered steps, read from the marts. `mql_to_sql` (C2) and `opportunity_to_won` (C5) for the cohort
+  `2024-01`, by `all`, `segment`, `region` and `channel`, only for values that occur; `value` is the
+  conversion rate. For the `sales` motion and each quarter with data (`2024-Q1`, and `2024-Q2`, which
+  holds April only), dimension `all`: `won_deals`, `new_arr`, `avg_deal_arr` and
+  `median_cycle_days`, with `entered` and `converted` empty.
+
+Rows are sorted by their columns in order. Both files are committed and equal what the command writes. `dashboard/data/` and the marts
+of the engine's own data do not change. A channel the engine does not know gets its own row in the
+marts instead of vanishing from the breakdown, and an account that wins several new deals counts once,
+by its first term, in `activation_risk`.
+
+**Tests:** every row and key of the mapped tables arrives, every foreign key resolves, every
+stage change is allowed by `lifecycle`; the results equal a count made directly from the
+dataset's files, without the engine; uncovered steps are shown as such and never have a result; the
+committed files equal a fresh run. The report gets its own page for the two tables, as findings
+without an answer key, with credit to the author.
 
 ### Milestone 2: inbound engine (GTM Engineering)
 
@@ -478,6 +525,7 @@ report), then the diagram of
 | `prompts/` | agent prompts (milestone 2 on; cold-read as `AGENTS.md` says) |
 | `tests/` | all tests; `tests/acceptance/` from role C |
 | `dashboard/data/` | the mart CSVs the Google Sheet reads, committed |
+| `dashboard/outside/`, `outside_data/` | v1.1: the outside check's two result tables, and the dataset with its licence |
 | `docs/` | this document, charter, backlog, lessons; `docs/img/` for the report's screenshots |
 
 This keeps code in `src/` and prompts in `prompts/`, so `AGENTS.md`'s layout and checks need no
@@ -542,5 +590,7 @@ scan runs over the whole history.
   segment, channel and region; the share of customers lost; churn reasons; NRR by segment; LTV and
   CAC (which need a cost table and a gross-margin assumption). No cross-sell: Tallywick sells one
   product.
+
+**Decided by the owner, 2026-12-30** (paraphrased): v1.1 uses leadforge instead of RavenStack (section 6).
 
 **Still open:** where the demo videos are hosted (the owner decides at the v1 release).
